@@ -1,0 +1,66 @@
+# 第一阶段 · 独立转轴验证器
+
+输入一个平铺的 LDraw 装配，检查放置、连通、固定路径、同轴支撑、整圈旋转净空和直轴双向限位。结论只覆盖这些项目。重力、接地、直行和视觉不在本阶段内。
+
+## 运行
+
+在项目根目录打开 PowerShell。双击 `run-verifier.cmd` 会检查双圆孔样例并保存报告。检查其他模型可用以下命令。
+
+```powershell
+.\run-verifier.cmd axis-review\round-cross.ldr -o output\verifier\round-cross.json
+.\run-verifier.cmd tests\models\arm-blocked.ldr -o output\verifier\arm-blocked.json
+.\run-verifier.cmd tests\models\two-axles.ldr --wheels 4 -o output\verifier\two-axles.json
+.\run-verifier.cmd output\bricknet\run-19008-6856\candidates-19008\3.ldr --wheels 4 -o output\verifier\candidates-19008\3.json
+```
+
+省略 `-o` 时标准输出为 JSON。命令成功完成表示已生成报告，模型结论读取 `status`。默认不限制轮数。启动脚本使用本地 `.bricknet-env` 的 BrickNet、NetworkX、NumPy、SciPy、PyBullet、PyYAML 和 `.bricknet-data/cvx` 网格。无需启动生成模型。
+
+在相同环境里也可以直接调用 Python。
+
+```python
+from pathlib import Path
+from verifier import verify
+
+text = Path("tests/models/two-axles.ldr").read_text(encoding="utf-8-sig")
+report = verify(text, required_wheels=4)
+print(report["status"], report["checks"])
+```
+
+## 对照实验
+
+| 模型 | 当前默认参数下的预期 |
+| --- | --- |
+| [双圆孔](../axis-review/round-round.ldr) | PASS，两个刚体、两处支撑合成一个转轴，两侧都有阻挡 |
+| [十字孔](../axis-review/round-cross.ldr) | FAIL，固定路径 1 → 0 → 2 → 3，跳过该轴的运动扫描 |
+| [去掉一个轴套](../tests/models/missing-bush.ldr) | FAIL，沿轴线负方向先丢失支撑，整圈旋转仍无干涉 |
+| [转臂与短底板](../tests/models/arm-clear.ldr) | PASS，转臂扫过 360° |
+| [转臂与长底板](../tests/models/arm-blocked.ldr) | FAIL，初始无碰撞，96° 通过，98° 首次检测到零件 5 与 0 穿插 |
+| [双轴四轮架](../tests/models/two-axles.ldr) | PASS，两个独立转轴，每轴两个刚性安装的轮毂 |
+
+以上是手工构造的几何对照。生成模型和报告位于本地 `output/`，未随仓库提交。上面的 3 号车命令需要本地已有对应候选。
+
+## 读报告
+
+- 所有索引从 0 开始。`parts[i]` 是第 i 个零件实例对应的型号，按 LDraw 的 1 型行计数。`connections` 保存连接双方、连接器索引、子类型及分类。`bodies` 是固定边的连通分量。
+- `checks` 汇总解析、连通性、重复放置、静态穿插、可选轮数和机构检查。静态检查使用全部零件对，采用严格大于容差作为穿插条件。与生成序列评分中的固定父件豁免规则有区别。
+- `joints` 每项列出刚体和支撑边索引。`constraint_status` 只判断固定路径与轴线约束。`fixed_path` 以零件实例编号记录锁死路径。`moving` 是被移动的一组零件，其余零件保持初始位姿。两个同轴支撑若属于同一对刚体，合并为一个关节。
+- `rotation` 从原始位姿扫描到 360°。发生干涉时记录最后通过角、首次受阻角、穿透深度及碰撞双方。`axial` 分别沿报告中的轴方向和反方向平移，比较首次超容差阻挡位置与任一原始支撑失去投影重叠的位置。两者在同一边界采样点时记为未知。
+- `PASS` 表示所检查项目通过，`FAIL` 表示有明确失败，`UNKNOWN` 表示证据不足，`SKIPPED` 表示前置条件不成立。明确失败优先，其余情况必须全部通过才能得到 PASS。某一关节锁死后仍会检查其他独立关节。
+
+## 参数与边界
+
+复制 [config.yaml](config.yaml) 后用 `--config 文件路径` 切换参数。每次报告保留实际配置。长度单位为 LDU，角度单位为度。默认静态和运动穿透容差均为 1 LDU，同轴误差上限为 1°、0.5 LDU。每 2° 扫一次旋转，每 2 LDU 采一次轴向位移。阈值是实验初值，离散采样可能漏掉窄区间干涉，首次超阈值位置不等于精确接触位置。
+
+凸点、固定连接和轴与十字孔的配合按刚性处理。圆孔与十字轴、圆孔与销、铰链作为潜在转轴。仅直轴与圆孔执行刚性限位检查。卡扣、销和铰链的保持能力、耦合关节、缺失网格不会据此判为通过。未知接口旁的候选轴即使旋转净空通过，也不证明能自由转动或不会脱落。
+
+轮数按可识别的轮毂及独立轮件估计，轮胎、方向盘、轮架不另计。含内置车轮的组合件可能需要复核。只处理平铺的刚性零件装配，不展开 MPD 子模型，不验证真实装配强度、弹性和动力学。
+
+## 回归测试
+
+```powershell
+$env:PATH = "$PWD\.bricknet-env\Library\bin;$env:PATH"
+$env:BRICKNET_DATA = "$PWD\.bricknet-data"
+& .\.bricknet-env\python.exe -B -m unittest discover -s tests -v
+```
+
+测试包含双圆孔和十字孔各 6 种生成树根节点的序列化与重建。这 12 次复核用于检验结论是否受编码影响，仍然只有两种原始结构。

@@ -1,0 +1,7 @@
+# 长度均为 LDraw 单位，角度为度。容差是首轮实验值。
+static_tolerance_ldu: 1.0
+axis_angle_tolerance_deg: 1.0
+axis_offset_tolerance_ldu: 0.5
+motion_tolerance_ldu: 1.0
+rotation_step_deg: 2.0
+axial_step_ldu: 2.0
