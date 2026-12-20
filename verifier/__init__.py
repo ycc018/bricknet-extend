@@ -36,12 +36,15 @@ def verify(text, *, required_wheels=None, config=DEFAULT_CONFIG):
         report["checks"]["mechanism"] = dict(status="SKIPPED", reason=parsed["reason"])
         return report
 
-    models, checks, wheels, missing = topology(g, cfg, required_wheels)
+    models, checks, wheels, integrated, missing = topology(g, cfg, required_wheels)
     report["checks"].update(checks)
-    bodies, connections, unknown, joints = constraints(g, cfg, wheels)
+    bodies, connections, unknown, invalid, joints = constraints(g, cfg, wheels)
+    report["checks"]["fixed_fit"] = dict(status="FAIL" if invalid else "PASS", invalid_edges=invalid)
     report.update(parts=models, bodies=bodies, connections=connections, joints=joints)
 
+    wheel_scope = bool(wheels or integrated or required_wheels)
     for joint in joints:
+        joint["target"] = not wheel_scope or bool(joint["wheels"])
         if joint["constraint_status"] == "FAIL" or "moving" not in joint:
             joint["rotation"] = joint["axial"] = dict(status="SKIPPED", reason=joint["reason"])
         else:
@@ -51,16 +54,15 @@ def verify(text, *, required_wheels=None, config=DEFAULT_CONFIG):
             joint["constraint_status"], joint["rotation"]["status"], joint["axial"]["status"]
         })
 
-    mechanism = dict(unknown_edges=unknown)
-    statuses = {j["status"] for j in joints}
-    if unknown:
+    mechanism = dict(scope="wheels" if wheel_scope else "all", unknown_edges=unknown)
+    statuses = {j["status"] for j in joints if j["target"]}
+    if integrated or (unknown and not wheel_scope):
         statuses.add("UNKNOWN")
-    if not joints:
+    if not any(j["target"] for j in joints):
         mechanism["reason"] = "NO_IDENTIFIED_PIVOT"
-        incomplete = required_wheels is not None and checks["wheel_count"]["status"] == "UNKNOWN"
-        statuses.add("UNKNOWN" if unknown or incomplete else "FAIL")
-    if required_wheels is not None:
-        assigned = {i for j in joints if "moving" in j for i in j["wheels"]}
+        statuses.add("UNKNOWN" if unknown or integrated else "FAIL")
+    if wheel_scope:
+        assigned = {i for j in joints for i in j["wheels"]}
         if wheels - assigned:
             mechanism["unassigned_wheels"] = sorted(wheels - assigned)
             statuses.add("UNKNOWN")

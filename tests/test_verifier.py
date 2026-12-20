@@ -4,6 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import bricknet as bn
+from scipy.spatial.transform import Rotation
 
 from verifier import DEFAULT_CONFIG, verify
 
@@ -35,6 +36,17 @@ class VerifierTests(unittest.TestCase):
         self.assertEqual(joint["fixed_path"], [1, 0, 2, 3])
         self.assertEqual(joint["reason"], "AXIS_LOCKED")
         self.assertEqual(joint["rotation"]["status"], "SKIPPED")
+
+    def test_axial_bracket_after_global_rotation(self):
+        g = bn.parse_ldr(ROUND)
+        g.transforms[:, :3, :] = Rotation.from_euler("x", 40, degrees=True).as_matrix() @ g.transforms[:, :3, :]
+        for text in (ROUND, bn.graph_to_ldr(g)):
+            r = verify(text)
+            self.assertEqual(r["status"], "PASS")
+            stop = r["joints"][0]["axial"]["positive"]
+            self.assertAlmostEqual(stop["last_clear_ldu"], 4)
+            self.assertGreater(stop["stop_at_ldu"], 4)
+            self.assertLessEqual(stop["stop_at_ldu"], 4.01)
 
     def test_tree_root_invariance(self):
         for text, expected in [(ROUND, "PASS"), (CROSS, "FAIL")]:
@@ -75,6 +87,27 @@ class VerifierTests(unittest.TestCase):
         self.assertEqual(joint["reason"], "AXIS_MISALIGNED")
         self.assertAlmostEqual(joint["offset_ldu"], 1)
 
+    def test_cross_fit_before_rigid_merge(self):
+        text = (MODELS / "two-axles.ldr").read_text()
+        for axis, metric, expected in (("x", "angle_error_deg", 4), ("z", "twist_error_deg", 4),
+                                       (None, "offset_ldu", 0.75)):
+            with self.subTest(metric=metric):
+                g = bn.parse_ldr(text)
+                if axis:
+                    g.transforms[5, :3, :3] = Rotation.from_euler(axis, 4, degrees=True).as_matrix()
+                else:
+                    g.transforms[5, 0, 3] += 0.75
+                r = verify(bn.graph_to_ldr(g), required_wheels=4)
+                self.assertEqual(r["status"], "FAIL")
+                idx, = r["checks"]["fixed_fit"]["invalid_edges"]
+                self.assertAlmostEqual(r["connections"][idx][metric], expected, places=4)
+                self.assertIn([5], r["bodies"])
+                self.assertEqual(r["joints"][0]["reason"], "CROSS_MISALIGNED")
+                self.assertEqual(r["joints"][1]["status"], "PASS")
+        g = bn.parse_ldr(text)
+        g.transforms[5, :3, :3] = Rotation.from_euler("z", 90, degrees=True).as_matrix()
+        self.assertEqual(verify(bn.graph_to_ldr(g))["status"], "PASS")
+
     def test_independent_axles(self):
         text = (MODELS / "two-axles.ldr").read_text()
         r = verify(text, required_wheels=4)
@@ -86,6 +119,28 @@ class VerifierTests(unittest.TestCase):
         self.assertEqual(locked["joints"][0]["reason"], "AXIS_LOCKED")
         self.assertEqual(locked["joints"][1]["status"], "PASS")
 
+    def test_auxiliary_hinge_is_diagnostic(self):
+        text = (MODELS / "two-axles.ldr").read_text() + """
+1 7 0 -24 -10 1 0 0 0 1 0 0 0 1 3937.dat
+1 7 0 -24 -10 1 0 0 0 1 0 0 0 1 3938.dat"""
+        r = verify(text, required_wheels=4)
+        self.assertEqual(r["status"], "PASS")
+        self.assertEqual(r["checks"]["mechanism"]["scope"], "wheels")
+        hinge, = [j for j in r["joints"] if not j["target"]]
+        self.assertEqual(hinge["rotation"]["reason"], "ROTATION_BLOCKED")
+        self.assertEqual([j["status"] for j in r["joints"] if j["target"]], ["PASS", "PASS"])
+
+    def test_wheel_parts_and_integrated_wheels(self):
+        pose = "1 0 0 0 0 1 0 0 0 1 0 0 0 1 "
+        count = verify(pose + "3464c01.dat", required_wheels=1)["checks"]["wheel_count"]
+        self.assertEqual(count["detected"], [0])
+        self.assertEqual(count["status"], "PASS")
+        for required in (None, 2):
+            r = verify(pose + "122c02.dat", required_wheels=required)
+            self.assertEqual(r["checks"]["wheel_count"]["unresolved"], [0])
+            self.assertEqual(r["checks"]["mechanism"]["status"], "UNKNOWN")
+            self.assertEqual(r["status"], "UNKNOWN")
+
     def test_clip_is_not_proof_of_retention(self):
         # 从候选 3 的轮架、轮毂、轮胎截取一个轮位。
         text = """1 71 0 16 80 1 0 0 0 1 0 0 0 1 4600.dat
@@ -96,8 +151,10 @@ class VerifierTests(unittest.TestCase):
         self.assertEqual(r["checks"]["wheel_count"]["detected"], [1])
         j, = r["joints"]
         self.assertEqual(j["reason"], "UNRESOLVED_CONNECTION")
+        self.assertEqual(r["connections"][j["clip_edges"][0]]["kind"], "wheel_clip")
         self.assertEqual(j["rotation"]["status"], "PASS")
         self.assertEqual(j["axial"]["status"], "UNKNOWN")
+        self.assertEqual(j["axial"]["reason"], "CLIP_RETENTION_UNVERIFIED")
 
     def test_duplicate_and_disconnected_parts(self):
         r = verify(ROUND + "\n" + ROUND.splitlines()[0])
@@ -113,6 +170,17 @@ class VerifierTests(unittest.TestCase):
         self.assertEqual(r["status"], "UNKNOWN")
         self.assertEqual(r["checks"]["static_collision"]["missing_meshes"], list(range(6)))
         self.assertEqual(r["joints"][0]["rotation"]["reason"], "MISSING_MESH")
+
+    def test_partial_mesh_loss_preserves_collision(self):
+        text = (MODELS / "arm-blocked.ldr").read_text() + "\n1 4 0 -32 -10 1 0 0 0 1 0 0 0 1 3023.dat"
+        original = Path.is_file
+        with patch.object(Path, "is_file", lambda p: p.name != "3023b.cvx.obj" and original(p)):
+            r = verify(text)
+        self.assertEqual(r["status"], "FAIL")
+        rotation = r["joints"][0]["rotation"]
+        self.assertEqual(rotation["missing_meshes"], [6])
+        self.assertEqual(rotation["parts"], [5, 0])
+        self.assertEqual(rotation["first_blocked_deg"], 98)
 
     def test_input_errors(self):
         self.assertEqual(verify("")["status"], "FAIL")

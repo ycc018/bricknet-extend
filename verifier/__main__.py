@@ -25,7 +25,8 @@ if args.output:
         print(f"  {name}: {check['status']}")
     if report["checks"]["parse"]["status"] == "PASS":
         for i, joint in enumerate(report["joints"]):
-            print(f"  joint {i}: {joint['status']}  constraint={joint['constraint_status']}  "
+            role = "target" if joint["target"] else "diagnostic"
+            print(f"  joint {i} ({role}): {joint['status']}  constraint={joint['constraint_status']}  "
                   f"rotation={joint['rotation']['status']}  axial={joint['axial']['status']}")
 else:
     print(data)

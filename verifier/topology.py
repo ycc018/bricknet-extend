@@ -8,6 +8,10 @@ from bricknet.collision import data_dir, penetration
 from bricknet.data import load_aliases
 
 
+# LDraw 位姿舍入及碰撞网格计算的数值余量，独立于机械容差。
+DEPTH_EPS_LDU = 1e-4
+
+
 def parse_model(text):
     # BrickNet 会忽略非 1 型行并用 SVD 正交化，先区分非法位姿与不支持的输入。
     rows = []
@@ -52,24 +56,26 @@ def topology(g, cfg, required_wheels):
         if i in missing or j in missing:
             continue
         depth = penetration(g.part_ids[i], g.transforms[i], g.part_ids[j], g.transforms[j])
-        if depth > cfg["static_tolerance_ldu"]:
+        if depth > cfg["static_tolerance_ldu"] + DEPTH_EPS_LDU:
             hits.append(dict(parts=[i, j], depth_ldu=depth))
 
     # 轮毂和其上的轮胎只计一个轮位。不能从一体式底座猜出内部轮数。
-    wheels = {i for i, name in enumerate(names) if name.startswith(("wheel rim ", "wheel trolley"))
-              or (name.startswith("wheel ") and name[6:7].isdigit())}
-    integrated = [i for i, name in enumerate(names) if " wheels complete" in name or " wheels and tyres" in name]
+    wheels = {i for i, name in enumerate(names)
+              if name.startswith("wheel ") and not name.startswith("wheel cover ")}
+    integrated = [i for i, name in enumerate(names)
+                  if "wheels" in name.split() and "wheels holder" not in name
+                  and "sticker" not in name and not name.startswith("wheelbarrow for ")]
     checks = {
         "connectivity": dict(status="PASS" if len(g.components) == 1 else "FAIL", components=g.components),
         "duplicates": dict(status="FAIL" if duplicates else "PASS", pairs=duplicates),
         "static_collision": dict(status="FAIL" if hits else "UNKNOWN" if missing else "PASS",
                                  collisions=hits, missing_meshes=missing),
     }
-    if required_wheels is not None:
-        if integrated and len(wheels) <= required_wheels:
-            status = "UNKNOWN"
-        else:
-            status = "PASS" if len(wheels) == required_wheels else "FAIL"
+    if required_wheels is not None or wheels or integrated:
+        status = "UNKNOWN" if integrated else "PASS"
+        if required_wheels is not None and (len(wheels) > required_wheels or
+                                            (not integrated and len(wheels) != required_wheels)):
+            status = "FAIL"
         checks["wheel_count"] = dict(status=status, expected=required_wheels,
                                      detected=sorted(wheels), unresolved=integrated)
-    return models, checks, wheels, missing
+    return models, checks, wheels, integrated, missing

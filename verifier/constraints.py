@@ -21,24 +21,55 @@ def axis(g, edge, side):
     return frame[:3, 3], direction / np.linalg.norm(direction), half_length
 
 
+def axis_errors(lines):
+    angle = offset = 0.0
+    for (p, d, _), (q, f, _) in combinations(lines, 2):
+        angle = max(angle, np.degrees(np.arctan2(np.linalg.norm(np.cross(d, f)), abs(d @ f))))
+        offset = max(offset, np.linalg.norm(np.cross(p - q, d)), np.linalg.norm(np.cross(p - q, f)))
+    return float(angle), float(offset)
+
+
 def constraints(g, cfg, wheels):
     fixed = nx.Graph()
     fixed.add_nodes_from(range(len(g.part_ids)))
     connections = []
+    invalid = []
+    shaft_wheels = defaultdict(set)
+    wheel_hinges = {frozenset((e["a"], e["b"])) for e in g.edges
+                    if e["family"] == "hinge" and wheels.intersection((e["a"], e["b"]))}
+    clips = defaultdict(list)
     for e in g.edges:
         a, b = int(e["a"]), int(e["b"])
         family = str(e["family"])
         subs = [connector(g, e, s)[1] for s in ("a", "b")]
         pair = set(subs)
+        edge = dict(parts=[a, b], family=family, subtypes=subs,
+                    connectors=[int(e["a_conn"]), int(e["b_conn"])])
+        idx = len(connections)
+        connections.append(edge)
+        if pair == {"cross", "axle"}:
+            # parse_ldr 规范化为 a=十字孔、b=轴；rot[0] 为绕轴角（弧度）。
+            angle, offset = axis_errors([axis(g, e, "a"), axis(g, e, "b")])
+            twist = abs((float(np.degrees(e["rot"][0])) + 45) % 90 - 45)
+            edge.update(angle_error_deg=angle, offset_ldu=offset, twist_error_deg=twist)
+            if a in wheels:
+                shaft_wheels[b].add(a)
+            if max(angle, twist) > cfg["axis_angle_tolerance_deg"] or offset > cfg["axis_offset_tolerance_ldu"]:
+                edge.update(kind="invalid", reason="CROSS_MISALIGNED")
+                invalid.append(idx)
+                continue
         if family in ("stud", "fixed") or pair == {"cross", "axle"}:
             kind = "fixed"
             fixed.add_edge(a, b)
         elif family == "hinge" or pair in ({"socket", "axle"}, {"socket", "pin"}):
             kind = "pivot"
+        elif pair == {"clip", "bar"} and frozenset((a, b)) in wheel_hinges:
+            # 同一轮架和轮毂上的第二种接口，归入铰链一起核对轴线。
+            kind = "wheel_clip"
+            clips[frozenset((a, b))].append(idx)
         else:
             kind = "unknown"
-        connections.append(dict(parts=[a, b], family=family, subtypes=subs, kind=kind,
-                                connectors=[int(e["a_conn"]), int(e["b_conn"])]))
+        edge["kind"] = kind
 
     # 固定边的连通分量等价于并查集合并，保留图以便追溯锁死路径。
     bodies = [sorted(group) for group in nx.connected_components(fixed)]
@@ -50,13 +81,19 @@ def constraints(g, cfg, wheels):
         if edge["kind"] == "unknown":
             unknown.append(idx)
         elif edge["kind"] == "pivot":
-            groups[tuple(sorted((body[a], body[b])))].append(idx)
+            u, v = sorted((body[a], body[b]))
+            # 锁在同一机架上的不同轴不能共用一条锁死路径。
+            groups[u, v, b if u == v else None].append(idx)
 
-    degree = Counter(k for u, v in groups if u != v for k in (u, v))
+    degree = Counter(k for u, v, _ in groups if u != v for k in (u, v))
     joints = []
-    for (u, v), indices in groups.items():
+    for (u, v, _), indices in groups.items():
         a, b = connections[indices[0]]["parts"]
-        joint = dict(bodies=[u, v], edges=indices)
+        endpoints = {x for idx in indices for x in connections[idx]["parts"]}
+        mounted = wheels.intersection(endpoints)
+        for x in endpoints:
+            mounted.update(shaft_wheels[x])
+        joint = dict(bodies=[u, v], edges=indices, wheels=sorted(mounted))
         joints.append(joint)
         if u == v:
             joint.update(constraint_status="FAIL", reason="AXIS_LOCKED",
@@ -68,25 +105,30 @@ def constraints(g, cfg, wheels):
         if not ends:
             joint.update(constraint_status="UNKNOWN", reason="COUPLED_JOINTS")
             continue
-        moving = max(ends, key=lambda k: len(wheels.intersection(bodies[k])))
+        moving = max(ends, key=lambda k: len(mounted.intersection(bodies[k])))
         joint["moving"] = bodies[moving]
-        joint["wheels"] = sorted(wheels.intersection(bodies[moving]))
 
         # 同一对刚体上的全部支撑及配合端都要共轴，允许方向相反。
-        lines = [axis(g, g.edges[idx], s) for idx in indices for s in ("b", "a")]
+        clip_edges = [i for idx in indices for i in clips[frozenset(connections[idx]["parts"])]]
+        if clip_edges:
+            joint["clip_edges"] = clip_edges
+        lines = [axis(g, g.edges[idx], s) for idx in indices + clip_edges for s in ("b", "a")]
         center, direction, _ = lines[0]
-        angle = offset = 0.0
-        for (p, d, _), (q, f, _) in combinations(lines, 2):
-            angle = max(angle, np.degrees(np.arctan2(np.linalg.norm(np.cross(d, f)), abs(d @ f))))
-            offset = max(offset, np.linalg.norm(np.cross(p - q, d)), np.linalg.norm(np.cross(p - q, f)))
+        angle, offset = axis_errors(lines)
+        bad = [i for i in invalid if connections[i]["parts"][1] in endpoints]
+        for i in bad:
+            angle = max(angle, connections[i]["angle_error_deg"])
+            offset = max(offset, connections[i]["offset_ldu"])
         joint.update(center_ldu=center.tolist(), direction=direction.tolist(),
                      angle_error_deg=float(angle), offset_ldu=float(offset))
         uncertain = [i for i in unknown if any(body[x] == moving for x in connections[i]["parts"])]
-        if angle > cfg["axis_angle_tolerance_deg"] or offset > cfg["axis_offset_tolerance_ldu"]:
+        if bad:
+            joint.update(constraint_status="FAIL", reason="CROSS_MISALIGNED", invalid_edges=bad)
+        elif angle > cfg["axis_angle_tolerance_deg"] or offset > cfg["axis_offset_tolerance_ldu"]:
             joint.update(constraint_status="FAIL", reason="AXIS_MISALIGNED")
         elif uncertain:
             joint.update(constraint_status="UNKNOWN", reason="UNRESOLVED_CONNECTION", unknown_edges=uncertain)
         else:
             joint["constraint_status"] = "PASS"
 
-    return bodies, connections, unknown, joints
+    return bodies, connections, unknown, invalid, joints
