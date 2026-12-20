@@ -1,0 +1,3 @@
+[submodule "BrickNet"]
+	path = BrickNet
+	url = https://github.com/kulits/BrickNet.git

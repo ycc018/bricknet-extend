@@ -13,13 +13,35 @@
 | 特殊连接 | 部分覆盖 | 卡扣、销和铰链的保持能力仍需标定，证据不足时返回 UNKNOWN |
 | 整车与外观 | 尚未实现 | 重力稳定性、四轮接地、直行滚动和视觉语义验证 |
 
+## 项目结构
+
+| 目录 | 用途 | 当前状态 |
+| --- | --- | --- |
+| [requirements_parser/](requirements_parser/) | 解析自然语言中的必检条件和外观偏好 | 预留 |
+| [BrickNet/](https://github.com/kulits/BrickNet/tree/23ddd7b1b8759d4c0b20b2a920beef4f8129f82d) | 生成候选并导出 LDraw | 上游 Git 子模块 |
+| [candidate_pool/](candidate_pool/) | 结构去重、候选编号和版本管理 | 预留 |
+| [verifier/](verifier/) | 独立检查装配，输出逐项结论和故障位置 | 第一阶段可运行 |
+| [decision/](decision/) | 根据验证结果、历史和预算选择下一步 | 预留 |
+| [repair/](repair/) | 局部修复后生成新版本 | 预留 |
+| [pipeline/](pipeline/) | 调度候选切换、补采样、修复和复验 | 预留 |
+| [tests/](tests/) 和 [axis-review/](axis-review/) | 自动化测试、手工对照模型和实验记录 | 可运行 |
+| [.bricknet-data/](.bricknet-data/) | Windows 脚本使用的碰撞网格 `cvx/`、渲染资源 `glb/`、生成权重 `models/` | 仅目录 |
+| [output/](output/) | 生成文件写入 `bricknet/`，验证报告可写入 `verifier/` | 仅目录 |
+
+预留目录中的 README 说明模块职责。当前生成和验证可以分别运行，自动选车与修复流程尚未接通。
+
 ## 快速复现
 
-在项目根目录运行。建议使用 Python 3.12 和独立环境。本地验证使用 BrickNet 0.1.1 的以下提交。仅运行验证器无需下载生成模型或使用 GPU。
+首次克隆时一并拉取上游 BrickNet。已有本仓库的用户可在根目录执行 `git submodule update --init --recursive`。子模块固定在本地验证过的 BrickNet 0.1.1 提交 `23ddd7b`。
 
 ```bash
-git clone https://github.com/kulits/BrickNet.git BrickNet
-git -C BrickNet checkout 23ddd7b1b8759d4c0b20b2a920beef4f8129f82d
+git clone --recurse-submodules https://github.com/ycc018/bricknet-extend.git
+cd bricknet-extend
+```
+
+在项目根目录运行以下命令。建议使用 Python 3.12 和独立环境。仅运行验证器无需下载生成模型或使用 GPU。
+
+```bash
 python -m pip install ./BrickNet networkx pyyaml
 python -m bricknet fetch-meshes
 python -m verifier axis-review/round-round.ldr -o output/verifier/round-round.json
@@ -27,7 +49,7 @@ python -m verifier tests/models/two-axles.ldr --wheels 4
 python -m unittest discover -s tests -v
 ```
 
-如自定义 `BRICKNET_DATA`，下载网格和执行验证时使用同一目录。Windows 的 `run-verifier.cmd` 使用项目内已有的 `.bricknet-env` 和 `.bricknet-data`。使用其他环境时直接运行以上 Python 命令。
+默认情况下 BrickNet 将碰撞网格下载到用户数据目录。若使用 Windows 的 `run-verifier.cmd`，请在项目根目录的 `.bricknet-env` 环境中安装依赖，并在下载网格前在 PowerShell 中设置 `$env:BRICKNET_DATA = "$PWD\.bricknet-data"`。使用其他环境时可直接运行以上 Python 命令。
 
 ## 第一阶段实验
 
@@ -49,6 +71,6 @@ python -m unittest discover -s tests -v
 - [验证器说明](verifier/README.md) 和 [参数配置](verifier/config.yaml) 介绍运行方式、状态和适用边界。
 - [几何与拓扑](verifier/topology.py)、[约束推断](verifier/constraints.py)、[运动扫描](verifier/motion.py) 分别输出可核对的证据。
 - [测试代码](tests/test_verifier.py) 和 [单轴对照记录](axis-review/README.md) 可用于复核结论。
-- [生成脚本](run-bricknet.cmd) 需要另行准备上游源码、生成权重和渲染环境。仓库不包含本地虚拟环境、模型、网格和运行输出。
+- [生成脚本](run-bricknet.cmd) 使用上游子模块，需要另行准备生成权重和渲染环境。仓库不包含本地虚拟环境、模型权重、网格和运行输出。
 
 报告中 `FAIL` 表示明确失败，`UNKNOWN` 表示证据不足，`SKIPPED` 表示前提不满足而跳过。只有必检项全部通过才返回 `PASS`。零件编号从 0 开始，按当前模型的零件行顺序排列。
