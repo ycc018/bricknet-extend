@@ -6,7 +6,7 @@ from pathlib import Path
 import yaml
 
 from .constraints import constraints
-from .motion import scan
+from .motion import scan, wheel_clip_fit
 from .topology import parse_model, topology
 
 
@@ -42,6 +42,21 @@ def verify(text, *, required_wheels=None, config=DEFAULT_CONFIG):
     report["checks"]["fixed_fit"] = dict(status="FAIL" if invalid else "PASS", invalid_edges=invalid)
     report.update(parts=models, bodies=bodies, connections=connections, joints=joints)
 
+    # 错位较大时铰链边会消失，仍可从 clip/bar 和零件自身的接口检查套入量。
+    tested, unseated = [], []
+    for idx, edge in enumerate(connections):
+        if edge["subtypes"] != ["clip", "bar"] or edge["parts"][0] not in wheels:
+            continue
+        fit = wheel_clip_fit(g, g.edges[idx], cfg, missing)
+        if fit is not None:
+            edge["clip_fit"] = fit
+            tested.append(idx)
+            if fit["status"] == "FAIL":
+                unseated.append(idx)
+    if tested:
+        report["checks"]["clip_fit"] = dict(status="FAIL" if unseated else "PASS",
+                                             edges=tested, invalid_edges=unseated)
+
     wheel_scope = bool(wheels or integrated or required_wheels)
     for joint in joints:
         joint["target"] = not wheel_scope or bool(joint["wheels"])
@@ -50,12 +65,17 @@ def verify(text, *, required_wheels=None, config=DEFAULT_CONFIG):
         else:
             # 即使卡扣约束未知，仍可记录绕候选轴的几何净空，不能据此判可转。
             scan(g, joint, cfg, missing)
+            if any(i in unseated for i in joint.get("clip_edges", [])):
+                joint["reason"] = "CLIP_NOT_SEATED"
+                joint["axial"] = dict(status="FAIL", reason="CLIP_NOT_SEATED")
         joint["status"] = summarize({
             joint["constraint_status"], joint["rotation"]["status"], joint["axial"]["status"]
         })
 
     mechanism = dict(scope="wheels" if wheel_scope else "all", unknown_edges=unknown)
     statuses = {j["status"] for j in joints if j["target"]}
+    if unseated:
+        statuses.add("FAIL")
     if integrated or (unknown and not wheel_scope):
         statuses.add("UNKNOWN")
     if not any(j["target"] for j in joints):

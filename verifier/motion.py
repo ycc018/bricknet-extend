@@ -3,11 +3,72 @@
 import math
 
 import numpy as np
+from bricknet import load_connectors
 from bricknet.collision import penetration
 from scipy.spatial.transform import Rotation
 
-from .constraints import axis, connector
+from .constraints import axis, axis_errors, connector
 from .topology import DEPTH_EPS_LDU
+
+
+def wheel_pin_direction(g, part, polarity, line):
+    # 用同一零件上 3 型接口的基准面匹配线段端点，排除普通杆和卡扣。
+    center, direction, length = line
+    for frame in load_connectors()[g.part_ids[part]].get(("3", polarity), ()):
+        world = g.transforms[part] @ frame
+        outward = -world[:3, 1]
+        if (np.allclose(abs(outward @ direction), 1.0) and
+                np.linalg.norm(world[:3, 3] + length * outward - center) <= DEPTH_EPS_LDU):
+            return outward
+    return None
+
+
+def wheel_clip_fit(g, edge, cfg, missing):
+    # BrickNet 将 clip 放在 a 端，bar 放在 b 端。
+    rim, holder = int(edge["a"]), int(edge["b"])
+    clip_line, bar_line = axis(g, edge, "a"), axis(g, edge, "b")
+    clip, _, half_clip = clip_line
+    bar, _, half_bar = bar_line
+    rim_direction = wheel_pin_direction(g, rim, "on", clip_line)
+    outward = wheel_pin_direction(g, holder, "in", bar_line)
+    if rim_direction is None or outward is None or half_clip > half_bar:
+        return None
+    angle, offset = axis_errors([clip_line, bar_line])
+    if (rim_direction @ outward < 0 or angle > cfg["axis_angle_tolerance_deg"]
+            or offset > cfg["axis_offset_tolerance_ldu"]):
+        return None
+
+    # 以轮架的 3 型接口确定朝外方向，左右轮的 bar 坐标轴可能同向。
+    shift = float((clip - bar) @ outward)
+    inner = half_bar - half_clip + shift
+    outer = half_bar - half_clip - shift
+    overhang = max(0.0, -inner, -outer)
+    result = dict(inner_margin_ldu=inner, outer_margin_ldu=outer,
+                  overlap_ldu=max(0.0, 2 * half_clip - overhang), clip_length_ldu=2 * half_clip,
+                  overhang_ldu=overhang)
+    if overhang > cfg["clip_overhang_tolerance_ldu"] + DEPTH_EPS_LDU:
+        result.update(status="FAIL", reason="CLIP_NOT_SEATED")
+        return result
+    result["status"] = "PASS"
+    if rim in missing or holder in missing:
+        result["pull"] = dict(status="UNKNOWN", reason="MISSING_MESH")
+        return result
+
+    # 只测轮毂与轮架本身，避免把轮胎或车身碰撞当作卡扣阻力。
+    # 沿轮销拉到几何重叠消失，记录相对初态的穿透变化，不推算拔出力。
+    pose = g.transforms[rim].copy()
+    loss = half_bar + half_clip - shift
+    step = cfg["axial_step_ldu"]
+    depths = []
+    for k in range(math.ceil(loss / step) + 1):
+        distance = min(k * step, loss)
+        pose[:3, 3] = g.transforms[rim, :3, 3] + distance * outward
+        depths.append(penetration(g.part_ids[rim], pose, g.part_ids[holder], g.transforms[holder]))
+    peak = max(depths)
+    result["pull"] = dict(direction=outward.tolist(), loss_at_ldu=loss, samples=len(depths),
+                          initial_depth_ldu=depths[0], peak_depth_ldu=peak,
+                          peak_at_ldu=min(depths.index(peak) * step, loss), rise_ldu=peak - depths[0])
+    return result
 
 
 def scan(g, joint, cfg, missing):

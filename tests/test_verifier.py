@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MODELS = ROOT / "tests" / "models"
 ROUND = (ROOT / "axis-review/round-round.ldr").read_text()
 CROSS = (ROOT / "axis-review/round-cross.ldr").read_text()
+CLIP = (MODELS / "wheel-clip.ldr").read_text()
 
 
 class VerifierTests(unittest.TestCase):
@@ -142,11 +143,7 @@ class VerifierTests(unittest.TestCase):
             self.assertEqual(r["status"], "UNKNOWN")
 
     def test_clip_is_not_proof_of_retention(self):
-        # 从候选 3 的轮架、轮毂、轮胎截取一个轮位。
-        text = """1 71 0 16 80 1 0 0 0 1 0 0 0 1 4600.dat
-1 4 30 21 80 0 0 -1 -0.707107 -0.707107 0 -0.707107 0.707107 0 4624.dat
-1 0 30 21 80 0 0 1 0.707107 -0.707107 0 0.707107 0.707107 0 3641.dat"""
-        r = verify(text, required_wheels=1)
+        r = verify(CLIP, required_wheels=1)
         self.assertEqual(r["status"], "UNKNOWN")
         self.assertEqual(r["checks"]["wheel_count"]["detected"], [1])
         j, = r["joints"]
@@ -155,6 +152,60 @@ class VerifierTests(unittest.TestCase):
         self.assertEqual(j["rotation"]["status"], "PASS")
         self.assertEqual(j["axial"]["status"], "UNKNOWN")
         self.assertEqual(j["axial"]["reason"], "CLIP_RETENTION_UNVERIFIED")
+        self.assertEqual(r["checks"]["clip_fit"]["status"], "PASS")
+        fit = r["connections"][j["clip_edges"][0]]["clip_fit"]
+        self.assertAlmostEqual(fit["overlap_ldu"], 10)
+        self.assertAlmostEqual(fit["outer_margin_ldu"], 1)
+        self.assertAlmostEqual(fit["pull"]["loss_at_ldu"], 11)
+        self.assertGreater(fit["pull"]["rise_ldu"], 0.3)
+        self.assertLess(fit["pull"]["rise_ldu"], r["config"]["motion_tolerance_ldu"])
+
+    def test_unseated_clip_with_and_without_hinge(self):
+        for x, overlap in [(29, 9), (32, 9), (34, 7)]:
+            with self.subTest(x=x):
+                r = verify(CLIP.replace("30 21", f"{x} 21"), required_wheels=1)
+                self.assertEqual(r["checks"]["static_collision"]["status"], "PASS")
+                self.assertEqual(r["status"], "FAIL")
+                idx, = r["checks"]["clip_fit"]["invalid_edges"]
+                fit = r["connections"][idx]["clip_fit"]
+                self.assertEqual(fit["reason"], "CLIP_NOT_SEATED")
+                self.assertAlmostEqual(fit["overlap_ldu"], overlap)
+                if x == 34:
+                    self.assertEqual(r["joints"], [])
+                else:
+                    self.assertEqual(r["joints"][0]["axial"]["status"], "FAIL")
+
+    def test_clip_pull_follows_pin_on_both_sides(self):
+        text = CLIP + "\n1 4 -30 21 80 0 0 1 0 1 0 -1 0 0 4624.dat"
+        g = bn.parse_ldr(text)
+        g.transforms[:, :3, :] = Rotation.from_euler("z", 90, degrees=True).as_matrix() @ g.transforms[:, :3, :]
+        r = verify(bn.graph_to_ldr(g), required_wheels=2)
+        self.assertEqual(r["status"], "UNKNOWN")
+        fits = [r["connections"][i]["clip_fit"] for i in r["checks"]["clip_fit"]["edges"]]
+        self.assertEqual(sorted(round(f["pull"]["direction"][1]) for f in fits), [-1, 1])
+        for fit in fits:
+            self.assertAlmostEqual(fit["outer_margin_ldu"], 1)
+            self.assertAlmostEqual(fit["pull"]["loss_at_ldu"], 11)
+
+    def test_clip_overhang_tolerance(self):
+        text = CLIP.replace("30 21", "31.5 21")
+        self.assertEqual(verify(text)["checks"]["clip_fit"]["status"], "PASS")
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "config.yaml"
+            cfg = DEFAULT_CONFIG.read_text(encoding="utf-8")
+            path.write_text(cfg.replace("clip_overhang_tolerance_ldu: 0.5",
+                                        "clip_overhang_tolerance_ldu: 0.4"), encoding="utf-8")
+            self.assertEqual(verify(text, config=path)["checks"]["clip_fit"]["status"], "FAIL")
+
+    def test_clip_without_mesh_keeps_connector_evidence(self):
+        with tempfile.TemporaryDirectory() as folder, patch("verifier.topology.data_dir", return_value=Path(folder)):
+            seated = verify(CLIP)
+            offset = verify(CLIP.replace("30 21", "32 21"))
+        idx, = seated["checks"]["clip_fit"]["edges"]
+        self.assertEqual(seated["connections"][idx]["clip_fit"]["pull"]["reason"], "MISSING_MESH")
+        self.assertEqual(seated["status"], "UNKNOWN")
+        self.assertEqual(offset["status"], "FAIL")
+        self.assertEqual(offset["joints"][0]["axial"]["reason"], "CLIP_NOT_SEATED")
 
     def test_duplicate_and_disconnected_parts(self):
         r = verify(ROUND + "\n" + ROUND.splitlines()[0])

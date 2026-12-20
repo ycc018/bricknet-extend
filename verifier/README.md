@@ -10,6 +10,7 @@
 .\run-verifier.cmd axis-review\round-cross.ldr -o output\verifier\round-cross.json
 .\run-verifier.cmd tests\models\arm-blocked.ldr -o output\verifier\arm-blocked.json
 .\run-verifier.cmd tests\models\two-axles.ldr --wheels 4 -o output\verifier\two-axles.json
+.\run-verifier.cmd tests\models\wheel-clip.ldr --wheels 1 -o output\verifier\wheel-clip.json
 .\run-verifier.cmd output\bricknet\run-19008-6856\candidates-19008\3.ldr --wheels 4 -o output\verifier\candidates-19008\3.json
 ```
 
@@ -37,7 +38,7 @@ print(report["status"], report["checks"])
 | [转臂与长底板](../tests/models/arm-blocked.ldr) | FAIL，初始无碰撞，96° 通过，98° 首次检测到零件 5 与 0 穿插 |
 | [双轴四轮架](../tests/models/two-axles.ldr) | PASS，两个独立转轴，每轴两个刚性安装的轮毂 |
 
-以上是手工构造的几何对照。生成模型和报告位于本地 `output/`，未随仓库提交。上面的 3 号车命令需要本地已有对应候选。
+以上是手工构造的几何对照。另有一个从生成候选中截取的[卡扣轮位](../tests/models/wheel-clip.ldr)，可以直接运行。完整生成模型和报告位于本地 `output/`，上面的 3 号车命令需要本地已有对应候选。
 
 ## 读报告
 
@@ -55,7 +56,23 @@ print(report["status"], report["checks"])
 
 凸点、固定连接和轴与十字孔的配合按刚性处理。圆孔与十字轴、圆孔与销、铰链作为潜在转轴。仅直轴与圆孔执行刚性限位检查。卡扣、销和铰链的保持能力、耦合关节、缺失网格不会据此判为通过。未知接口旁的候选轴即使旋转净空通过，也不证明能自由转动或不会脱落。
 
-轮数按零件目录名称估计。带胎轮件如 `3464c01` 计一个轮位，轮胎、轮盖、方向盘、轮架不另计。无法拆分的含轮组合件如 `122c02` 列入 `wheel_count.unresolved`。同一轮架与轮毂间同时存在铰链和卡扣时，一起检查轴线，卡扣的轴向保持能力标为 `UNKNOWN`，原因为 `CLIP_RETENTION_UNVERIFIED`。只处理平铺的刚性零件装配，不展开 MPD 子模型，不验证真实装配强度、弹性和动力学。
+轮数按零件目录名称估计。带胎轮件如 `3464c01` 计一个轮位，轮胎、轮盖、方向盘、轮架不另计。无法拆分的含轮组合件如 `122c02` 列入 `wheel_count.unresolved`。只处理平铺的刚性零件装配，不展开 MPD 子模型，不验证真实装配强度、弹性和动力学。
+
+## 卡扣轮位的轴向检查
+
+`checks.clip_fit.edges` 列出本次检查的连接索引。只处理轮毂与轮架间已识别的 `clip/bar` 配对，要求两端有同向的 3 型接口，接口位于对应线段端点，轴线在容差内且卡扣段不长于轮销段。没有适用配对时不输出该项。即使错位使铰链边消失，只要卡扣边仍在，就能用零件目录中的接口定位。
+
+在 `connections[i].clip_fit` 中，`overlap_ldu` 是轴向重叠长度。内、外侧余量 `inner_margin_ldu`、`outer_margin_ldu` 为负表示伸出对应端。最大伸出量超过 `clip_overhang_tolerance_ldu` 时返回 `FAIL / CLIP_NOT_SEATED`。默认 0.5 LDU 是实验初值，旧版自定义 YAML 需补上这一项。缺网格时仍检查套入量。
+
+套入检查通过后，`pull` 按 `axial_step_ldu` 沿轮销向外移动轮毂，直到连接器线段失去重叠。只测轮毂和轮架这对零件，避免把车身或轮胎碰撞计入卡扣。记录初态穿透、峰值和增量 `rise_ldu`。轮毂或轮架缺网格时该测量为 `UNKNOWN`。穿透增量的单位是 LDU，无法据此换算拔出力。正常轮位的 `clip_fit` 可以通过，关节的 `axial` 仍为 `UNKNOWN / CLIP_RETENTION_UNVERIFIED`。
+
+以样例为例，保持轮架不动，将轮毂和轮胎的 X 坐标同步修改即可复测。
+
+| X 坐标（LDU） | 套入长度（LDU） | 外侧余量（LDU） | 安装检查 | 总结论 |
+| --- | --- | --- | --- | --- |
+| 30 | 10 | 1 | PASS | UNKNOWN |
+| 32 | 9 | −1 | FAIL | FAIL |
+| 34 | 7 | −3 | FAIL，铰链边已消失 | FAIL |
 
 ## 回归测试
 

@@ -2,6 +2,8 @@
 static_tolerance_ldu: 1.0
 axis_angle_tolerance_deg: 1.0
 axis_offset_tolerance_ldu: 0.5
+# 轮毂卡扣超出轮销有效段的允许长度，未做实物标定。
+clip_overhang_tolerance_ldu: 0.5
 motion_tolerance_ldu: 1.0
 rotation_step_deg: 2.0
 axial_step_ldu: 2.0
