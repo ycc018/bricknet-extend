@@ -71,6 +71,33 @@ def wheel_clip_fit(g, edge, cfg, missing):
     return result
 
 
+def contact_interval(g, pair, direction, stop, step):
+    """沿同一路径回查限位零件对首次可测穿透的位移区间。"""
+    i, j = pair
+    pose = g.transforms[i].copy()
+
+    def touching(distance):
+        pose[:3, 3] = g.transforms[i, :3, 3] + distance * direction
+        return penetration(g.part_ids[i], pose, g.part_ids[j], g.transforms[j]) > DEPTH_EPS_LDU
+
+    if touching(0):
+        return [0.0, 0.0]
+    low, high = 0.0, stop
+    for k in range(1, math.ceil(stop / step)):
+        distance = k * step
+        if touching(distance):
+            high = distance
+            break
+        low = distance
+    while high - low > 0.01:
+        mid = (low + high) / 2
+        if touching(mid):
+            high = mid
+        else:
+            low = mid
+    return [low, high]
+
+
 def scan(g, joint, cfg, missing):
     moving = sorted(set(joint["moving"]) - set(missing))
     others = sorted(set(range(len(g.part_ids))) - set(moving) - set(missing))
@@ -104,7 +131,8 @@ def scan(g, joint, cfg, missing):
         depth, pair = peak(T)
         maximum = max(maximum, depth)
         if depth > tol:
-            joint["rotation"] = dict(status="FAIL", reason="ROTATION_BLOCKED", parts=pair,
+            reason = "INITIAL_INTERFERENCE" if k == 0 else "ROTATION_BLOCKED"
+            joint["rotation"] = dict(status="FAIL", reason=reason, parts=pair,
                                      first_blocked_deg=angle, last_clear_deg=(k - 1) * step if k else None,
                                      depth_ldu=depth, samples=k + 1)
             break
@@ -116,11 +144,12 @@ def scan(g, joint, cfg, missing):
     if missing:
         # 已知碰撞仍成立。未见碰撞时，不能排除缺失零件造成干涉或阻挡。
         joint["rotation"]["missing_meshes"] = missing
-        joint["axial"] = dict(status="UNKNOWN", reason="MISSING_MESH", parts=missing)
-        return
 
     if k == 0:
         joint["axial"] = dict(status="SKIPPED", reason="INITIAL_INTERFERENCE")
+        return
+    if missing:
+        joint["axial"] = dict(status="UNKNOWN", reason="MISSING_MESH", parts=missing)
         return
 
     # 只对直轴与圆孔使用刚性平移。铰链、弹性卡扣不能据此判为可脱出。
@@ -166,6 +195,7 @@ def scan(g, joint, cfg, missing):
                 result.update(parts=pair, stop_at_ldu=distance, last_clear_ldu=lower, depth_ldu=depth)
                 if distance < loss:
                     result["status"] = "PASS"
+                    result["contact_interval_ldu"] = contact_interval(g, pair, sign * direction, distance, step)
                 else:
                     result.update(status="UNKNOWN", reason="STOP_AT_SUPPORT_LIMIT")
                 break
@@ -174,4 +204,12 @@ def scan(g, joint, cfg, missing):
             result.update(status="FAIL", reason="SUPPORT_LOST")
     statuses = {r["status"] for r in axial.values()}
     axial["status"] = "FAIL" if "FAIL" in statuses else "UNKNOWN" if "UNKNOWN" in statuses else "PASS"
+    if axial["status"] == "PASS":
+        # 只累加两侧几何接触位移，不把允许穿透的距离计入游隙。
+        low, high = [sum(bounds) for bounds in zip(axial["negative"]["contact_interval_ldu"],
+                                                    axial["positive"]["contact_interval_ldu"])]
+        axial.update(axial_play_ldu=(low + high) / 2, play_interval_ldu=[low, high])
+        if high > cfg["max_axial_play_ldu"]:
+            reason = "EXCESSIVE_AXIAL_PLAY" if low > cfg["max_axial_play_ldu"] else "AXIAL_PLAY_AT_LIMIT"
+            axial.update(status="UNKNOWN", reason=reason)
     joint["axial"] = axial

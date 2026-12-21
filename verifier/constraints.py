@@ -7,6 +7,8 @@ import networkx as nx
 import numpy as np
 from bricknet import load_connector_list, load_connectors
 
+from .topology import DEPTH_EPS_LDU
+
 
 def connector(g, edge, side):
     pid = g.part_ids[edge[side]]
@@ -34,6 +36,7 @@ def constraints(g, cfg, wheels):
     fixed.add_nodes_from(range(len(g.part_ids)))
     connections = []
     invalid = []
+    shallow = []
     shaft_wheels = defaultdict(set)
     wheel_hinges = {frozenset((e["a"], e["b"])) for e in g.edges
                     if e["family"] == "hinge" and wheels.intersection((e["a"], e["b"]))}
@@ -49,14 +52,28 @@ def constraints(g, cfg, wheels):
         connections.append(edge)
         if pair == {"cross", "axle"}:
             # parse_ldr 规范化为 a=十字孔、b=轴；rot[0] 为绕轴角（弧度）。
-            angle, offset = axis_errors([axis(g, e, "a"), axis(g, e, "b")])
+            hole, shaft = axis(g, e, "a"), axis(g, e, "b")
+            angle, offset = axis_errors([hole, shaft])
+            # 在孔轴上求两条有限线段的交集，不能把轴伸出孔外的部分计入。
+            p, d, half = hole
+            q, f, length = shaft
+            center = float((q - p) @ d)
+            span = length * abs(float(f @ d))
+            overlap = max(0.0, min(half, center + span) - max(-half, center - span))
+            required = max(cfg["min_cross_engagement_ldu"], 2 * half * cfg["min_cross_engagement_ratio"])
             twist = abs((float(np.degrees(e["rot"][0])) + 45) % 90 - 45)
-            edge.update(angle_error_deg=angle, offset_ldu=offset, twist_error_deg=twist)
+            edge.update(angle_error_deg=angle, offset_ldu=offset, twist_error_deg=twist,
+                        engagement_ldu=overlap, engagement_ratio=overlap / (2 * half),
+                        hole_length_ldu=2 * half, required_engagement_ldu=required)
             if a in wheels:
                 shaft_wheels[b].add(a)
             if max(angle, twist) > cfg["axis_angle_tolerance_deg"] or offset > cfg["axis_offset_tolerance_ldu"]:
                 edge.update(kind="invalid", reason="CROSS_MISALIGNED")
                 invalid.append(idx)
+                continue
+            if overlap + DEPTH_EPS_LDU < required:
+                edge.update(kind="unknown", reason="CROSS_SHALLOW")
+                shallow.append(idx)
                 continue
         if family in ("stud", "fixed") or pair == {"cross", "axle"}:
             kind = "fixed"
@@ -116,6 +133,7 @@ def constraints(g, cfg, wheels):
         center, direction, _ = lines[0]
         angle, offset = axis_errors(lines)
         bad = [i for i in invalid if connections[i]["parts"][1] in endpoints]
+        loose = [i for i in shallow if connections[i]["parts"][1] in endpoints]
         for i in bad:
             angle = max(angle, connections[i]["angle_error_deg"])
             offset = max(offset, connections[i]["offset_ldu"])
@@ -126,9 +144,13 @@ def constraints(g, cfg, wheels):
             joint.update(constraint_status="FAIL", reason="CROSS_MISALIGNED", invalid_edges=bad)
         elif angle > cfg["axis_angle_tolerance_deg"] or offset > cfg["axis_offset_tolerance_ldu"]:
             joint.update(constraint_status="FAIL", reason="AXIS_MISALIGNED")
+        elif loose:
+            joint.update(constraint_status="UNKNOWN", reason="CROSS_SHALLOW", shallow_edges=loose)
         elif uncertain:
             joint.update(constraint_status="UNKNOWN", reason="UNRESOLVED_CONNECTION", unknown_edges=uncertain)
         else:
             joint["constraint_status"] = "PASS"
 
-    return bodies, connections, unknown, invalid, joints
+    fit = dict(status="FAIL" if invalid else "UNKNOWN" if shallow else "PASS",
+               invalid_edges=invalid, shallow_edges=shallow)
+    return bodies, connections, unknown, fit, joints

@@ -14,6 +14,7 @@ MODELS = ROOT / "tests" / "models"
 ROUND = (ROOT / "axis-review/round-round.ldr").read_text()
 CROSS = (ROOT / "axis-review/round-cross.ldr").read_text()
 CLIP = (MODELS / "wheel-clip.ldr").read_text()
+WHEELS = (MODELS / "two-axles.ldr").read_text()
 
 
 class VerifierTests(unittest.TestCase):
@@ -69,6 +70,22 @@ class VerifierTests(unittest.TestCase):
         self.assertEqual(j["rotation"]["status"], "PASS")
         self.assertEqual(j["axial"]["negative"]["reason"], "SUPPORT_LOST")
         self.assertEqual(j["axial"]["positive"]["status"], "PASS")
+        self.assertNotIn("axial_play_ldu", j["axial"])
+
+    def test_initial_interference(self):
+        g = bn.parse_ldr((MODELS / "arm-blocked.ldr").read_text())
+        g.transforms[3:, :3, :3] = Rotation.from_euler("z", 180, degrees=True).as_matrix() @ g.transforms[3:, :3, :3]
+        r = verify(bn.graph_to_ldr(g))
+        self.assertEqual(r["status"], "FAIL")
+        j, = r["joints"]
+        self.assertEqual(j["rotation"]["reason"], "INITIAL_INTERFERENCE")
+        self.assertEqual(j["rotation"]["first_blocked_deg"], 0)
+        self.assertIsNone(j["rotation"]["last_clear_deg"])
+        self.assertEqual(j["axial"]["status"], "SKIPPED")
+        hit = next(h for h in r["checks"]["static_collision"]["collisions"] if h["parts"] == [0, 5])
+        self.assertEqual(hit["models"], ["3020", "60483"])
+        self.assertFalse(hit["same_body"])
+        self.assertEqual(hit["edges"], [])
 
     def test_collision_only_partway_through_rotation(self):
         self.assertEqual(verify((MODELS / "arm-clear.ldr").read_text())["status"], "PASS")
@@ -78,6 +95,7 @@ class VerifierTests(unittest.TestCase):
         j, = r["joints"]
         self.assertEqual(j["status"], "FAIL")
         self.assertEqual(j["rotation"]["parts"], [5, 0])
+        self.assertEqual(j["rotation"]["reason"], "ROTATION_BLOCKED")
         self.assertEqual(j["rotation"]["last_clear_deg"], 96)
         self.assertEqual(j["rotation"]["first_blocked_deg"], 98)
         self.assertEqual(j["axial"]["status"], "PASS")
@@ -89,7 +107,7 @@ class VerifierTests(unittest.TestCase):
         self.assertAlmostEqual(joint["offset_ldu"], 1)
 
     def test_cross_fit_before_rigid_merge(self):
-        text = (MODELS / "two-axles.ldr").read_text()
+        text = WHEELS
         for axis, metric, expected in (("x", "angle_error_deg", 4), ("z", "twist_error_deg", 4),
                                        (None, "offset_ldu", 0.75)):
             with self.subTest(metric=metric):
@@ -109,8 +127,71 @@ class VerifierTests(unittest.TestCase):
         g.transforms[5, :3, :3] = Rotation.from_euler("z", 90, degrees=True).as_matrix()
         self.assertEqual(verify(bn.graph_to_ldr(g))["status"], "PASS")
 
+    def test_shallow_cross_is_not_fixed(self):
+        for sign, part in [("", 5), ("-", 4)]:
+            text = WHEELS.replace(f"-40 -14 {sign}31 ", f"-40 -14 {sign}58.5 ")
+            r = verify(text, required_wheels=4)
+            self.assertEqual(r["status"], "UNKNOWN")
+            idx, = r["checks"]["fixed_fit"]["shallow_edges"]
+            edge = r["connections"][idx]
+            self.assertEqual(edge["kind"], "unknown")
+            self.assertAlmostEqual(edge["engagement_ldu"], 1)
+            self.assertAlmostEqual(edge["engagement_ratio"], 0.05)
+            self.assertIn([part], r["bodies"])
+            self.assertEqual(r["joints"][0]["reason"], "CROSS_SHALLOW")
+            self.assertEqual(r["joints"][0]["rotation"]["status"], "SKIPPED")
+            self.assertEqual(r["joints"][1]["status"], "PASS")
+
+    def test_cross_engagement_limits(self):
+        for z, expected in [(49.5, "PASS"), (50, "UNKNOWN")]:
+            r = verify(WHEELS.replace("-40 -14 31 ", f"-40 -14 {z} "))
+            self.assertEqual(r["checks"]["fixed_fit"]["status"], expected)
+        # 短轴套长 10 LDU，单独提高绝对下限，验证两个条件都生效。
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "config.yaml"
+            cfg = DEFAULT_CONFIG.read_text(encoding="utf-8")
+            path.write_text(cfg.replace("min_cross_engagement_ldu: 4.0", "min_cross_engagement_ldu: 9.0"),
+                            encoding="utf-8")
+            result = verify(ROUND.replace("14 26 ", "14 35 "), config=path)
+            idx, = result["checks"]["fixed_fit"]["shallow_edges"]
+            self.assertAlmostEqual(result["connections"][idx]["engagement_ratio"], 0.75)
+            path.write_text(cfg.replace("min_cross_engagement_ratio: 0.5", "min_cross_engagement_ratio: 1.1"),
+                            encoding="utf-8")
+            with self.assertRaises(ValueError):
+                verify(ROUND, config=path)
+
+    def test_axial_play_is_measured_at_contact(self):
+        for z, expected, status in [(31, 2, "PASS"), (38, 9, "UNKNOWN")]:
+            g = bn.parse_ldr(WHEELS.replace("-40 -14 31 ", f"-40 -14 {z} "))
+            for angle in (0, 40):
+                with self.subTest(z=z, angle=angle):
+                    g.transforms[:, :3, :] = Rotation.from_euler("x", angle, degrees=True).as_matrix() @ g.transforms[:, :3, :]
+                    r = verify(bn.graph_to_ldr(g), required_wheels=4)
+                    self.assertEqual(r["checks"]["fixed_fit"]["status"], "PASS")
+                    self.assertEqual(r["status"], status)
+                    axial = r["joints"][0]["axial"]
+                    self.assertAlmostEqual(axial["axial_play_ldu"], expected, delta=0.02)
+                    low, high = axial["play_interval_ldu"]
+                    self.assertLessEqual(high - low, 0.02)
+                    self.assertEqual(r["joints"][1]["status"], "PASS")
+                    if z == 38:
+                        self.assertEqual(axial["reason"], "EXCESSIVE_AXIAL_PLAY")
+
+    def test_play_limit_and_config_override(self):
+        text = WHEELS.replace("-40 -14 31 ", "-40 -14 34 ")
+        r = verify(text)
+        self.assertEqual(r["status"], "UNKNOWN")
+        self.assertEqual(r["joints"][0]["axial"]["reason"], "AXIAL_PLAY_AT_LIMIT")
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "config.yaml"
+            path.write_text("max_axial_play_ldu: 6", encoding="utf-8")
+            self.assertEqual(verify(text, config=path)["status"], "PASS")
+            path.write_text("max_axial_play: 6", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                verify(text, config=path)
+
     def test_independent_axles(self):
-        text = (MODELS / "two-axles.ldr").read_text()
+        text = WHEELS
         r = verify(text, required_wheels=4)
         self.assertEqual(r["status"], "PASS")
         self.assertEqual([j["wheels"] for j in r["joints"]], [[4, 5], [9, 10]])
@@ -121,7 +202,7 @@ class VerifierTests(unittest.TestCase):
         self.assertEqual(locked["joints"][1]["status"], "PASS")
 
     def test_auxiliary_hinge_is_diagnostic(self):
-        text = (MODELS / "two-axles.ldr").read_text() + """
+        text = WHEELS + """
 1 7 0 -24 -10 1 0 0 0 1 0 0 0 1 3937.dat
 1 7 0 -24 -10 1 0 0 0 1 0 0 0 1 3938.dat"""
         r = verify(text, required_wheels=4)
@@ -211,6 +292,7 @@ class VerifierTests(unittest.TestCase):
         r = verify(ROUND + "\n" + ROUND.splitlines()[0])
         self.assertEqual(r["checks"]["duplicates"]["pairs"], [[0, 6]])
         self.assertEqual(r["checks"]["static_collision"]["status"], "FAIL")
+        self.assertTrue(any(hit["duplicate"] for hit in r["checks"]["static_collision"]["collisions"]))
         r = verify(ROUND + "\n1 4 500 0 0 1 0 0 0 1 0 0 0 1 3022.dat")
         self.assertEqual(r["checks"]["connectivity"]["status"], "FAIL")
         self.assertEqual(r["joints"][0]["status"], "PASS")

@@ -26,7 +26,15 @@ if args.output:
     if report["checks"]["parse"]["status"] == "PASS":
         for i, joint in enumerate(report["joints"]):
             role = "target" if joint["target"] else "diagnostic"
+            rotation, axial = joint["rotation"], joint["axial"]
+            details = ""
+            if "reason" in rotation:
+                details += f"  {rotation['reason']}"
+            if "axial_play_ldu" in axial:
+                details += f"  play={axial['axial_play_ldu']:.2f} LDU"
+            if "reason" in axial and axial["reason"] != rotation.get("reason"):
+                details += f"  {axial['reason']}"
             print(f"  joint {i} ({role}): {joint['status']}  constraint={joint['constraint_status']}  "
-                  f"rotation={joint['rotation']['status']}  axial={joint['axial']['status']}")
+                  f"rotation={rotation['status']}  axial={axial['status']}{details}")
 else:
     print(data)

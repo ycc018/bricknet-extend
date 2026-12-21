@@ -2,6 +2,10 @@
 static_tolerance_ldu: 1.0
 axis_angle_tolerance_deg: 1.0
 axis_offset_tolerance_ldu: 0.5
+# 十字配合与游隙的实验筛查值，超出范围时需复核。
+min_cross_engagement_ldu: 4.0
+min_cross_engagement_ratio: 0.5
+max_axial_play_ldu: 5.0
 # 轮毂卡扣超出轮销有效段的允许长度，未做实物标定。
 clip_overhang_tolerance_ldu: 0.5
 motion_tolerance_ldu: 1.0
