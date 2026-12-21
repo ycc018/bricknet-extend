@@ -1,0 +1,32 @@
+{
+  "context": "t0.8_10/v1-static-four-separate-tyres-4-rims-bricknet-0.6b-t0.8-top20-p95-v1",
+  "source_sha256": "dddd15f0873a7679da7058d82aec11e2d185d267e342d0adb20dd3841268da26",
+  "cap": 640,
+  "attempts_per_seed": 16,
+  "check_config": {
+    "static_tolerance_ldu": 1.0,
+    "axis_angle_tolerance_deg": 1.0,
+    "axis_offset_tolerance_ldu": 0.5,
+    "min_cross_engagement_ldu": 4.0,
+    "min_cross_engagement_ratio": 0.5,
+    "max_axial_play_ldu": 5.0,
+    "clip_overhang_tolerance_ldu": 0.5,
+    "motion_tolerance_ldu": 1.0,
+    "rotation_step_deg": 2.0,
+    "axial_step_ldu": 2.0
+  },
+  "batches": [
+    {"keep": 16, "seed": 219, "progress": 1, "tokens": 4782},
+    {"keep": 16, "seed": 331, "progress": 0, "tokens": 6000},
+    {"keep": 16, "seed": 467, "progress": 0, "tokens": 4204},
+    {"keep": 16, "seed": 571, "progress": 0, "tokens": 5694},
+    {"keep": 15, "seed": 219, "progress": 7, "tokens": 5520},
+    {"keep": 15, "seed": 331, "progress": 9, "tokens": 4912},
+    {"keep": 15, "seed": 467, "progress": 6, "tokens": 6342},
+    {"keep": 15, "seed": 571, "progress": 6, "tokens": 5268},
+    {"keep": 14, "seed": 219, "progress": 3, "tokens": 6748},
+    {"keep": 14, "seed": 331, "progress": 4, "tokens": 6130},
+    {"keep": 14, "seed": 467, "progress": 4, "tokens": 6825},
+    {"keep": 14, "seed": 571, "progress": 5, "tokens": 5433}
+  ]
+}
