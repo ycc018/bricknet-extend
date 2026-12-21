@@ -1,0 +1,31 @@
+a plate 2x2 | black
+b plate 2x6 | white
+a stud stud a hole i 0
+c car steering stand and wheel complete | white
+b stud stud b hole a 90
+d slope brick 33 3x2 | white
+b stud stud k hole d 90
+e minifig seat 2x2 | black
+b stud stud g hole c 90
+f plate 2x2 with wishbone suspension arms and pins | black
+b stud hole b stud a 90
+g wheel rim 8x11.2 with centre groove | white
+f axle pin a socket a regular 90 1
+h tyre 6.4 75x8 shallow offset tread | black
+g fixed g in a b
+i wheel rim 8x11.2 with centre groove | white
+f axle pin b socket a regular 90 -1
+j tyre 6.4 75x8 shallow offset tread | black
+i fixed g in a b
+k plate 2x2 with wishbone suspension arms and pins | black
+b stud hole g stud d 90
+l wheel rim 8x11.2 with centre groove | white
+k axle pin b socket a regular 90 -1
+m tyre 6.4 75x8 shallow offset tread | black
+l fixed g in b a
+n wheel rim 8x11.2 with centre groove | white
+k axle pin a socket a regular 90 1
+o tyre 6.4 75x8 shallow offset tread | black
+n fixed g in b b
+p minifig seat 2x2 | black
+b stud stud e hole d 90
