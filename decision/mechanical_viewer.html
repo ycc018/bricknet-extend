@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>两辆车的机械结构对照 · BrickNet</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f8;color:#1e3040;font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+main{max-width:1190px;margin:auto;padding:30px 32px 26px}
+h1,h2,p{margin:0}h1{font-size:27px;font-weight:650;letter-spacing:.01em}h2{font-size:17px}
+button,a,select{font:inherit}button,select{color:inherit;background:white;border:1px solid #d2dae1;border-radius:8px;padding:7px 13px;cursor:pointer}
+button:hover,select:hover{border-color:#4f758f}button[aria-pressed=true]{background:#183e5a;color:white;border-color:#183e5a}
+button:focus-visible,select:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid #3087e0;outline-offset:3px}
+button:disabled{opacity:.55;cursor:default}
+a{color:#245d8c;text-underline-offset:4px}
+header,.row,.end,.legend{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+header,.end{justify-content:space-between}
+header{padding-bottom:20px}
+.eyebrow{font-size:12px;color:#506e85;font-weight:600;letter-spacing:.1em}
+#versions{margin-bottom:17px}#versions button{font-size:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(295px,1fr);align-items:start;gap:18px}
+.plot,aside{background:white;border:1px solid #dbe2e7;border-radius:15px;overflow:hidden}
+.top{padding:17px 19px 0}
+#status{font-size:13px;font-weight:600}
+canvas{display:block;width:100%;height:clamp(310px,39vw,456px);cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+.legend{gap:10px 17px;font-size:13px;color:#435866;padding:0 20px 12px}
+.legend b{font-weight:500}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.toolbar{padding:13px 16px;border-top:1px solid #ebeff1;font-size:13px}.toolbar button{padding:5px 10px}
+aside{padding:19px 20px}
+.s{font-size:13px;color:#596e80}.box{padding:13px 0;border-bottom:1px solid #e7ebee}
+#insight{margin-top:6px;color:#31485a}
+.break{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#stats{display:grid;grid-template-columns:1fr 1fr;gap:17px 10px;font-size:13px;color:#4c6376}
+#stats strong{display:block;line-height:1.45;font-size:21px;font-weight:600;color:#182f3f}
+#part{width:100%;margin:6px 0;font-size:14px}
+#facets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#facets button{font-size:13px;padding:6px 2px}#details{min-height:44px}
+#contacts{margin-top:7px}#contacts button{font-size:13px;padding:5px 8px}
+#reading{background:#f3f7fa;padding:14px 19px;border-top:1px solid #e7ecf0;font-size:14px}
+footer{padding-top:17px;font-size:13px;color:#546779}footer p{margin-bottom:6px}
+@media(max-width:830px){main{padding:18px 15px}.grid{grid-template-columns:1fr}canvas{height:clamp(270px,63vw,440px)}h1{font-size:22px}.top{padding:14px 15px 0}.legend{gap:7px 13px;padding:0 14px 11px}button{padding:7px 10px}.toolbar button{padding:6px 8px}#stats{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}}
+@media(pointer:coarse){button,select{min-height:42px}}
+</style>
+<main>
+ <header>
+  <div><div class="eyebrow">BRICKNET　/　静态修复实验</div><h1>轮组、支座与碰撞位置</h1></div>
+  <div class="row" aria-label="原车"><button id="truck">小货车</button><button id="kart">卡丁车</button></div>
+ </header>
+ <nav class="row" id="versions" aria-label="改装版本"></nav>
+ <div class="grid">
+  <section class="plot">
+   <div class="top end"><h2 id="name"></h2><div id="status" role="status"></div></div>
+   <canvas id="car" tabindex="0" aria-label="装配模型，拖动旋转，滚轮缩放，点击零件选择。键盘可用方向键旋转和加减键缩放。"></canvas>
+   <div class="legend"><b><i style="background:#608bb3"></i>支座或底盘</b><b><i style="background:#269882"></i>轮毂</b><b><i style="background:#485669"></i>轮胎</b><b><i style="background:#d77d37"></i>挡泥板</b><b><i style="background:#9559b7"></i>选中零件</b></div>
+   <div class="end toolbar">
+    <div class="row"><button id="iso">斜视</button><button id="side">侧视</button><button id="top">俯视</button><button id="below">仰视</button></div>
+    <div class="row"><button id="wheels" aria-pressed="false">只看轮组与支座</button><button id="clear">查看整车</button></div>
+   </div>
+   <div id="reading"><strong>本次改动</strong><p id="insight"></p></div>
+  </section>
+  <aside>
+   <h2>验证记录</h2>
+   <div id="stats" class="box break"></div>
+   <div class="box"><div class="end"><strong>定位接触</strong><span class="s">穿入深度 · LDU</span></div>
+   <div id="contacts" class="row"></div></div>
+   <div class="box"><div class="end"><strong>沿连接查看轮组</strong></div><p class="s" style="margin:2px 0 8px">支承件 → 轮毂 → 轮胎</p><div id="facets"></div></div>
+   <div style="padding-top:12px"><label for="part"><strong>选择单个零件</strong></label>
+    <select id="part"></select><div class="s break" id="details" aria-live="polite"></div>
+   </div>
+  </aside>
+ </div>
+ <footer><p>拖动旋转，滚轮缩放。点击零件可高亮，点击接触对或轮组可单独查看，再次点击恢复。颜色代表机械角色。几何按本地碰撞网格重建，省略装饰细节。</p>
+ <p>编号从 0 开始，按当前版本重新编号。间隙取同侧两轮外包络的最小值。静态阈值为 1 LDU。旋转仅按 2° 步长检查。所有通过初筛的版本，完整机械结论仍为未知，未测试接地、负载或外观。</p>
+ <div class="end"><div class="row"><a id="ldr">当前模型 .ldr</a>　<a id="path">装配序列 .path</a>　<a href="__BASE_HTML__probes.csv">改装实验数据</a></div>__SUMMARY__</div></footer>
+</main>
+<script>
+'use strict'
+const db=__CAR_DATA__
+const $=id=>document.getElementById(id)
+const copies={
+'01-truck':['原车','两块挡泥板 #6、#9 分别与底盘 #1 和小板 #12 相撞。四个轮组都能完成旋转扫描。'],
+'02-truck-no-6':['去掉 #6','只移除原 #6。另一块挡泥板在当前版本中变成 #8，仍有两处碰撞。'],
+'03-truck-no-9':['去掉 #9','只移除原 #9。剩下的挡泥板 #6 与底盘 #1、小板 #11 相撞。'],
+'04-truck-no-guards':['去掉两块挡泥板','原车的两块挡泥板均为叶节点，删去后四个轮组的位置不动。保留原外观的任务仍需寻找别的装法。'],
+'06-kart':['原车','两个支座各带两个轮组。两侧轮心距均为 40，轮胎外径约 44。两对轮胎在初始位置相撞。'],
+'07-kart-two-small':['换后写的两只胎','保留前 12 件，将 #12、#14 换成 50951。每侧仍有约 0.92 LDU 穿入。静态容差收紧至 0.5 后，两对均失败。'],
+'08-kart-four-small':['换四只胎','全部换成 50951。两侧轮心距仍为 40，外包络间隙约 2。原先的两对轮胎都没有测到穿入。'],
+'09-kart-spacing-60':['外移 #10','第二个支座 #10 向外平移 20，带动 #11 到 #14。轮胎分开了，支座却与小板 #0 新增 4 LDU 的碰撞。'],
+'11-kart-first-60':['外移 #5','第一个支座 #5 向外平移 20，带动 #6 到 #9。保留所有零件，改一条连接，消除两处碰撞。支座与底板的凸点匹配从 4 个减少到 2 个。'],
+'10-kart-spacing-80':['调整两处连接','更改 #1 和 #10 的安装位置，轮心距增至 80。两个支座都保留 4 个匹配凸点，原有 16 件仍在。顺序续写只能原样保留第一件。']
+}
+const names={'24326':'带四轮销底盘','30028b':'光面轮胎','3022':'2×2 板','3023b':'1×2 板','3298':'斜面砖','3795':'2×6 底板','3829c01':'方向盘总成','4079':'座椅','42610':'沟槽轮毂','47720':'双轮支座','50947':'挡泥板','50951':'小轮胎','51011':'原轮胎','74967':'缺口轮毂'}
+const c=$('car'),ctx=c.getContext('2d',{alpha:false})
+const colors={support:[91,145,192],rim:[39,160,137],tyre:[67,78,96],guard:[220,129,53],base:[192,202,211],picked:[155,85,190],plate:[219,187,114]}
+let key='',v,vehicle='kart',selection=[],isolate=false,onlyWheels=false,az=.47,el=.58,zoom=1,scheduled=false,hitMap,parts,meshScene
+function setMode(which, keepAngle=false){
+ vehicle=which
+ for(const id of ['truck','kart'])$(id).setAttribute('aria-pressed',which===id)
+ $('versions').replaceChildren()
+ for(const [k,[label]] of Object.entries(copies))if(k.includes(which)){
+  const b=document.createElement('button');b.textContent=label;b.dataset.ver=k;b.onclick=()=>load(k);$('versions').append(b)
+ }
+ if(!keepAngle)angle('iso')
+ load(which==='truck'?'01-truck':'06-kart')
+}
+function angle(id){
+ const offset=vehicle==='truck'?-Math.PI/2:Math.PI
+ if(id==='side'){az=offset;el=0}
+ if(id==='iso'){az=offset+.56;el=.58}
+ if(id==='top'){az=offset;el=Math.PI/2}
+ if(id==='below'){az=offset;el=-Math.PI/2}
+ zoom=1;request()
+}
+function role(stem){
+ return ['24326','47720'].includes(stem)?'support':['50951','51011','30028b'].includes(stem)?'tyre':['74967','42610'].includes(stem)?'rim':stem==='50947'?'guard':stem==='3023b'?'plate':'base'
+}
+function makeScene(){
+ return v.parts.map(({stem,pose:p},id)=>{
+  const src=db.meshes[stem]
+  const vertices=src.vertices.map(([x,y,z])=>[p[0]+x*p[3]+y*p[4]+z*p[5],p[1]+x*p[6]+y*p[7]+z*p[8],p[2]+x*p[9]+y*p[10]+z*p[11]])
+  return {id,role:role(stem),vertices,faces:src.faces}
+ })
+}
+function button(container,text,ids){
+ const b=document.createElement('button');b.textContent=text;b.dataset.ids=ids.join(',');b.setAttribute('aria-pressed','false')
+ b.onclick=()=>{if(isolate&&ids.join(',')===selection.join(','))reset();else{onlyWheels=false;selection=ids;isolate=true;zoom=1;refresh()}}
+ $(container).append(b)
+}
+function load(k){
+ key=k;v=db.versions[k];meshScene=makeScene()
+ for(const b of $('versions').children)b.setAttribute('aria-pressed',b.dataset.ver===k)
+ $('name').textContent=(vehicle==='truck'?'小货车':'卡丁车')+' · '+copies[k][0]
+ $('status').textContent=(v.screen?'通过初筛':'静态碰撞')+'　/　'+v.parts.length+' 件'
+ $('status').style.color=v.screen?'#16705a':'#ad411e'
+ $('stats').replaceChildren()
+ const gap=v.min_gap_ldu
+ for(const [n,z] of [['超容差碰撞',v.pairs.length+' 对'],['轮组旋转扫描通过',v.rotation_pass+' / 4'],['最小轮间隙 · LDU',(gap>0?'+':'')+gap.toFixed(2)],['完整机械结论',v.mechanism==='FAIL'?'失败':'未知']]){
+  const entry=document.createElement('div');entry.textContent=n;const num=document.createElement('strong');num.textContent=z;entry.append(num);$('stats').append(entry)
+ }
+ $('contacts').replaceChildren()
+ if(v.faults.length)for(const h of v.faults)button('contacts',h.parts.join(' ↔ ')+'　'+h.depth_ldu.toFixed(2),h.parts)
+ else if(v.tight_pairs.length)for(const h of v.lanes)button('contacts',h.tyres.join(' ↔ ')+'　'+h.depth_ldu.toFixed(2),h.tyres)
+ else {const p=document.createElement('span');p.className='s';p.textContent='没有超过 0.5 LDU 的碰撞';$('contacts').append(p)}
+ $('facets').replaceChildren()
+ for(const w of v.wheels){const ls=[w.support,w.rim,w.tyre];button('facets',ls.join(' → '),ls)}
+ $('part').replaceChildren(new Option('全部零件',''))
+ v.parts.forEach(({stem},i)=>$('part').add(new Option('#'+i+'　'+names[stem]+' · '+stem,String(i))))
+ $('insight').textContent=copies[k][1]
+ for(const ext of ['ldr','path'])$(ext).href=__BASE_JS__+key+'.'+ext
+ reset()
+}
+function reset(){selection=[];isolate=false;onlyWheels=false;zoom=1;refresh()}
+function pick(i){selection=[i];isolate=false;onlyWheels=false;refresh()}
+function refresh(){
+ $('wheels').setAttribute('aria-pressed',onlyWheels)
+ $('part').value=selection.length===1?String(selection[0]):''
+ for(const b of document.querySelectorAll('[data-ids]'))b.setAttribute('aria-pressed',isolate&&b.dataset.ids===selection.join(','))
+ let text='零件号与当前装配步骤对应。'
+ if(selection.length===1){
+  const i=selection[0],p=v.parts[i],ss=v.supports.find(s=>s.part===i)
+  text='装配父件 '+(p.parent==null?'无':'#'+p.parent)+'　原点 ('+p.pose.slice(0,3).join(', ')+')'
+  if(ss)text+='　承载 '+ss.wheel_count+' 个轮组，匹配 '+ss.stud_links+' 个凸点连接'
+ }else if(selection.length>1)text=selection.map(i=>'#'+i+' '+names[v.parts[i].stem]).join('　')
+ else if(onlyWheels)text='显示 '+v.wheels.length+' 套轮组和 '+v.supports.length+' 个直接支承件。'
+ $('details').textContent=text
+ parts=meshScene.filter(p=>(!isolate||selection.includes(p.id))&&(!onlyWheels||['rim','tyre','support'].includes(p.role)))
+ request()
+}
+function request(){if(!scheduled){scheduled=true;requestAnimationFrame(()=>{scheduled=false;if(parts)draw()})}}
+function draw(){
+ const scale=Math.min(1.6,window.devicePixelRatio||1),W=Math.round(c.clientWidth*scale),H=Math.round(c.clientHeight*scale)
+ if(!W||!H)return
+ if(c.width!==W)c.width=W
+ if(c.height!==H)c.height=H
+ const ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el)
+ let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity
+ const all=parts.map(p=>p.vertices.map(([x,y,z])=>{
+   const X=x*ca+z*sa,Z=-x*sa+z*ca,Y=y*ce+Z*se,D=-y*se+Z*ce
+   xmin=Math.min(xmin,X);xmax=Math.max(xmax,X);ymin=Math.min(ymin,Y);ymax=Math.max(ymax,Y)
+   return [X,Y,D]
+ }))
+ const k=zoom*.875*Math.min(W/(xmax-xmin||1),H/(ymax-ymin||1)),tx=(W-(xmin+xmax)*k)/2,ty=(H-(ymin+ymax)*k)/2
+ const pix=ctx.createImageData(W,H),rgba=new Uint32Array(pix.data.buffer),depth=new Float32Array(W*H)
+ rgba.fill(0xffffffff);depth.fill(-Infinity);hitMap=new Int16Array(W*H);hitMap.fill(-1)
+ for(let j=0;j<parts.length;j++){
+  const p=parts[j],vs=all[j].map(([x,y,z])=>[x*k+tx,y*k+ty,z*k])
+  const col=!isolate&&selection.includes(p.id)?colors.picked:colors[p.role]
+  for(const [a,b,d] of p.faces){
+   const [x,y,z]=vs[a],[x2,y2,z2]=vs[b],[x3,y3,z3]=vs[d]
+   const u=x2-x,t=y2-y,r=z2-z,A=x3-x,B=y3-y,C=z3-z
+   const nx=t*C-r*B,ny=r*A-u*C,nz=u*B-t*A
+   if(nz<.002)continue
+   const l=Math.max(0,(-.38*nx-.68*ny+.62*nz)/Math.hypot(nx,ny,nz))
+   const light=.63+.47*l
+   const color=0xff000000|(Math.min(255,col[2]*light)<<16)|(Math.min(255,col[1]*light)<<8)|Math.min(255,col[0]*light)
+   const x0=Math.max(0,Math.floor(Math.min(x,x2,x3))),x1=Math.min(W-1,Math.ceil(Math.max(x,x2,x3)))
+   const y0=Math.max(0,Math.floor(Math.min(y,y2,y3))),y1=Math.min(H-1,Math.ceil(Math.max(y,y2,y3)))
+   for(let Y=y0;Y<=y1;Y++){
+    const dy=Y+.5-y
+    let m=(x0+.5-x)*B-dy*A,n=u*dy-t*(x0+.5-x)
+    for(let X=x0,index=Y*W+x0;X<=x1;X++,index++,m+=B,n-=t){
+     if(m<-.0001||n<-.0001||m+n>nz+.0001)continue
+     const here=z+(m*r+n*C)/nz
+     if(here>depth[index]){depth[index]=here;rgba[index]=color;hitMap[index]=p.id}
+    }
+   }
+  }
+ }
+ for(let i=W+1;i<rgba.length-W-1;i++)if(hitMap[i]>=0&&(hitMap[i]!=hitMap[i+1]||hitMap[i]!=hitMap[i+W]||depth[i]-depth[i+W]>4*scale||depth[i]-depth[i+1]>4*scale)){
+   const n=rgba[i];rgba[i]=0xff000000|((n&0xfefefe)>>>1)+((n&0xfcfcfc)>>>2)
+ }
+ ctx.putImageData(pix,0,0)
+}
+let drag=null
+c.onpointerdown=e=>{drag=[e.clientX,e.clientY,az,el];c.setPointerCapture(e.pointerId)}
+c.onpointermove=e=>{if(!drag)return;az=drag[2]+(e.clientX-drag[0])*.009;el=Math.max(-Math.PI/2,Math.min(Math.PI/2,drag[3]+(e.clientY-drag[1])*.009));request()}
+c.onpointercancel=()=>{drag=null}
+c.onpointerup=e=>{
+ if(drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<4&&hitMap){
+   const r=c.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)*c.width/r.width),y=Math.floor((e.clientY-r.top)*c.height/r.height)
+   const i=hitMap[y*c.width+x];if(i>=0)pick(i);else reset()
+ }
+ drag=null
+}
+function changeZoom(f){zoom=Math.min(3.5,Math.max(.68,zoom*f));request()}
+c.addEventListener('wheel',e=>{e.preventDefault();changeZoom(Math.exp(-e.deltaY*.0012))},{passive:false})
+c.addEventListener('keydown',e=>{
+ if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','Escape'].includes(e.key))return
+ e.preventDefault()
+ if(e.key==='Escape')reset()
+ else if(e.key==='+'||e.key==='=')changeZoom(1.15)
+ else if(e.key==='-')changeZoom(1/1.15)
+ else{az+=e.key==='ArrowLeft'?-.15:e.key==='ArrowRight'?.15:0;el+=e.key==='ArrowUp'?.15:e.key==='ArrowDown'?-.15:0;request()}
+})
+for(const id of ['iso','side','top','below'])$(id).onclick=()=>angle(id)
+$('clear').onclick=reset
+$('wheels').onclick=()=>{onlyWheels=!onlyWheels;isolate=false;selection=[];zoom=1;refresh()}
+$('part').onchange=e=>e.target.value===''?reset():pick(Number(e.target.value))
+$('truck').onclick=()=>setMode('truck')
+$('kart').onclick=()=>setMode('kart')
+new ResizeObserver(request).observe(c)
+setMode('kart')
+</script>
+</html>
