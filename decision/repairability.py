@@ -81,9 +81,9 @@ class RepairResult:
 
 
 @lru_cache(maxsize=512)
-def _stud_choices(parent, child, parent_sub, child_sub):
+def _stud_choices(parent, child, parent_sub, child_sub, phase=0):
     """在父件坐标系中去重，去掉完全相同的相对位姿。"""
-    e = bn.StudEdge(0, 1, parent_sub, child_sub, 0, 0, 0)
+    e = bn.StudEdge(0, 1, parent_sub, child_sub, 0, 0, phase)
     tiny = bn.Tree((parent, child), (e,))
     choices = {}
     for op in probes.stud_options(tiny, 1):
@@ -99,7 +99,7 @@ def _pose(tree):
 def _stud_edits(tree, i):
     e = tree.edges[i-1]
     p, c = tree.parts[e.parent], tree.parts[i]
-    options = _stud_choices(p, c, e.parent_sub, e.child_sub)
+    options = _stud_choices(p, c, e.parent_sub, e.child_sub, e.yaw % 90)
     tiny = bn.Tree((p, c), (bn.StudEdge(0, 1, e.parent_sub, e.child_sub, e.parent_conn,
                                        e.child_conn, e.yaw),))
     old = _pose(tiny)

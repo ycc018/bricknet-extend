@@ -1,0 +1,30 @@
+{
+  "required": {
+    "parse": {},
+    "connectivity": {},
+    "duplicate": {},
+    "static_collision": {},
+    "wheel_count": {
+      "expected": 4
+    },
+    "alignment": {},
+    "mount": {},
+    "rotation": {},
+    "retention": {},
+    "sweep": {
+      "target": "wheel_groups",
+      "range_deg": 360
+    },
+    "stability": {},
+    "ground_contact": {},
+    "straight_roll": {
+      "surface": "level"
+    }
+  },
+  "preferred": {
+    "body_color": {
+      "value": "red"
+    },
+    "appearance": {}
+  }
+}

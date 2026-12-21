@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>四轮小车 · 修复对照</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#162735;background:#fff;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(1240px,94vw);margin:auto;padding:30px 0}
+header,.toolbar,nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row,.toolbar{justify-content:space-between}
+h1{margin:0;font-size:clamp(24px,3vw,34px);letter-spacing:.02em}
+h2{font-size:18px;margin:0}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.11em;color:#16675e}
+p{margin:4px 0 0;color:#465c6e}
+nav{margin:24px 0 14px;gap:6px}
+button,a{color:#1a605b;font:inherit}
+a{text-underline-offset:4px}
+button{background:#fff;border:1px solid #c9d4d9;border-radius:6px;padding:7px 14px;cursor:pointer}
+button:hover{border-color:#116858}
+button[aria-pressed=true]{background:#155950;color:#fff;border-color:transparent}
+button:focus-visible,canvas:focus-visible{outline:3px solid #f4c078}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+article{min-width:0;border:1px solid #d5dfe4;border-radius:10px;overflow:hidden}
+.row{padding:13px 17px;border-bottom:1px solid #e3e9ed}
+.row a{font-size:13px}
+canvas{display:block;width:100%;height:clamp(235px,25vw,354px);cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);padding:14px 17px;gap:10px;background:#f5f8f9}
+.stat{font-size:13px;color:#4f6474}
+strong{display:block;color:#203745;font-size:19px;font-variant-numeric:tabular-nums}
+.info{padding:13px 17px;min-height:75px}
+.toolbar{margin:15px 0 21px;font-size:14px}
+.toolbar button{margin-right:5px;padding:5px 13px}
+.note{padding-top:15px;border-top:1px solid #dae3e8;display:grid;gap:6px}
+.key{display:flex;gap:15px;align-items:center;flex-wrap:wrap}
+.key span:before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;background:var(--c);border-radius:2px}
+sub{vertical-align:baseline;font-size:13px;color:#5f7180}
+@media(max-width:760px){.pair{grid-template-columns:1fr}main{padding:16px 0}nav{margin-top:13px}button{padding:6px 9px}.stats{padding:10px}.info{min-height:0}canvas{height:min(55vw,285px)}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><div class="kicker" id="tag"></div><h1>原车和修复方案</h1></div>
+<a href="README.md">查看决策记录</a>
+</header>
+<p id="scope"></p>
+<nav id="choices" aria-label="切换试装版本"></nav>
+<section class="pair" aria-label="三维对照">
+<article><div class="row"><h2 id="leftTitle"></h2><a id="leftLink">原车文件</a></div>
+<canvas id="left" tabindex="0" aria-label="原车。方向键旋转"></canvas>
+<div class="stats" id="leftStats"></div><div id="leftInfo" class="info"></div></article>
+<article><div class="row"><h2 id="rightTitle"></h2><a id="rightLink">修复文件</a></div>
+<canvas id="right" tabindex="0" aria-label="修复方案。方向键旋转"></canvas>
+<div class="stats" id="rightStats"></div><div id="rightInfo" class="info"></div></article>
+</section>
+<div class="toolbar"><div><button id="iso">立体</button><button id="side">侧面</button><button id="below">底面</button><button id="focus" aria-pressed="false">仅看相关零件</button></div>
+<div class="key"><span style="--c:#c54c31">初始干涉</span><span style="--c:#008875">改动零件</span><span style="--c:#a5b4c2">其余结构</span></div></div>
+<div class="note">
+<h2>复验依据</h2><p id="evidence"></p><p id="limits"></p>
+<sub>拖动任一模型可同步旋转，滚轮缩放。按零件原编号标记，几何来自本地碰撞网格。颜色用于说明改动。长度单位为 LDU。</sub>
+</div>
+</main>
+<script>
+'use strict';
+const data=__RESULTS__;
+const $=id=>document.getElementById(id);
+const names={original:'原车',preferred:'优先送验',original_tyres:'保留原胎',minimal_change:'尽量少改件'};
+const routes={REPLACE_TYRE:'换胎',MOVE_SUPPORT:'移动支座',MOVE_GUARD:'移动挡泥板',REMOVE_GUARD:'移除挡泥板',MOVE_OBSTACLE:'移动障碍件',EXPAND:'扩大搜索'};
+const checks={parse:'装配解析',connectivity:'连通',duplicate:'重复放置',static_collision:'静态碰撞',wheel_count:'轮位数',alignment:'轴线对齐',mount:'配合安装',rotation:'可转动性',retention:'轴向限位',sweep:'整圈净空',stability:'重力稳定性',ground_contact:'四轮接地',straight_roll:'平地直行'};
+const ids=values=>values.map(i=>'#'+i).join('、');
+const n=v=>v==null?'—':v.toFixed(3);
+const original=data.models[0],hits=new Set(original.faults.flatMap(x=>x.parts));
+let index=1,az=Math.PI+.56,el=.45,zoom=1,only=false,scheduled=false;
+$('tag').textContent='BRICKNET  /  '+data.candidate+'  /  局部试装';
+$('scope').textContent=data.complete?'已比较本轮所有允许的专门修法。以下结果来自阶段一复验。':'以下只比较已试装并复验的方案。本轮没有穷举全部组合。';
+for(const v of data.models) {
+  v.scene=v.parts.map(({stem,number,pose:p})=>{
+    const mesh=data.meshes[stem];
+    const vertices=mesh.vertices.map(([x,y,z])=>[p[0]+x*p[3]+y*p[4]+z*p[5],p[1]+x*p[6]+y*p[7]+z*p[8],p[2]+x*p[9]+y*p[10]+z*p[11]]);
+    return {number,vertices,faces:mesh.faces};
+  });
+}
+function stats(key,values){
+  $(key).replaceChildren();
+  for(const [name,value] of values){
+    const cell=document.createElement('div'),strong=document.createElement('strong');
+    cell.className='stat';cell.textContent=name;strong.textContent=value;cell.append(strong);$(key).append(cell);
+  }
+}
+function show(i) {
+  index=i;
+  const b=data.models[i],m=b.metrics;
+  for(const button of $('choices').children)button.setAttribute('aria-pressed',+button.dataset.index===i);
+  $('leftTitle').textContent='v'+original.version+'　原车';
+  $('rightTitle').textContent='v'+b.version+'　'+routes[m.route];
+  $('leftLink').href=original.path;$('rightLink').href=b.path;
+  stats('leftStats',[['零件数',original.parts.length],['超容差碰撞',original.faults.length+' 对'],['最大碰撞深度',original.faults.length?n(Math.max(...original.faults.map(x=>x.depth))):'—']]);
+  stats('rightStats',[['零件数',b.parts.length],['超容差碰撞',b.faults.length+' 对'],['最小同侧胎间隙',n(m.min_gap_ldu)]]);
+  $('leftInfo').textContent=original.faults.length?original.faults.map(f=>ids(f.parts)+' 穿入 '+n(f.depth)).join('　'):'原车存在其他明确故障，详见阶段一报告。';
+  const edits=m.actions.map(a=>'#'+a.step+(a.kind==='stud'?' 调整安装位置':a.kind==='delete'?' 移除':' 换为 '+a.new)).join('，');
+  $('rightInfo').textContent=edits+'。涉及原车 '+m.touched.length+' 件，'+(m.stud_loss?'支座凸点连接减少 '+m.stud_loss+' 个。':'支座凸点连接数未减少。');
+  $('evidence').textContent='通过整圈旋转扫描的轮位为 '+m.rotation_pass+' / 4，最大静态穿入 '+n(m.max_depth_ldu)+'，旋转扫描最大穿入 '+n(m.peak_rotation_ldu)+'。胎间隙按外包络估算，负值提示余量不足。';
+  $('limits').textContent='阶段一仍待确认的项目包括'+b.pending.map(k=>checks[k]).join('、')+'。最终判定以当前综合报告为准。';
+  redraw();
+}
+function redraw(){if(!scheduled){scheduled=true;requestAnimationFrame(()=>{scheduled=false;draw()})}}
+function draw(){
+  const b=data.models[index],changes=new Set(b.metrics.touched);
+  const relevant=p=>!only||changes.has(p.number)||hits.has(p.number);
+  const w=Math.round($('left').clientWidth*Math.min(1.65,window.devicePixelRatio||1));
+  const h=Math.round($('left').clientHeight*Math.min(1.65,window.devicePixelRatio||1));
+  if(!w||!h)return;
+  const ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el);
+  let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+  const scenes=[original,b].map((v,i)=>v.scene.filter(relevant).map(part=>{
+    const color=i?(changes.has(part.number)?[0,146,125]:[177,194,207]):(hits.has(part.number)?[211,81,50]:[177,194,207]);
+    const vertices=part.vertices.map(([x,y,z])=>{
+      const X=x*ca+z*sa,Z=-x*sa+z*ca,Y=y*ce+Z*se,D=-y*se+Z*ce;
+      xmin=Math.min(xmin,X);xmax=Math.max(xmax,X);ymin=Math.min(ymin,Y);ymax=Math.max(ymax,Y);
+      return [X,Y,D];
+    });
+    return {color,vertices,faces:part.faces};
+  }));
+  const scale=.86*zoom*Math.min(w/(xmax-xmin||1),h/(ymax-ymin||1));
+  const dx=(w-(xmin+xmax)*scale)/2,dy=(h-(ymin+ymax)*scale)/2;
+  for(const [i,canvas] of [$('left'),$('right')].entries()){
+    canvas.width=w;canvas.height=h;
+    const ctx=canvas.getContext('2d'),pixels=ctx.createImageData(w,h);
+    const rgba=new Uint32Array(pixels.data.buffer),depth=new Float32Array(w*h),owner=new Int32Array(w*h);
+    rgba.fill(0xffffffff);depth.fill(-Infinity);owner.fill(-1);
+    for(const [j,part] of scenes[i].entries()){
+      const vs=part.vertices.map(([x,y,z])=>[x*scale+dx,y*scale+dy,z*scale]),col=part.color;
+      for(const [a,b,c] of part.faces){
+        const [x,y,z]=vs[a],[x2,y2,z2]=vs[b],[x3,y3,z3]=vs[c];
+        const u=x2-x,t=y2-y,r=z2-z,A=x3-x,B=y3-y,C=z3-z;
+        const nx=t*C-r*B,ny=r*A-u*C,nz=u*B-t*A;
+        if(nz<.002)continue;
+        const light=.64+.49*Math.max(0,(-.35*nx-.72*ny+.61*nz)/Math.hypot(nx,ny,nz));
+        const color=0xff000000|(Math.min(255,col[2]*light)<<16)|(Math.min(255,col[1]*light)<<8)|Math.min(255,col[0]*light);
+        const x0=Math.max(0,Math.floor(Math.min(x,x2,x3))),x1=Math.min(w-1,Math.ceil(Math.max(x,x2,x3)));
+        const y0=Math.max(0,Math.floor(Math.min(y,y2,y3))),y1=Math.min(h-1,Math.ceil(Math.max(y,y2,y3)));
+        for(let Y=y0;Y<=y1;Y++){
+          const q=Y+.5-y;
+          let m=(x0+.5-x)*B-q*A,n=u*q-t*(x0+.5-x);
+          for(let X=x0,k=Y*w+x0;X<=x1;X++,k++,m+=B,n-=t){
+            if(m<-.0001||n<-.0001||m+n>nz+.0001)continue;
+            const here=z+(m*r+n*C)/nz;
+            if(here>depth[k]){depth[k]=here;rgba[k]=color;owner[k]=j}
+          }
+        }
+      }
+    }
+    for(let k=0;k<rgba.length-w-1;k++)if(owner[k]>=0&&(owner[k]!==owner[k+1]||owner[k]!==owner[k+w])){
+      const a=rgba[k];rgba[k]=0xff000000|((a&0xfefefe)>>>1)+((a&0xfcfcfc)>>>2);
+    }
+    ctx.putImageData(pixels,0,0);
+  }
+}
+function view(a,e){az=a;el=e;zoom=1;redraw()}
+$('iso').onclick=()=>view(Math.PI+.56,.45);
+$('side').onclick=()=>view(Math.PI,0);
+$('below').onclick=()=>view(Math.PI,-Math.PI/2);
+$('focus').onclick=()=>{only=!only;$('focus').setAttribute('aria-pressed',only);zoom=1;redraw()};
+for(const [i,model] of data.models.entries())if(i){
+  const button=document.createElement('button');button.textContent=names[model.role]+' · '+routes[model.metrics.route];
+  button.dataset.index=i;button.onclick=()=>show(i);$('choices').append(button);
+}
+for(const c of [$('left'),$('right')]){
+  let drag=null;
+  c.onpointerdown=e=>{drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)};
+  c.onpointermove=e=>{if(!drag)return;az+=(e.clientX-drag[0])*.012;el+=(e.clientY-drag[1])*.012;drag=[e.clientX,e.clientY];redraw()};
+  c.onpointerup=c.onpointercancel=()=>{drag=null};
+  c.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.min(3,Math.max(.6,zoom*Math.exp(-e.deltaY*.0013)));redraw()},{passive:false});
+  c.onkeydown=e=>{if(!e.key.startsWith('Arrow'))return;e.preventDefault();az+=e.key==='ArrowLeft'?-.15:e.key==='ArrowRight'?.15:0;el+=e.key==='ArrowUp'?.15:e.key==='ArrowDown'?-.15:0;redraw()};
+}
+new ResizeObserver(redraw).observe($('left'));show(1);
+</script>
+</body></html>

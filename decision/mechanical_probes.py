@@ -122,7 +122,8 @@ def stud_options(tree, i):
     n = counts[tree.parts[edge.parent].part_id][(edge.parent_sub.name, None)]
     m = counts[tree.parts[i].part_id][(edge.child_sub.name, None)]
     unique = {}
-    for choice in product(range(n), range(m), range(0, 360, 90)):
+    # Preserve the original orientation modulo a quarter turn, including diagonal studs.
+    for choice in product(range(n), range(m), range(edge.yaw % 90, 360, 90)):
         variant = stud_move(tree, i, choice)
         _, ldr = _decode(variant)
         # 用位置和旋转矩阵去重，不让 0 与 -0 或等价接口重复计数。

@@ -73,12 +73,12 @@ def path_mass(rows, tokens):
     return mass, None
 
 
-def _network():
+def _network(root=None):
     import torch
     import peft
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    root = Path(os.environ["BRICKNET_DATA"])
+    root = Path(root if root is not None else os.environ["BRICKNET_DATA"])
     base = root / "Qwen3-0.6B"
     tok = AutoTokenizer.from_pretrained(base, padding_side="left", local_files_only=True)
     tok.pad_token = tok.eos_token

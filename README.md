@@ -4,6 +4,8 @@
 
 ## 当前进度
 
+**四轮车决策器已经接入。** Windows 双击 [run-decision.cmd](run-decision.cmd) 复现卡丁车的两条修复路线，输出原车和改装版的离线三维对照。使用其他输入、查看复验依据或对接验证器，见[决策器使用指南](decision/run.md)。
+
 | 阶段 | 状态 | 当前能力 |
 | --- | --- | --- |
 | 文字生成候选 | 本地已跑通 | BrickNet 生成序列、导出 LDraw、渲染预览 |
@@ -12,6 +14,7 @@
 | 单轴运动 | 已实现 | 测量双向限位和轴向游隙，扫描 360°，区分初始穿插和转动途中受阻 |
 | 特殊连接 | 部分覆盖 | 检查 3 型轮销卡扣的套入量，记录向外拔出时的穿透变化。实际保持能力仍需标定 |
 | 整车与外观 | 尚未实现 | 重力稳定性、四轮接地、直行滚动和视觉语义验证 |
+| 候选决策 | 可运行 | 阶段一筛选、局部试装、回滚、补采样、综合报告接入和停止条件。整车合格依赖外部 v0.2 报告 |
 
 ## 项目结构
 
@@ -19,16 +22,16 @@
 | --- | --- | --- |
 | [requirements_parser/](requirements_parser/) | 解析自然语言中的必检条件和外观偏好 | 预留 |
 | [BrickNet/](https://github.com/kulits/BrickNet/tree/23ddd7b1b8759d4c0b20b2a920beef4f8129f82d) | 生成候选并导出 LDraw | 上游 Git 子模块 |
-| [candidate_pool/](candidate_pool/) | 结构去重、候选编号和版本管理 | 预留 |
+| [candidate_pool/](candidate_pool/) | 带颜色的装配去重、候选编号、版本与请求管理 | 可运行 |
 | [verifier/](verifier/) | 独立检查装配，输出逐项结论和故障位置 | 第一阶段可运行 |
-| [decision/](decision/) | 根据验证结果、历史和预算选择下一步 | 预留 |
-| [repair/](repair/) | 局部修复后生成新版本 | 预留 |
-| [pipeline/](pipeline/) | 调度候选切换、补采样、修复和复验 | 预留 |
+| [decision/](decision/) | 根据验证结果、历史和预算选择下一步 | 可运行 |
+| [repair/](repair/) | 多路线局部试装与比较 | 可运行 |
+| [pipeline/](pipeline/) | 调度候选切换、补采样、修复和复验 | 可运行 |
 | [tests/](tests/) 和 [axis-review/](axis-review/) | 自动化测试、手工对照模型和实验记录 | 可运行 |
 | [.bricknet-data/](.bricknet-data/) | Windows 脚本使用的碰撞网格 `cvx/`、渲染资源 `glb/`、生成权重 `models/` | 仅目录 |
 | [output/](output/) | 生成文件写入 `bricknet/`，验证报告可写入 `verifier/` | 仅目录 |
 
-预留目录中的 README 说明模块职责。当前生成和验证可以分别运行，自动选车与修复流程尚未接通。
+决策器使用固定四轮车模板。原始描述仅传给生成器及验证请求，暂不从文本推断必检项。
 
 ## 快速复现
 
@@ -46,6 +49,7 @@ python -m pip install ./BrickNet networkx pyyaml
 python -m bricknet fetch-meshes
 python -m verifier axis-review/round-round.ldr -o output/verifier/round-round.json
 python -m verifier tests/models/two-axles.ldr --wheels 4
+python -m decision run tests/models/n10-12101-0.path --compare
 python -m unittest discover -s tests -v
 ```
 
