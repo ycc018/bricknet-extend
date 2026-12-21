@@ -1,0 +1,64 @@
+{
+  "task_id": "T01",
+  "candidates": {
+    "C01": {
+      "current_version": 2,
+      "versions": {
+        "1": {
+          "parent_version": null,
+          "model_path": "C01/v1/model.ldr",
+          "active_request_id": "R01",
+          "requests": {
+            "R01": {
+              "report_path": "C01/v1/R01.json",
+              "classification": {
+                "outcome": "FAILED",
+                "failed": ["sweep"],
+                "pending": ["straight_roll"]
+              }
+            }
+          }
+        },
+        "2": {
+          "parent_version": 1,
+          "model_path": "C01/v2/model.ldr",
+          "active_request_id": "R03",
+          "requests": {
+            "R02": {
+              "report_path": "C01/v2/R02.json",
+              "classification": {
+                "outcome": "INCOMPLETE",
+                "failed": [],
+                "pending": ["stability", "ground_contact", "straight_roll"]
+              }
+            },
+            "R03": {
+              "report_path": "C01/v2/R03.json",
+              "classification": {
+                "outcome": "ELIGIBLE",
+                "failed": [],
+                "pending": []
+              }
+            }
+          }
+        }
+      }
+    },
+    "C02": {
+      "current_version": 1,
+      "versions": {
+        "1": {
+          "parent_version": null,
+          "model_path": "C02/v1/model.ldr",
+          "active_request_id": "R04",
+          "requests": {
+            "R04": {
+              "report_path": null,
+              "classification": null
+            }
+          }
+        }
+      }
+    }
+  }
+}
