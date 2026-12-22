@@ -11,7 +11,9 @@ TEXT = "A short green four-wheel delivery truck with an open cargo bed."
 
 class ColdStartTests(unittest.TestCase):
     def test_original_only_matches_two_pre_recorded_forecasts(self):
-        result = cold.estimate(CAR, TEXT, family=p.EXPERIMENT)
+        current = cold.estimate(CAR, TEXT, family=p.EXPERIMENT)
+        self.assertEqual((current["attempts"], current["reason"]), (0, "different_settings"))
+        result = cold.estimate(CAR, TEXT, family=p.EXPERIMENT, replay=True)
         self.assertEqual((result["cars"], result["attempts"], result["hits"]), (22, 768, 65))
         self.assertEqual(result["local_attempts"], 0)
         a, b = result["positions"]

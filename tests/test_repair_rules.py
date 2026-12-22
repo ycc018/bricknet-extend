@@ -93,13 +93,13 @@ class RepairRuleTests(unittest.TestCase):
         self.assertEqual(set(runs), {"REPLACE_TYRE", "MOVE_SUPPORT"})
         tyre, mount = runs["REPLACE_TYRE"], runs["MOVE_SUPPORT"]
         self.assertEqual((tyre["keep"], tyre["allowed"]), (12, [12, 14]))
-        self.assertEqual([a["new"] for a in tyre["search"]["witness"]["actions"]], ["50951"]*2)
+        self.assertEqual(tyre["search"]["status"], "over_limit")
+        self.assertIsNone(tyre["search"]["witness"])
         self.assertEqual(mount["search"]["witness"]["touched"], (5, 6, 7, 8, 9))
         self.assertEqual(mount["search"]["witness"]["support_change"], ((5, 4, 2),))
-        for run in runs.values():
-            self.assertEqual(run["after"]["status"], "UNKNOWN")
-            self.assertEqual(run["after"]["findings"], [])
-            self.assertIn("UNSUPPORTED_RETENTION", {p["reason"] for p in run["after"]["pending"]})
+        self.assertEqual(mount["after"]["status"], "UNKNOWN")
+        self.assertEqual(mount["after"]["findings"], [])
+        self.assertIn("PIN_RETENTION_UNVERIFIED", {p["reason"] for p in mount["after"]["pending"]})
         self.assertEqual(result["before"]["status"], "FAIL")
 
     def test_truck_guards_only_removable_with_explicit_permission(self):

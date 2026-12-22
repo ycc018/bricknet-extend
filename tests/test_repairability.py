@@ -7,7 +7,8 @@ import unittest
 from unittest.mock import patch
 import bricknet as bn
 from decision import mechanical_probes as probes
-from verifier.topology import parse_model, topology
+from verifier import verify
+from verifier.topology import parse_model
 
 from decision import repairability as rp
 
@@ -72,7 +73,7 @@ class RepairabilityTests(unittest.TestCase):
     def test_exports_cannot_mix_new_failure_with_previous_model(self):
         with TemporaryDirectory() as directory:
             folder = Path(directory)
-            yes = self.kart.solve(12)
+            yes = self.kart.solve(12, tolerance=1.)
             no = self.kart.solve(12, max_edits=1)
             rp.export(folder, "cart", yes, {"keep": 12})
             rp.export(folder, "cart", yes, {"keep": 12})
@@ -100,11 +101,11 @@ class RepairabilityTests(unittest.TestCase):
         self.assertEqual(self.truck.solve(6, moves=False, tyres=False).status, "blocked")
 
     def test_cart_edit_distance_and_unsuccessful_lower_bound(self):
-        last = self.kart.solve(12)
+        last = self.kart.solve(12, tolerance=1.)
         self.assertEqual((last.lower_bound, last.minimum, last.witness.prefix), (2, 2, 12))
         self.assertEqual([(e.step, e.new) for e in last.witness.actions], [(12, "50951"), (14, "50951")])
         self.assertAlmostEqual(last.witness.max_depth, .918, delta=.005)
-        later = self.kart.solve(10)
+        later = self.kart.solve(10, tolerance=1.)
         self.assertEqual((later.lower_bound, later.minimum), (1, 2))
         earlier = self.kart.solve(5)
         self.assertEqual((earlier.lower_bound, earlier.minimum), (1, 1))
@@ -159,11 +160,24 @@ class RepairabilityTests(unittest.TestCase):
             tree, alive = rp._apply(s.tree, edits)
             g, _ = parse_model(bn.graph_to_ldr(bn.tree_to_graph(tree)))
             for tau in (1.0, .5):
-                _, checks, _, _, _ = topology(g, {"static_tolerance_ldu": tau}, 4)
+                with TemporaryDirectory() as tmp:
+                    config = Path(tmp) / "threshold.yaml"
+                    config.write_text(f"static_tolerance_ldu: {tau}\n", encoding="utf-8")
+                    checks = verify(bn.graph_to_ldr(g), required_wheels=4, config=config)["checks"]
                 pairs = {tuple(h["parts"]) for h in checks["static_collision"]["collisions"]}
                 pairs.update(tuple(t) for t in checks["duplicates"]["pairs"])
                 self.assertEqual(s._conflicts(tree, alive, tau),
                                  tuple(sorted((alive[a], alive[b]) for a, b in pairs)))
+
+    def test_valid_rim_fit_and_unrelated_overlap_use_different_limits(self):
+        g = bn.parse_ldr((MODELS / "wheel-clip.ldr").read_text())
+        s = rp.RepairStudy(bn.serialize_tree(bn.sample_tree(g, method="bfs", seed=0)))
+        checked = verify(s.ldr)["checks"]["static_collision"]
+        self.assertTrue(checked["fit_overlaps"])
+        self.assertEqual(checked["status"], "PASS")
+        self.assertEqual(s._conflicts(s.tree, range(s.n), .5), ())
+        mixed = probes.retyre(self.kart.tree, {12: "50951", 14: "50951"})
+        self.assertEqual(self.kart._conflicts(mixed, range(self.kart.n), .5), ((7, 14), (9, 12)))
 
     def test_missing_evidence_is_unknown(self):
         s = rp.RepairStudy(KART)

@@ -59,7 +59,8 @@ sub{vertical-align:baseline;font-size:13px;color:#5f7180}
 <div class="toolbar"><div><button id="iso">立体</button><button id="side">侧面</button><button id="below">底面</button><button id="focus" aria-pressed="false">仅看相关零件</button></div>
 <div class="key"><span style="--c:#c54c31">初始干涉</span><span style="--c:#008875">改动零件</span><span style="--c:#a5b4c2">其余结构</span></div></div>
 <div class="note">
-<h2>复验依据</h2><p id="evidence"></p><p id="limits"></p>
+<div class="row"><h2 id="verdict">复验依据</h2><a id="report" hidden>查看综合报告</a></div>
+<p id="limits"></p><p id="evidence"></p>
 <sub>拖动任一模型可同步旋转，滚轮缩放。按零件原编号标记，几何来自本地碰撞网格。颜色用于说明改动。长度单位为 LDU。</sub>
 </div>
 </main>
@@ -67,15 +68,15 @@ sub{vertical-align:baseline;font-size:13px;color:#5f7180}
 'use strict';
 const data=__RESULTS__;
 const $=id=>document.getElementById(id);
-const names={original:'原车',preferred:'优先送验',original_tyres:'保留原胎',minimal_change:'尽量少改件'};
+const names={original:'原车',preferred:'首轮送验',original_tyres:'保留原胎',minimal_change:'尽量少改件',alternative:'备选'};
 const routes={REPLACE_TYRE:'换胎',MOVE_SUPPORT:'移动支座',MOVE_GUARD:'移动挡泥板',REMOVE_GUARD:'移除挡泥板',MOVE_OBSTACLE:'移动障碍件',EXPAND:'扩大搜索'};
 const checks={parse:'装配解析',connectivity:'连通',duplicate:'重复放置',static_collision:'静态碰撞',wheel_count:'轮位数',alignment:'轴线对齐',mount:'配合安装',rotation:'可转动性',retention:'轴向限位',sweep:'整圈净空',stability:'重力稳定性',ground_contact:'四轮接地',straight_roll:'平地直行'};
 const ids=values=>values.map(i=>'#'+i).join('、');
 const n=v=>v==null?'—':v.toFixed(3);
 const original=data.models[0],hits=new Set(original.faults.flatMap(x=>x.parts));
 let index=1,az=Math.PI+.56,el=.45,zoom=1,only=false,scheduled=false;
-$('tag').textContent='BRICKNET  /  '+data.candidate+'  /  局部试装';
-$('scope').textContent=data.complete?'已比较本轮所有允许的专门修法。以下结果来自阶段一复验。':'以下只比较已试装并复验的方案。本轮没有穷举全部组合。';
+$('tag').textContent='BRICKNET  /  '+data.candidate+'  /  试装与整车复验';
+$('scope').textContent=(data.complete?'已比较本轮允许的专门修法。':'本轮只比较了部分修法。')+'当前版本为 v'+data.current+'，只有 13 项必检全部通过才能交付。';
 for(const v of data.models) {
   v.scene=v.parts.map(({stem,number,pose:p})=>{
     const mesh=data.meshes[stem];
@@ -103,7 +104,14 @@ function show(i) {
   const edits=m.actions.map(a=>'#'+a.step+(a.kind==='stud'?' 调整安装位置':a.kind==='delete'?' 移除':' 换为 '+a.new)).join('，');
   $('rightInfo').textContent=edits+'。涉及原车 '+m.touched.length+' 件，'+(m.stud_loss?'支座凸点连接减少 '+m.stud_loss+' 个。':'支座凸点连接数未减少。');
   $('evidence').textContent='通过整圈旋转扫描的轮位为 '+m.rotation_pass+' / 4，最大静态穿入 '+n(m.max_depth_ldu)+'，旋转扫描最大穿入 '+n(m.peak_rotation_ldu)+'。胎间隙按外包络估算，负值提示余量不足。';
-  $('limits').textContent='阶段一仍待确认的项目包括'+b.pending.map(k=>checks[k]).join('、')+'。最终判定以当前综合报告为准。';
+  const full=b.full, verdict={ELIGIBLE:'必检全部通过',INCOMPLETE:'证据不足',FAILED:'未通过'};
+  $('verdict').textContent='v'+b.version+' 整车复验 · '+(full?verdict[full.outcome]:'尚无综合报告');
+  $('report').hidden=!b.report;
+  if(b.report)$('report').href=b.report;else $('report').removeAttribute('href');
+  const list=keys=>keys.map(k=>checks[k]||k).join('、');
+  $('limits').textContent=full?[(full.failed.length?'失败项包括'+list(full.failed)+'。':''),
+      (full.pending.length?'仍需确认'+list(full.pending)+'。':'')].join('')||'13 项必检全部通过。'
+      :'仅有局部试装结果，暂不能判定整车合格。';
   redraw();
 }
 function redraw(){if(!scheduled){scheduled=true;requestAnimationFrame(()=>{scheduled=false;draw()})}}
@@ -165,7 +173,7 @@ $('side').onclick=()=>view(Math.PI,0);
 $('below').onclick=()=>view(Math.PI,-Math.PI/2);
 $('focus').onclick=()=>{only=!only;$('focus').setAttribute('aria-pressed',only);zoom=1;redraw()};
 for(const [i,model] of data.models.entries())if(i){
-  const button=document.createElement('button');button.textContent=names[model.role]+' · '+routes[model.metrics.route];
+  const button=document.createElement('button');button.textContent='v'+model.version+' · '+names[model.role]+' · '+routes[model.metrics.route];
   button.dataset.index=i;button.onclick=()=>show(i);$('choices').append(button);
 }
 for(const c of [$('left'),$('right')]){
@@ -176,6 +184,6 @@ for(const c of [$('left'),$('right')]){
   c.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.min(3,Math.max(.6,zoom*Math.exp(-e.deltaY*.0013)));redraw()},{passive:false});
   c.onkeydown=e=>{if(!e.key.startsWith('Arrow'))return;e.preventDefault();az+=e.key==='ArrowLeft'?-.15:e.key==='ArrowRight'?.15:0;el+=e.key==='ArrowUp'?.15:e.key==='ArrowDown'?-.15:0;redraw()};
 }
-new ResizeObserver(redraw).observe($('left'));show(1);
+new ResizeObserver(redraw).observe($('left'));show(Math.max(1,data.models.findIndex(m=>m.version===data.current)));
 </script>
 </body></html>

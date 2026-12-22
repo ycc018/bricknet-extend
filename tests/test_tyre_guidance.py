@@ -15,9 +15,10 @@ from decision import tyre_guidance as guide
 from decision.repairability import RepairStudy
 
 
-def inputs(tree):
+def inputs(tree, tolerance=1.0):
+    # Controlled examples from the original 1 LDU study.
     text, ldr = probes._decode(tree)
-    return text, ldr, verify(ldr, required_wheels=4)
+    return text, ldr, guide._verify(ldr, tolerance)
 
 
 class TyreGuidanceTests(unittest.TestCase):
@@ -125,26 +126,28 @@ class TyreGuidanceTests(unittest.TestCase):
         old = next(a for a in arms() if a["name"] == "K12-fixed")
         auto = guide.plan_tyre(*self.kart_input)
         self.assertEqual(old["base"].split("\n", 1)[1]+old["forced"], auto["guided_prefix"])
-        self.assertEqual(RepairStudy(self.kart_input[0]).solve(12).witness.text, auto["repaired_text"])
+        self.assertEqual(RepairStudy(self.kart_input[0]).solve(12, tolerance=1.).witness.text, auto["repaired_text"])
 
     def test_cli_replays_generated_report_and_protects_previous_outputs(self):
         path = Path(__file__).parent/"models"/"n10-12101-0.path"
         with TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
             root = Path(tmp)
             default = root/"first"
-            guide.main([str(path), "--output", str(default)])
+            guide.main([str(path), "--tolerance", "1", "--output", str(default)])
             result = json.loads((default/"decision.json").read_text(encoding="utf-8"))
             self.assertEqual(result["selected"], "50951")
             pre = (default/"guided.path").read_text(encoding="utf-8")
             self.assertEqual(len(bn.parse_sample(pre).tree.parts), 13)
             fixed = (default/"repaired.path").read_text(encoding="utf-8")
             self.assertTrue(fixed.startswith(pre))
-            actual = verify((default/"repaired.ldr").read_text(encoding="utf-8"), required_wheels=4)
+            actual = guide._verify((default/"repaired.ldr").read_text(encoding="utf-8"), 1.)
             self.assertEqual(actual["checks"]["static_collision"]["status"], "PASS")
             self.assertEqual(actual["status"], "UNKNOWN")
             guide.main([str(path), "--report", str(default/"before.json"), "--output", str(root/"repeat")])
             self.assertEqual(fixed, (root/"repeat"/"repaired.path").read_text(encoding="utf-8"))
-            guide.main([str(path), "--tolerance", "0.5", "--output", str(root/"tight")])
+            guide.main([str(path), "--output", str(root/"tight")])
+            self.assertEqual(verify((default/"repaired.ldr").read_text(encoding="utf-8"), required_wheels=4)
+                             ["checks"]["static_collision"]["status"], "FAIL")
             self.assertFalse((root/"tight"/"guided.path").exists())
             with self.assertRaises(FileExistsError):
                 guide.main([str(path), "--tolerance", "0.5", "--output", str(default)])

@@ -7,7 +7,7 @@ from bricknet import load_connectors
 from bricknet.collision import penetration
 from scipy.spatial.transform import Rotation
 
-from .constraints import axis, axis_errors, connector
+from .constraints import axis, axis_errors, connector, misaligned
 from .topology import DEPTH_EPS_LDU
 
 
@@ -34,8 +34,7 @@ def wheel_clip_fit(g, edge, cfg, missing):
     if rim_direction is None or outward is None or half_clip > half_bar:
         return None
     angle, offset = axis_errors([clip_line, bar_line])
-    if (rim_direction @ outward < 0 or angle > cfg["axis_angle_tolerance_deg"]
-            or offset > cfg["axis_offset_tolerance_ldu"]):
+    if rim_direction @ outward < 0 or misaligned(angle, offset, cfg):
         return None
 
     # 以轮架的 3 型接口确定朝外方向，左右轮的 bar 坐标轴可能同向。
@@ -58,16 +57,24 @@ def wheel_clip_fit(g, edge, cfg, missing):
     # 沿轮销拉到几何重叠消失，记录相对初态的穿透变化，不推算拔出力。
     pose = g.transforms[rim].copy()
     loss = half_bar + half_clip - shift
-    step = cfg["axial_step_ldu"]
+    # 轮销端部窄，单独加密拔出路径，避免直接跨过凸缘。
+    step = min(cfg["axial_step_ldu"], 0.25)
     depths = []
     for k in range(math.ceil(loss / step) + 1):
         distance = min(k * step, loss)
         pose[:3, 3] = g.transforms[rim, :3, 3] + distance * outward
         depths.append(penetration(g.part_ids[rim], pose, g.part_ids[holder], g.transforms[holder]))
     peak = max(depths)
-    result["pull"] = dict(direction=outward.tolist(), loss_at_ldu=loss, samples=len(depths),
+    result["pull"] = dict(direction=outward.tolist(), loss_at_ldu=loss, samples=len(depths), step_ldu=step,
                           initial_depth_ldu=depths[0], peak_depth_ldu=peak,
                           peak_at_ldu=min(depths.index(peak) * step, loss), rise_ldu=peak - depths[0])
+    for k, d in enumerate(depths):
+        if d > depths[0] + DEPTH_EPS_LDU:
+            result["pull"].update(observation="DEPTH_RISE", first_rise_ldu=min(k * step, loss),
+                                  last_clear_ldu=(k - 1) * step)
+            break
+    else:
+        result["pull"]["observation"] = "NO_DEPTH_RISE"
     return result
 
 
@@ -152,13 +159,14 @@ def scan(g, joint, cfg, missing):
         joint["axial"] = dict(status="UNKNOWN", reason="MISSING_MESH", parts=missing)
         return
 
-    # 只对直轴与圆孔使用刚性平移。铰链、弹性卡扣不能据此判为可脱出。
+    # 直轴和销都可以测量沿孔轴线的几何阻挡。销的弹性保持能力单独留待复核。
     edges = g.edges[joint["edges"]]
     if "clip_edges" in joint:
         joint["reason"] = "UNRESOLVED_CONNECTION"
         joint["axial"] = dict(status="UNKNOWN", reason="CLIP_RETENTION_UNVERIFIED")
         return
-    if joint["constraint_status"] != "PASS" or any(connector(g, e, "b")[1] != "axle" for e in edges):
+    kinds = {connector(g, e, "b")[1] for e in edges}
+    if joint["constraint_status"] != "PASS" or kinds not in ({"axle"}, {"pin"}, {"bar"}):
         joint["axial"] = dict(status="UNKNOWN", reason="UNSUPPORTED_RETENTION")
         return
 
@@ -173,7 +181,7 @@ def scan(g, joint, cfg, missing):
     step = cfg["axial_step_ldu"]
     axial = {}
     for name, sign in (("negative", -1), ("positive", 1)):
-        loss, support = min((span + sign * gap, parts) for span, gap, parts in limits)
+        loss, support = min((max(0.0, span + sign * gap), parts) for span, gap, parts in limits)
         result = dict(loss_at_ldu=loss, support=support)
         axial[name] = result
         lower = 0.0
@@ -201,7 +209,15 @@ def scan(g, joint, cfg, missing):
                 break
             lower = distance
         else:
-            result.update(status="FAIL", reason="SUPPORT_LOST")
+            if kinds in ({"pin"}, {"bar"}):
+                result.update(status="UNKNOWN", reason="PIN_OPEN_PATH" if kinds == {"pin"} else "JOURNAL_OPEN_PATH")
+            else:
+                result.update(status="FAIL", reason="SUPPORT_LOST")
+    if kinds in ({"pin"}, {"bar"}):
+        axial.update(status="UNKNOWN", reason="PIN_RETENTION_UNVERIFIED" if kinds == {"pin"}
+                     else "JOURNAL_RETENTION_UNVERIFIED")
+        joint["axial"] = axial
+        return
     statuses = {r["status"] for r in axial.values()}
     axial["status"] = "FAIL" if "FAIL" in statuses else "UNKNOWN" if "UNKNOWN" in statuses else "PASS"
     if axial["status"] == "PASS":

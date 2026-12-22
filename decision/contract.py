@@ -1,4 +1,4 @@
-"""四轮车 v0.2 接口。只有完整的外部报告可以产生 ELIGIBLE。"""
+"""验证器原生 v0.1 与旧决策任务 v0.2。仅完整综合报告可产生 ELIGIBLE。"""
 
 import json
 from copy import deepcopy
@@ -38,17 +38,45 @@ def read(path):
 TASK = read(Path(__file__).with_name("car_task.json"))
 REQUIRED = tuple(TASK["required"])
 PREFERRED = tuple(TASK["preferred"])
+FULL_SCOPES = ("v0.1", "v0.2")
 
 
 def _identity(obj):
-    require(isinstance(obj, dict) and obj.get("schema_version") == "0.2", "schema_version")
+    require(isinstance(obj, dict) and obj.get("schema_version") in ("0.1", "0.2"), "schema_version")
     require(_string(obj.get("request_id")) and _string(obj.get("candidate_id")), "请求或候选编号")
     require(type(obj.get("version")) is int and obj["version"] > 0, "版本号")
+
+
+def validate_preferences(preferred):
+    require(isinstance(preferred, dict) and preferred.keys() <= set(PREFERRED), "外观偏好")
+    if "body_color" in preferred:
+        color = preferred["body_color"]
+        require(isinstance(color, dict) and color.keys() == {"value"} and _string(color["value"]), "车身颜色")
+    if "appearance" in preferred:
+        params = preferred["appearance"]
+        require(isinstance(params, dict) and params.keys() <= {"description", "min_score"}, "外观参数")
+        require("description" not in params or _string(params["description"]), "外观描述")
+        if "min_score" in params:
+            v = params["min_score"]
+            require(type(v) in (float, int) and 0 < v <= 1, "图文阈值")
 
 
 def validate_request(q):
     _identity(q)
     require(_string(q.get("model_path")) and q["model_path"].lower().endswith(".ldr"), "model_path")
+    if q["schema_version"] == "0.1":
+        require(not Path(q["model_path"]).anchor, "需使用相对路径")
+        required = q.get("required")
+        require(isinstance(required, dict) and set(required) == set(REQUIRED), "须包含固定的 13 项必检")
+        normalized = dict(required)
+        if normalized["straight_roll"] == {}:
+            normalized["straight_roll"] = {"surface": "level"}
+        require(
+            json.dumps(normalized, sort_keys=True) == json.dumps(TASK["required"], sort_keys=True),
+            "四轮小车必检参数不匹配",
+        )
+        validate_preferences(q.get("preferred", {}))
+        return
     for key, values in TASK.items():
         require(
             json.dumps(q.get(key), sort_keys=True) == json.dumps(values, sort_keys=True),
@@ -56,7 +84,7 @@ def validate_request(q):
         )
 
 
-def request(cid, version, rid, model_path, prompt):
+def request(cid, version, rid, model_path, prompt, *, preferences=None):
     q = dict(
         schema_version="0.2",
         candidate_id=cid,
@@ -66,6 +94,9 @@ def request(cid, version, rid, model_path, prompt):
         prompt=prompt,
         **deepcopy(TASK),
     )
+    if preferences is not None:
+        q.update(schema_version="0.1", model_path="../" + model_path, preferred=deepcopy(preferences))
+        q["required"]["straight_roll"] = {}
     validate_request(q)
     return q
 
@@ -108,14 +139,24 @@ def _classification(states):
     }
 
 
-def assess(q, r):
-    """与团队的固定接口兼容。无报告表示等待，非法报告一律拒收。"""
+def _results(q, r):
+    """验证原始身份和覆盖范围。unsupported 项只在内部视图中转为未知。"""
     validate_request(q)
     _identity(r)
     require(all(r[k] == q[k] for k in IDENTITY), "报告与当前请求不匹配")
-    require("unsupported" not in r and isinstance(r.get("results"), list), "应提供 v0.2 results")
+    require(isinstance(r.get("results"), list), "缺少 results")
+    rows = list(r["results"])
+    if q["schema_version"] == "0.1":
+        unsupported = r.get("unsupported")
+        require(isinstance(unsupported, list) and all(_string(k) for k in unsupported), "unsupported")
+        for k in unsupported:
+            rows.append(
+                dict(check=k, status="UNKNOWN", code="UNSUPPORTED", reason="验证器未支持该项。", evidence=[])
+            )
+    else:
+        require("unsupported" not in r, "v0.2 不接受 unsupported")
     states = {}
-    for row in r["results"]:
+    for row in rows:
         require(isinstance(row, dict), "检查记录")
         k, status = row.get("check"), row.get("status")
         require(_string(k) and k not in states and status in STATES, "检查重复或状态无效")
@@ -132,7 +173,7 @@ def assess(q, r):
                     not (
                         code == "INITIAL_INTERFERENCE"
                         and angle > 0
-                        or code == "ROTATION_BLOCKED"
+                        or code in ("ROTATION_BLOCKED", "ROTATION_COLLISION")
                         and angle == 0
                     ),
                     "受阻角与原因不一致",
@@ -142,8 +183,12 @@ def assess(q, r):
         if status in ("PASS", "SKIPPED"):
             require(all(s == status for s in details), "明细与汇总冲突")
         states[k] = status
-    require(set(states) == set(REQUIRED + PREFERRED), "缺少检查或存在未请求的检查")
-    return _classification(states)
+    require(set(states) == set(REQUIRED) | q.get("preferred", {}).keys(), "缺少检查或存在未请求的检查")
+    return _classification(states), rows
+
+
+def assess(q, r):
+    return _results(q, r)[0]
 
 
 CATEGORIES = {
@@ -163,11 +208,17 @@ CATEGORIES = {
 }
 CODES = {
     "AXIS_LOCKED": "C2",
+    "FIXED_PATH_LOCK": "C2",
     "CLIP_NOT_SEATED": "B4",
     "CROSS_MISALIGNED": "B3",
     "AXIS_MISALIGNED": "B2",
     "BODY_GROUNDED": "D3",
     "CHASSIS_CONTACT": "D3",
+    "CHASSIS_GROUNDED": "D3",
+    "LOW_CLEARANCE": "D3",
+    "ROLL_CHASSIS_CONTACT": "D3",
+    "YAW_EXCEEDED": "D5",
+    "LATERAL_DRIFT": "D5",
     "YAW_DRIFT": "D5",
     "DEVIATION": "D5",
     "INITIAL_INTERFERENCE": "A4",
@@ -181,6 +232,10 @@ def uncertainty(status, code):
         return "U1"
     if code in (
         "CROSS_SHALLOW",
+        "SHALLOW_INSERTION",
+        "JOINT_UNRESOLVED",
+        "MOUNT_UNRESOLVED",
+        "PARTIAL_BEARING_FIT",
         "COUPLED_JOINTS",
         "UNRESOLVED_CONNECTION",
         "UNASSIGNED_WHEELS",
@@ -190,6 +245,8 @@ def uncertainty(status, code):
         return "U2"
     if code in (
         "CLIP_RETENTION_UNVERIFIED",
+        "PIN_RETENTION_UNVERIFIED",
+        "JOURNAL_RETENTION_UNVERIFIED",
         "UNSUPPORTED_RETENTION",
         "STOP_AT_SUPPORT_LIMIT",
         "EXCESSIVE_AXIAL_PLAY",
@@ -201,9 +258,9 @@ def uncertainty(status, code):
 
 def report_diagnosis(q, r, *, count=None):
     """保留原报告的来源。相同无序对的静态和零度证据只计一次。"""
-    classification = assess(q, r)
+    classification, rows = _results(q, r)
     pairs, findings, uncertainties = {}, [], []
-    for row in r["results"]:
+    for row in rows:
         k = row["check"]
         for e in row["evidence"]:
             require(count is None or all(i < count for i in e.get("part_ids", [])), "证据实例编号越界")
@@ -224,9 +281,10 @@ def report_diagnosis(q, r, *, count=None):
             )
         if k not in classification["failed"]:
             continue
-        for i, e in enumerate(row["evidence"] or [{}]):
-            if e.get("status", "FAIL") != "FAIL":
-                continue
+        # Whole-vehicle tests can fail even when every individual wheel passed.
+        # A summary-only fault must not inherit a passing wheel's part IDs.
+        failures = [(i, e) for i, e in enumerate(row["evidence"]) if e.get("status", "FAIL") == "FAIL"]
+        for i, e in failures or [(None, {})]:
             ids = sorted(e.get("part_ids", []))
             code = e.get("code", row["code"])
             require(_string(code), "无效原因码")
@@ -239,7 +297,7 @@ def report_diagnosis(q, r, *, count=None):
                     category = "SWEEP_UNLOCATED"
             source = {
                 "check": k,
-                "index": i if row["evidence"] else None,
+                "index": i,
                 "code": code,
                 "evidence": deepcopy(e),
             }
@@ -260,7 +318,7 @@ def report_diagnosis(q, r, *, count=None):
         "classification": classification,
         "findings": findings,
         "uncertainties": uncertainties,
-        "preferences": {x["check"]: x["status"] for x in r["results"] if x["check"] in PREFERRED},
+        "preferences": {x["check"]: x["status"] for x in rows if x["check"] in PREFERRED},
     }
 
 
@@ -298,7 +356,9 @@ def stage_summary(native):
             alignment.append("UNKNOWN")
         states["rotation"] = _combined(rotation)
         states["alignment"] = _combined(alignment)
-        states["mount"] = _combined([checks[k]["status"] for k in ("fixed_fit", "clip_fit") if k in checks])
+        states["mount"] = _combined(
+            [checks[k]["status"] for k in ("fixed_fit", "clip_fit", "bearing_fit") if k in checks]
+        )
         states["sweep"] = _combined([j["rotation"]["status"] for j in joints])
         states["retention"] = _combined([j["axial"]["status"] for j in joints])
     result = _classification(states)

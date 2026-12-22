@@ -1,20 +1,21 @@
 """小样本机制检查。比较自由续写与指定下一步后续写。仅 generate 需要本地权重和 CUDA。"""
 import argparse
+import json
 from functools import lru_cache
 from hashlib import sha256
-import json
-import os
 from pathlib import Path
 from time import perf_counter
 
 import bricknet as bn
+from generators import CAP
+from generators.bricknet import PARAMS, _draw, _ids, _network
+from generators.bricknet import trim as trim
 
 from . import mechanical_probes as mp
 from .first_action import check_action, load_example
+from .gain import REFERENCE
 
 SEEDS = tuple(range(41001, 41007))
-CAP = 640
-PARAMS = dict(temperature=.8, top_k=20, top_p=.95)
 
 
 def arms():
@@ -34,7 +35,7 @@ def arms():
         prefix = "".join(text.splitlines(keepends=True)[:cut])
         changed_lines = bn.serialize_tree(changed).splitlines(keepends=True)
         step = "".join(changed_lines[cut:cut+2])
-        if "".join(changed_lines[:cut]) != prefix or check_action(text, keep, step).state != "clear":
+        if "".join(changed_lines[:cut]) != prefix or check_action(text, keep, step, config=REFERENCE).state != "clear":
             raise ValueError("手动首件必须能装入当前前缀")
         for kind, added in (("free", ""), ("fixed", step)):
             items.append(dict(name=tag+"-"+kind, case=case, keep=keep, forced=added,
@@ -46,18 +47,6 @@ def arms():
 def batch(items, seed):
     j = SEEDS.index(seed)
     return (items[j:]+items[:j])*4
-
-
-def trim(ids, stops, cap, paid):
-    if not 0 <= paid < cap:
-        raise ValueError("手动动作超出预算")
-    allowed = cap-paid
-    for i, token in enumerate(ids[:allowed]):
-        if token in stops:
-            return ids[:i+1], False
-    if len(ids) < allowed:
-        raise ValueError("未终止且输出长度不足")
-    return ids[:allowed], True
 
 
 def path_mass(rows, tokens):
@@ -73,37 +62,9 @@ def path_mass(rows, tokens):
     return mass, None
 
 
-def _network(root=None):
-    import torch
-    import peft
-    from transformers import AutoModelForCausalLM, AutoTokenizer
-
-    root = Path(root if root is not None else os.environ["BRICKNET_DATA"])
-    base = root / "Qwen3-0.6B"
-    tok = AutoTokenizer.from_pretrained(base, padding_side="left", local_files_only=True)
-    tok.pad_token = tok.eos_token
-    torch.backends.cuda.matmul.allow_tf32 = True
-    net = AutoModelForCausalLM.from_pretrained(base, device_map={"": 0}, dtype="bfloat16",
-                                               local_files_only=True)
-    for kind in ("PT", "SFT"):
-        net = peft.PeftModel.from_pretrained(net, root / ("BrickNet-0.6B-"+kind),
-                                            local_files_only=True).merge_and_unload()
-    net.eval()
-    net.generation_config.pad_token_id = tok.pad_token_id
-    return net, tok
-
-
-def _ids(tok, s):
-    if not s:
-        return []
-    ids = tok.encode(s[:-1], add_special_tokens=False) + tok.encode("\n", add_special_tokens=False)
-    if tok.decode(ids, skip_special_tokens=True) != s:
-        raise ValueError("分词与文本不符")
-    return ids
-
-
 def _score(net, tok, item):
     import torch
+
     from .first_action_model import _choices
 
     prefix, forced = _ids(tok, item["base"]), _ids(tok, item["forced"])
@@ -114,33 +75,6 @@ def _score(net, tok, item):
     mass, first_zero = path_mass(rows, forced)
     return dict(name=item["name"], mass=mass, first_zero=first_zero, ids=forced,
                 probabilities=[dict(row).get(i, 0.) for row, i in zip(rows, forced, strict=True)])
-
-
-def _draw(net, tok, items, seed):
-    import torch
-
-    end = net.generation_config.eos_token_id
-    stops = set(end if isinstance(end, (list, tuple)) else [end])
-    added = [_ids(tok, x["forced"]) for x in items]
-    inputs = [_ids(tok, x["base"])+a for x, a in zip(items, added, strict=True)]
-    if any(stops.intersection(a) for a in inputs):
-        raise ValueError("前缀含终止符")
-    length = max(map(len, inputs))
-    pad = tok.pad_token_id
-    ids = torch.tensor([[pad]*(length-len(a))+a for a in inputs], device=net.device)
-    mask = ids.ne(pad).long()
-    torch.manual_seed(seed)
-    with torch.inference_mode():
-        output = net.generate(ids, attention_mask=mask, cache_implementation="static",
-                              disable_compile=True, do_sample=True, max_new_tokens=CAP, **PARAMS)
-    results = []
-    for j, data in enumerate(output[:, length:].tolist()):
-        paid = len(added[j])
-        seq, truncated = trim(data, stops, CAP, paid)
-        results.append(dict(**items[j], seed=seed, slot=j, cap=CAP, params=PARAMS, paid=paid,
-                            tokens=paid+len(seq), truncated=truncated,
-                            continuation=tok.decode(seq, skip_special_tokens=True)))
-    return results
 
 
 def _store(file, data):
@@ -194,12 +128,12 @@ def generate(folder):
 def _original(case):
     tree = dict(zip(("n09-12203-0", "n10-12101-0"), mp.examples(), strict=True))[case]
     text = bn.serialize_tree(tree)
-    return tree, text, mp.analyze(text, [])["checks"]
+    return tree, text, mp.analyze(text, [], config=REFERENCE)["checks"]
 
 
 @lru_cache(maxsize=1024)
 def _first(text, k, first):
-    return check_action(text, k, first).state
+    return check_action(text, k, first, config=REFERENCE).state
 
 
 @lru_cache(maxsize=256)
@@ -215,7 +149,7 @@ def _full(text, case, k):
     # 去掉颜色和顺序，仅用零件型号和位姿去重，坐标系沿用原车。
     body = sorted(" ".join(x.split()[2:]) for x in ldr.splitlines())
     shape = sha256("\n".join(body).encode()).hexdigest()
-    report = mp.analyze(text, [])
+    report = mp.analyze(text, [], config=REFERENCE)
     passed = not report["missing_meshes"] and mp.screen(before, report)
     cat = bn.load_catalog()
     names = [cat.id_to_name[p.part_id] for p in tree.parts]

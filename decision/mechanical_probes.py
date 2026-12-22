@@ -8,7 +8,8 @@ import json
 from pathlib import Path
 
 import bricknet as bn
-from verifier.topology import DEPTH_EPS_LDU, parse_model, topology
+from verifier import inspect_assembly, load_config
+from verifier.topology import DEPTH_EPS_LDU, parse_model
 
 from .gain import screen_passed
 from .first_action import check_action
@@ -132,14 +133,20 @@ def stud_options(tree, i):
     return list(unique.values())
 
 
+def measured_overlaps(g, cfg):
+    """读取包括容差内配合在内的实际深度，保留每对零件的连接类别。"""
+    raw = dict(cfg, static_tolerance_ldu=0., fit_tolerance_ldu=0.)
+    return inspect_assembly(g, raw, 4).checks
+
+
 def static(tree):
     """筛选端点，先保留 >1e-4 LDU 的深度，再分别按 1 与 0.5 比较。"""
     _, ldr = _decode(tree)
     g, _ = parse_model(ldr)
     if g is None:
         raise ValueError("实验版本不能重建")
-    _, checks, _, _, missing = topology(g, {"static_tolerance_ldu": 0.0}, 4)
-    if missing:
+    checks = measured_overlaps(g, load_config())
+    if checks["static_collision"]["missing_meshes"]:
         raise ValueError("缺少碰撞网格")
     hits = checks["static_collision"]["collisions"]
     ok = all(checks[k]["status"] == "PASS" for k in ("connectivity", "duplicates", "wheel_count"))

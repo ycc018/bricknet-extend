@@ -7,9 +7,8 @@ from time import monotonic
 
 from candidate_pool.ledger import Pool
 from decision import policy
-from decision.contract import require
-
-CAP = 640
+from decision.contract import FULL_SCOPES, require
+from generators import CAP, Generator, full_cap
 
 
 @dataclass(frozen=True)
@@ -28,15 +27,17 @@ class Limits:
     protected: tuple = ()
     removable: tuple = ()
     objective: str = "per_token"
+    initial: int = 0
 
     def __post_init__(self):
-        for key in ("checks", "trials", "rollbacks", "resamples", "tokens", "seed", "target"):
+        for key in ("checks", "trials", "initial", "rollbacks", "resamples", "tokens", "seed", "target"):
             value = getattr(self, key)
             require(type(value) is int and value >= (key == "target"), "预算无效 " + key)
         require(
-            type(self.seconds) in (int, float) and isfinite(self.seconds) and self.seconds >= 0, "时间预算无效"
+            type(self.seconds) in (int, float) and isfinite(self.seconds) and self.seconds >= 0,
+            "时间预算无效",
         )
-        require(self.seed + self.rollbacks + self.resamples < 2**63, "种子越界")
+        require(self.seed + self.initial + self.rollbacks + self.resamples < 2**63, "种子越界")
         require(self.objective in ("per_token", "one_try"), "收益目标")
         for flag in (self.keep_tyres, self.min_studs, self.external_first):
             require(type(flag) is bool, "开关无效")
@@ -47,14 +48,14 @@ class Limits:
         )
         require(
             not (self.protected or self.removable or self.min_studs or self.keep_tyres)
-            or not (self.rollbacks or self.resamples),
+            or not (self.rollbacks or self.resamples or self.initial and (self.protected or self.removable)),
             "受保护的装配仅允许可约束的局部编辑",
         )
 
 
 class Engine:
-    def __init__(self, task_id, prompt, *, limits=None, sampler=None):
-        self.pool = Pool(task_id, prompt)
+    def __init__(self, task_id, prompt, *, limits=None, sampler: Generator | None = None, preferences=None):
+        self.pool = Pool(task_id, prompt, preferences=preferences)
         self.limits = limits or Limits()
         self.sampler = sampler
         self.state = {
@@ -69,13 +70,22 @@ class Engine:
             "explored": [],
             "invalid": [],
             "accepted": [],
-            "used": {"seconds": 0, "trials": 0, "checks": 0, "tokens": 0, "rollbacks": 0, "resamples": 0},
+            "used": {
+                "seconds": 0,
+                "trials": 0,
+                "checks": 0,
+                "tokens": 0,
+                "initial": 0,
+                "rollbacks": 0,
+                "resamples": 0,
+            },
             "status": "NEW",
             "reason": None,
             "active": None,
             "generator_error": None,
         }
         self._start = None
+        self.on_event = None
 
     @property
     def used(self):
@@ -84,7 +94,10 @@ class Engine:
     def _event(self, action, cid=None, **data):
         if cid:
             data.update(candidate_id=cid, version=self.pool.candidates[cid]["current_version"])
-        self.state["events"].append(dict(action=action, **data))
+        event = dict(action=action, **data)
+        self.state["events"].append(event)
+        if self.on_event:
+            self.on_event(deepcopy(event))
 
     def add(self, source, ldr, sequence=None):
         require(self.state["status"] != "DELIVERED", "已完成的任务不能再添加装配")
@@ -132,7 +145,9 @@ class Engine:
             hit = False
             if row.get("version") and not row.get("error"):
                 child = previous.pool.candidates[cid]["versions"][str(row["version"])]
-                require(child["parent_version"] == v and child["action"] == "ROLLBACK", "续写结果与父版本不符")
+                require(
+                    child["parent_version"] == v and child["action"] == "ROLLBACK", "续写结果与父版本不符"
+                )
                 hit = progress(current, child["local"]["report"])
             require(batch.progress == int(hit), "续写复验结论不符")
             key = (batch.context, batch.keep, batch.seed)
@@ -181,7 +196,7 @@ class Engine:
         self._event(
             "RECHECK" if evidence else "VERIFY",
             cid,
-            scope="v0.2",
+            scope="v" + q["schema_version"],
             request_id=q["request_id"],
             evidence=evidence,
         )
@@ -275,17 +290,21 @@ class Engine:
         self.state["alternatives"][cid] = versions[1:]
         return True
 
+    def _draw_cap(self, kind):
+        return CAP if kind == "rollbacks" else full_cap(self.sampler)
+
     def _can_draw(self, kind):
         return (
             self.sampler is not None
+            and (kind != "rollbacks" or getattr(self.sampler, "supports_prefix", True))
             and not self.state["generator_error"]
             and self.used[kind] < getattr(self.limits, kind)
-            and self.limits.tokens - self.used["tokens"] >= CAP
+            and self.limits.tokens - self.used["tokens"] >= self._draw_cap(kind)
             and self.used["checks"] < self.limits.checks
             and not self.expired()
         )
 
-    def _draw(self, cid=None):
+    def _draw(self, cid=None, *, initial=False):
         """Exactly one attempt. Every sampled suffix is charged, even if unusable."""
         from decision import generation
         from decision.gain import Batch
@@ -293,7 +312,12 @@ class Engine:
 
         prompt = self.pool.state["prompt"]
         model = self.pool.current(cid) if cid else None
-        action, counter = ("ROLLBACK", "rollbacks") if cid else ("RESAMPLE", "resamples")
+        if initial:
+            action, counter = "GENERATE", "initial"
+        elif cid:
+            action, counter = "ROLLBACK", "rollbacks"
+        else:
+            action, counter = "RESAMPLE", "resamples"
         seed = self.limits.seed
         used_seeds = {x["seed"] for x in self.state["generations"]}
         history = self.state["reference"] + self.state["history"]
@@ -322,18 +346,26 @@ class Engine:
             "parent_version": model["version"] if cid else None,
             "plan": plan,
             "generator": self.sampler.identity,
+            "cap": self._draw_cap(counter),
         }
         self.state["generations"].append(row)
         self._event(action, cid, seed=seed, keep=plan.get("keep"), basis=plan.get("reason"))
         self.used[counter] += 1
         try:
             raw = self.sampler(prompt, plan.get("prefix", ""), seed)
-            parsed = generation.decode(raw, model["sequence"] if cid else None, plan.get("keep", 0))
-        except (FileNotFoundError, ImportError, OSError, RuntimeError, ValueError) as exc:
-            self.state["generator_error"] = row["error"] = str(exc)
+            parsed = generation.decode(
+                raw, model["sequence"] if cid else None, plan.get("keep", 0), cap=row["cap"]
+            )
+        except Exception as exc:
+            # Third-party adapters can raise arbitrary exceptions. Persist the failed attempt.
+            self.state["generator_error"] = row["error"] = f"{type(exc).__name__}: {exc}"
             return False
         self.used["tokens"] += raw["tokens"]
-        row.update(tokens=raw["tokens"], truncated=raw["truncated"], continuation=raw["continuation"])
+        row.update(tokens=raw["tokens"], truncated=raw["truncated"])
+        if "continuation" in raw:
+            row["continuation"] = raw["continuation"]
+        else:
+            row["format"] = "ldr"
         if "error" in parsed:
             row.update(parsed)
         elif self.pool.find(parsed["ldr"]):
@@ -347,6 +379,8 @@ class Engine:
             else:
                 child, new = self.add(f"sample-{seed}", parsed["ldr"], parsed["text"])
             row.update(child_id=child, version=new)
+            if not cid and self.limits.external_first:
+                return True  # Issue a full request for the batch before choosing any repair.
             if self._check():
                 report = verify(parsed["ldr"], required_wheels=4)
                 self.pool.record_local(child, new, report)
@@ -378,7 +412,7 @@ class Engine:
     def _first_pass(self, rows):
         for row in rows:
             cid = row["candidate_id"]
-            if row["awaiting"] or row["scope"] == "v0.2":
+            if row["awaiting"] or row["scope"] in FULL_SCOPES:
                 continue
             if row["scope"] is None and not self.limits.external_first:
                 if not self._local(cid):
@@ -416,7 +450,8 @@ class Engine:
             failed = [
                 r
                 for r in rows
-                if r["outcome"] == "FAILED" and [r["candidate_id"], r["version"]] not in self.state["rejected"]
+                if r["outcome"] == "FAILED"
+                and [r["candidate_id"], r["version"]] not in self.state["rejected"]
             ]
             if failed:
                 row = failed[0]
@@ -454,7 +489,8 @@ class Engine:
             if self.state["generator_error"] or (
                 self.sampler is None
                 and (
-                    self.limits.resamples > self.used["resamples"]
+                    self.limits.initial > self.used["initial"]
+                    or self.limits.resamples > self.used["resamples"]
                     or self.limits.rollbacks > self.used["rollbacks"]
                     and self.state["rejected"]
                 )
@@ -462,21 +498,38 @@ class Engine:
                 reason = "GENERATOR_UNAVAILABLE"
             elif self.expired():
                 reason = "TIME_BUDGET"
-            elif (
-                self.used["resamples"] < self.limits.resamples
-                or self.used["rollbacks"] < self.limits.rollbacks
-                and self.state["rejected"]
-            ) and (self.limits.tokens - self.used["tokens"] < CAP):
+            elif any(
+                self.used[k] < getattr(self.limits, k)
+                and self.limits.tokens - self.used["tokens"] < self._draw_cap(k)
+                for k in ("initial", "resamples", "rollbacks")
+                if k != "rollbacks" or self.state["rejected"]
+            ):
                 reason = "TOKEN_BUDGET"
             elif any(x["stop_reason"] == "TRIAL_BUDGET" for x in self.state["searches"]):
                 reason = "TRIAL_BUDGET"
             elif any(r["outcome"] == "INCOMPLETE" for r in rows):
                 reason = "EVIDENCE_INCOMPLETE"
+            elif not rows and (self.state["invalid"] or self.state["generations"]):
+                reason = "NO_VALID_CANDIDATE"
             else:
                 reason = "NO_FEASIBLE_ACTION"
             return self._finish("STOPPED", reason)
 
-    def run(self):
+    def run(self, *, checkpoint=None):
+        # Finish the configured first batch before entering the decision loop.
+        # Do not mix disk I/O time into the generation budget.
+        while self._can_draw("initial"):
+            self._start = monotonic()
+            try:
+                complete = self._draw(initial=True)
+            finally:
+                self.used["seconds"] = self._elapsed()
+                self._start = None
+            if not complete:
+                break
+            if checkpoint:
+                self.state.update(status="ACTIVE", reason="INITIAL_SAMPLED")
+                checkpoint(self)
         self._start = monotonic()
         try:
             self._cycle()
@@ -488,11 +541,33 @@ class Engine:
     def result(self):
         rows = policy.candidates(self.pool)
         requests = [self.pool.current(r["candidate_id"])["request"] for r in rows if r["awaiting"]]
+        # Rebuild short diagnostics from the matching immutable versions, including
+        # old snapshots where only the raw reports were saved.
+        reports = {}
+        for car in self.pool.candidates.values():
+            for version in car["versions"].values():
+                for rid, entry in version["requests"].items():
+                    report = entry["report"]
+                    if report is None:
+                        continue
+                    details = {}
+                    for item in report["results"]:
+                        detail = {key: item[key] for key in ("status", "code", "reason")}
+                        if item["check"] == "appearance" and item["evidence"]:
+                            score = item["evidence"][0].get("score")
+                            if type(score) in (int, float) and 0 <= score <= 1:
+                                detail["score"] = score
+                        details[item["check"]] = detail
+                    for key in report.get("unsupported", []):
+                        details[key] = dict(status="UNKNOWN", code="UNSUPPORTED", reason="未支持此检查")
+                    reports[rid] = details
         return dict(
             task_id=self.pool.state["task_id"],
             prompt=self.pool.state["prompt"],
+            preferences=deepcopy(self.pool.state.get("preferences")),
             candidates=rows,
             requests=requests,
+            reports=reports,
             **deepcopy(self.state),
         )
 
@@ -505,8 +580,16 @@ class Engine:
         pool = Pool.restore(snapshot["pool"])
         state = deepcopy(snapshot["engine"])
         state.setdefault("reference", [])
-        e = cls(pool.state["task_id"], pool.state["prompt"], limits=Limits(**state["limits"]), sampler=sampler)
+        state["used"].setdefault("initial", 0)
+        state["limits"].setdefault("initial", 0)
+        e = cls(
+            pool.state["task_id"], pool.state["prompt"], limits=Limits(**state["limits"]), sampler=sampler
+        )
         e.pool, e.state = pool, state
-        # Eligibility is always derived from the active report, never from a cached result.
-        e.state["accepted"] = policy.select(policy.candidates(pool), e.limits.target)
+        # Never promote the first successful report while the batch is still running.
+        # Only restore already selected versions that still have a valid report.
+        selected = {row["request_id"] for row in state["accepted"]}
+        e.state["accepted"] = policy.select(
+            [r for r in policy.candidates(pool) if r["request_id"] in selected], e.limits.target
+        )
         return e

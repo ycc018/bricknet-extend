@@ -29,12 +29,11 @@ class Risk:
     warning: bool
 
 
-def check_action(text: str, keep: int, part: str) -> Evidence:
+def check_action(text: str, keep: int, part: str, *, config=None) -> Evidence:
     """前提是保留区已确认无碰撞。只接受一条完整的新零件动作。"""
     import bricknet as bn
-    import yaml
-    from verifier import DEFAULT_CONFIG
-    from verifier.topology import parse_model, topology
+    from verifier import inspect_assembly, load_config
+    from verifier.topology import parse_model
 
     original = bn.parse_sample(text)
     if original.error or type(keep) is not int or not 0 < keep < len(original.tree.parts):
@@ -49,8 +48,8 @@ def check_action(text: str, keep: int, part: str) -> Evidence:
     graph, status = parse_model(ldr)
     if status["status"] != "PASS":
         return Evidence("unknown")
-    cfg = yaml.safe_load(DEFAULT_CONFIG.read_text(encoding="utf-8"))
-    _, checks, *_ = topology(graph, cfg, 4)
+    cfg = load_config(config) if config else load_config()
+    checks = inspect_assembly(graph, cfg, 4).checks
     collisions = checks["static_collision"]
     pairs = {tuple(h["parts"]) for h in collisions["collisions"]}
     pairs.update(tuple(v) for v in checks["duplicates"]["pairs"])

@@ -57,7 +57,7 @@ class ProbeTests(unittest.TestCase):
 
     def test_next_tyre_replay(self):
         opts = mp.next_tyre(self.kart, 12)
-        self.assertEqual([z["stem"] for z in opts if z["state"] == "clear"], ["50951"])
+        self.assertTrue(all(z["state"] == "collision" for z in opts))
         self.assertEqual(len(opts), 3)
         self.assertEqual(mp.next_tyre(self.kart, 11), [])
         self.assertEqual(mp.next_tyre(self.truck, 6), [])

@@ -149,6 +149,18 @@ def choose_rollback(keeps: Iterable[int], history: Iterable[Batch], *, context: 
     return Choice(selected, reason, tuple(scores), tuple(pending), excluded, probe)
 
 
+REFERENCE = Path(__file__).with_name("reference.yaml")
+
+
+def reference_settings(cfg):
+    """Validate the historical static experiment before using its archived outcomes."""
+    expected = _example()["check_config"]
+    observed = {k: cfg[k] for k in expected}
+    if observed != expected or cfg["fit_tolerance_ldu"] != expected["static_tolerance_ldu"]:
+        raise ValueError("检查配置已改变，不能复用示例历史")
+    return observed
+
+
 def _example():
     return json.loads(Path(__file__).with_name("gain.example.json").read_text(encoding="utf-8"))
 
@@ -163,9 +175,8 @@ def example_plan(text):
     if hashlib.sha256(text.encode()).hexdigest() != data["source_sha256"]:
         raise ValueError("原始序列已改变，不能复用示例历史")
     ldr = bn.graph_to_ldr(bn.tree_to_graph(bn.parse_sample(text).tree))
-    report = verify(ldr, required_wheels=4)
-    if report["config"] != data["check_config"]:
-        raise ValueError("检查配置已改变，不能复用示例历史")
+    report = verify(ldr, required_wheels=4, config=REFERENCE)
+    reference_settings(report["config"])
     plan = static_plan(text, ldr, report)
     if plan is None or plan.candidates != (16, 15, 14):
         raise ValueError("无法复现示例故障，请检查网格及验证器版本")

@@ -34,6 +34,14 @@ def engine(sampler=None, **options):
     return Engine("example", "A car", limits=Limits(**options), sampler=sampler)
 
 
+def partially_repaired():
+    """The two frozen tyres must already be small to continue at part 12 under 0.5 LDU."""
+    from decision.mechanical_probes import _decode, retyre
+    from decision.repairability import RepairStudy
+
+    return RepairStudy(_decode(retyre(local().tree, {7: "50951", 9: "50951"}))[0])
+
+
 class Scheduling(unittest.TestCase):
     def test_external_only_collision_evidence_can_propose_a_new_copy(self):
         from decision.mechanical_probes import _decode, retyre
@@ -108,14 +116,14 @@ class Scheduling(unittest.TestCase):
         self.assertEqual(r["candidates"][0]["outcome"], "FAILED")
 
     def test_full_reports_can_advance_to_alternatives_and_reject_old_version(self):
-        from decision.mechanical_probes import _decode, retyre
+        from decision.mechanical_probes import _decode, retyre, stud_move
         from verifier import verify
 
         s = local()
         e = engine()
         cid, _ = e.add("kart", s.ldr, s.text)
-        for ids in ([7, 9, 12, 14], [12, 14]):
-            seq, geo = _decode(retyre(s.tree, {i: "50951" for i in ids}))
+        for tree in (retyre(s.tree, {i: "50951" for i in (7, 9, 12, 14)}), stud_move(s.tree, 5, (0, 3, 90))):
+            seq, geo = _decode(tree)
             v = e.pool.revise(cid, 1, geo, seq, "LOCAL_REPAIR", activate=False)
             e.pool.record_local(cid, v, verify(geo, required_wheels=4))
         e.pool.select(cid, 2)
@@ -161,7 +169,7 @@ class Scheduling(unittest.TestCase):
     def test_history_from_previous_experiments_is_scoped_and_seeds_are_not_replayed(self):
         from decision.mechanical_probes import _decode, retyre
 
-        s = local()
+        s = partially_repaired()
         new = _decode(retyre(s.tree, {12: "50951", 14: "50951"}))[0]
         trials = []
         for seed in (70, 71):
@@ -321,7 +329,7 @@ class Scheduling(unittest.TestCase):
     def test_original_rollback_target_kept_and_truncation_costs_count(self):
         from decision.mechanical_probes import _decode, retyre
 
-        s = local()
+        s = partially_repaired()
         new = _decode(retyre(s.tree, {12: "50951", 14: "50951"}))[0]
         sampler = Fake(
             {"continuation": "x", "truncated": True, "tokens": 640},

@@ -1,0 +1,3 @@
+# Only for replaying the pre-v0.1.0 experiments. Pipeline checks use verifier/config.yaml.
+static_tolerance_ldu: 1.0
+fit_tolerance_ldu: 1.0

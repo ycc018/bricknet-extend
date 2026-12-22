@@ -54,7 +54,8 @@ class ScopeTests(unittest.TestCase):
 
     def test_motion_contact_has_two_sides_and_a_single_rim_can_clear_it(self):
         options = self.options(RUB)
-        rim, = [o for o in options if o.parts == (7,)]
+        self.assertEqual({o.reason for o in options if o.parts == (7,)}, {"STATIC_COLLISION","ROTATION_BLOCKED"})
+        rim, = [o for o in options if o.parts == (7,) and o.reason == "ROTATION_BLOCKED"]
         self.assertEqual((rim.level, rim.reason, rim.keep), ("PART", "ROTATION_BLOCKED", 7))
         self.assertEqual(rim.also_rewritten, (8, 9, 10))
         self.assertIn(("MOUNT", (1,)), [(o.level, o.parts) for o in options])
@@ -163,7 +164,7 @@ class ScopeTests(unittest.TestCase):
     def test_motion_report_is_not_a_source_of_candidates_for_an_auxiliary_joint(self):
         report = verify(assembly(RUB), required_wheels=4)
         report["joints"][0]["target"] = False
-        self.assertEqual(list(targets(report)), [])
+        self.assertEqual(list(targets(report)), [("PART", "STATIC_COLLISION", {7})])
 
     def test_shared_support_prevents_claiming_independent_axle_translations(self):
         report = verify(assembly(CLOSE), required_wheels=4)

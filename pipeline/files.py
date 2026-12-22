@@ -107,6 +107,7 @@ def save(folder, engine):
 
     snapshot = engine.snapshot()
     result = engine.result()
+    views = {}
     for car in engine.pool.candidates.values():
         for entry in car["versions"].values():
             path = folder / entry["model_path"]
@@ -119,10 +120,19 @@ def save(folder, engine):
                 _json(folder / "requests" / f"{rid}.json", row["request"])
                 if row["report"] is not None:
                     _json(folder / "reports" / f"{rid}.json", row["report"])
+                    # Only link actual local views from known locations. Report paths
+                    # supplied by a third party never become markdown links.
+                    base = (
+                        Path("reports") / f"{rid}.views"
+                        if row["request"]["schema_version"] == "0.1"
+                        else Path("verifier") / rid / "report.views"
+                    )
+                    images = [base / f"{name}.png" for name in ("xp_zp", "xm_zp", "xm_zm", "xp_zm")]
+                    views[rid] = [p.as_posix() for p in images if (folder / p).is_file()]
     for car in result["accepted"]:
         cid, v = car["candidate_id"], car["version"]
         _write(folder / "accepted" / f"{cid}-v{v}.ldr", engine.pool.current(cid)["ldr"])
     _json(folder / "decision.json", result)
     _json(folder / "pool.json", snapshot["pool"])
-    _write(folder / "README.md", markdown(result))
+    _write(folder / "README.md", markdown(result, views=views))
     _json(folder / "state.json", snapshot)

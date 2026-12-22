@@ -3,7 +3,6 @@ import argparse
 from dataclasses import asdict, dataclass
 from functools import lru_cache
 from hashlib import sha256
-from itertools import combinations
 import json
 from math import isfinite
 from pathlib import Path
@@ -12,9 +11,8 @@ from tempfile import TemporaryDirectory
 import bricknet as bn
 from bricknet.collision import penetration
 import numpy as np
-from verifier import DEFAULT_CONFIG
-from verifier.topology import DEPTH_EPS_LDU, parse_model
-import yaml
+from verifier import inspect_assembly, load_config
+from verifier.topology import parse_model
 
 from . import mechanical_probes as probes
 
@@ -186,7 +184,7 @@ class RepairStudy:
         self._choices = {}
         self._originals = {}
         self._depth = lru_cache(maxsize=60000)(_depth)
-        self._defaults = yaml.safe_load(DEFAULT_CONFIG.read_text(encoding="utf-8"))
+        self._defaults = load_config()
         catalog = bn.load_catalog()
         self.wheel_parts = set()
         for i, part in enumerate(self.tree.parts):
@@ -231,13 +229,14 @@ class RepairStudy:
             raise _Unavailable
         keys = [(pid, mat.astype(float, copy=False).tobytes())
                 for pid, mat in zip(g.part_ids, g.transforms, strict=True)]
-        pairs = []
-        for i, j in combinations(range(len(keys)), 2):
-            a, b = keys[i], keys[j]
-            duplicate = a[0] == b[0] and np.array_equal(g.transforms[i], g.transforms[j])
-            if duplicate or self._depth(a, b) > tau + DEPTH_EPS_LDU:
-                pairs.append((alive[i], alive[j]))
-        return tuple(pairs)
+        cfg = dict(self._defaults, static_tolerance_ldu=tau)
+        checks = inspect_assembly(g, cfg, 4, depth_at=lambda i, j: self._depth(keys[i], keys[j])).checks
+        static = checks["static_collision"]
+        if static["missing_meshes"]:
+            raise _Unavailable
+        pairs = {tuple(h["parts"]) for h in static["collisions"]}
+        pairs.update(map(tuple, checks["duplicates"]["pairs"]))
+        return tuple((alive[i], alive[j]) for i, j in sorted(pairs))
 
     def _witness(self, edits, keep, tau, before, min_studs):
         new, alive = _apply(self.tree, edits)

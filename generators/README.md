@@ -1,0 +1,83 @@
+# 替换生成器
+
+主流程只通过 [Generator](./__init__.py) 要求一个候选。一个任务共用一个生成器实例。加载模型、把外部格式转成约定格式、设置采样参数都放在适配器里。验证、试装、选车和重试次数留给主流程。
+
+## 先看可运行示例
+
+在仓库根目录运行。Windows 可把 `python -m pipeline` 换成 `.\run-pipeline.cmd`。
+
+~~~powershell
+python -m pipeline run --generator generators.chassis:create --prompt "A blue car" --no-visual
+python -m pipeline run --generator bricknet --prompt "A blue car" --count 2 --resamples 1
+~~~
+
+第一条调用 [chassis.py](chassis.py)，用验证器的带胎双轴样例做固定底盘，按简单描述改色，再经过相同的 13 项验证。此示例用于检查接口，不代表自由生成能力。它不加载模型，消耗 0 个词元，仍消耗生成次数和复验次数。同色重复采样会去重。第二条使用本地 BrickNet，需要 CUDA 和生成权重。
+
+## 只接一个函数
+
+假设你已经有一个输出平铺 LDraw 的函数 `my_backend.build_car(prompt, seed)`。在仓库根目录新建 `my_generator.py`，将下列示例中的后端接到自己的代码。
+
+~~~python
+from my_backend import build_car
+
+
+class MyGenerator:
+    identity = "my-backend-v1"
+    supports_prefix = False
+    full_cap = 0  # 示例是无语言模型的几何程序
+
+    def __call__(self, prompt, prefix, seed):
+        if prefix:
+            raise ValueError("该生成器仅支持整车")
+        text = build_car(prompt, seed)
+        return {"ldr": text, "tokens": 0, "truncated": False}
+
+
+def create(*, weights=None):
+    return MyGenerator()
+~~~
+
+~~~powershell
+python -m pipeline run --generator my_generator:create --prompt "A red car" --count 3 --resamples 1
+~~~
+
+无需改注册表。也可直接在 Python 中给 `Engine(..., sampler=实例, preferences={}, limits=Limits(initial=1, external_first=True, tokens=4096))` 注入适配器，再用 `pipeline.runtime.drive(engine, 目录)` 运行。CLI 中的模块会执行本地 Python 代码，只选择可信模块。恢复时若还有可能调用自定义生成器，必须再次显式指定同一 `--generator`，程序核对身份。任务文件不会自动导入插件。
+
+## 调用约定
+
+| 字段 | 要求 |
+| --- | --- |
+| `create(*, weights=None)` | 返回可调用对象。可用 `--weights` 传入 `Path`，也可在第一次调用时再加载模型 |
+| `identity` | 非空字符串。模型、权重或采样策略变动后更新标识，隔离不同条件下的回滚历史 |
+| `supports_prefix` | 布尔值。只有能保留 BrickNet 原始前缀并返回后缀的生成器才填 `True` |
+| `full_cap` | 可选。一次整车采样的最大新增词元数，0 至 4096，省略时按 640 预留。无词元的几何程序可填 0 |
+| `prompt` | 同一次任务的原始描述 |
+| `prefix` | 首批和整车补采样传空串。回滚时是完整、不可改动的 BrickNet 装配前缀 |
+| `seed` | 此次调用的随机种子。由调度器分配，程序将其写入 `decision.json` |
+| `tokens` | 实际新增词元数。序列至少 1，LDraw 可为 0，不能超过本次预留额度 |
+| `truncated` | 真布尔值。为真时记录 `NO_EOS` 并计费，禁止把截断样本当成完整模型 |
+
+每次调用只返回一辆，以下两种内容字段二选一。
+
+| 内容 | 可以做什么 |
+| --- | --- |
+| `{"ldr": 平铺LDraw文本, "tokens": 0, "truncated": False}` | 去重、综合验证、选择和整车补采样。交付实际文件内容，路径字符串无效。没有装配顺序，当前不进行依赖生成树的局部编辑或回滚 |
+| `{"continuation": 序列文本, "tokens": n, "truncated": False}` | 空前缀时返回完整 BrickNet 序列，含末尾换行。可据此建立零件顺序和依赖关系，进行局部修复。回滚时只返回新增后缀，单次最多 640 个词元。系统拼接并校验保留部分的装配动作和空间位姿 |
+
+模型违反格式或抛出异常时，任务记录 `generator_error` 并停止继续调用该生成器。已成功生成的候选仍走验证。可解析失败的序列、重复或截断仅记为该次无效样本。每次改装后要重新验证。插件不能提交“合格”标志代替验证。
+
+## BrickNet 默认适配器
+
+[bricknet.py](bricknet.py) 使用 Qwen3-0.6B，依次合并 BrickNet PT 和 SFT 权重。温度 0.8，top-k 20，top-p 0.95。完整生成最多 4096 个新增词元，回滚最多 640 个。只在实际调用时读取本地文件。
+
+先按[仓库首页](../README.md)安装基础依赖和网格，再安装与本机 CUDA 匹配的 PyTorch、Transformers 4.57.x、PEFT 和 Accelerate。按[上游 BrickNet](../BrickNet/README.md)准备权重。用 `--weights` 指向下方的父目录，或者放在 `BRICKNET_DATA/models` 下，也支持直接放在 `BRICKNET_DATA` 下。
+
+~~~text
+models/
+  Qwen3-0.6B/
+  BrickNet-0.6B-PT/
+  BrickNet-0.6B-SFT/
+  siglip2-base-patch16-224/   可选，仅用于图文评分
+~~~
+
+已有序列或文件时，可用 `python -m pipeline run 文件名 --no-visual` 在 CPU 上验证。已有 `.jsonl` 支持每行一个 `text` 序列，或相对于 JSONL 所在目录的 `ldr` 文件名。文件导入约定与生成器直接返回的 LDraw 文本分开。外部程序也可先写文件，再调用命令行，完全不加载生成插件。

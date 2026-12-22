@@ -27,10 +27,10 @@ def comparable(history, sources, caption, shape):
             and origin[r.profile.case]["shape"] != shape]
 
 
-def _describe(text, caption, family):
+def _describe(text, caption, family, replay=False):
     import bricknet as bn
     from verifier import verify
-    from .gain import screen_passed
+    from .gain import REFERENCE, reference_settings, screen_passed
     from .rollback import static_plan
 
     if not _caption(caption):
@@ -49,7 +49,8 @@ def _describe(text, caption, family):
     if counts(names) != (4, 4):
         raise ValueError("现有记录只覆盖四个独立轮胎和四个独立轮毂")
     ldr = bn.graph_to_ldr(bn.tree_to_graph(tree))
-    report = verify(ldr, required_wheels=4)
+    options = {"config": REFERENCE} if replay else {}
+    report = verify(ldr, required_wheels=4, **options)
     c = report["checks"]
     if (any(c[k]["status"] != "PASS" for k in ("parse", "wheel_count", "connectivity"))
             or c["static_collision"]["status"] != "FAIL" or c["static_collision"]["missing_meshes"]):
@@ -63,7 +64,8 @@ def _describe(text, caption, family):
         raise ValueError("位置未释放已有冲突")
     shape = sha256("\n".join(sorted(ldr.splitlines())).encode()).hexdigest()
     group = sha256(_caption(caption).encode()).hexdigest()
-    config = sha256(json.dumps(report["config"], sort_keys=True).encode()).hexdigest()
+    settings = reference_settings(report["config"]) if replay else report["config"]
+    config = sha256(json.dumps(settings, sort_keys=True).encode()).hexdigest()
     profiles = [p.Profile(shape, group, arm, keep, len(names), *counts(names[:keep]),
                           len(c["static_collision"]["collisions"]), len(c["duplicates"]["pairs"]),
                           int(c["mechanism"]["status"] == "FAIL"), family)
@@ -81,16 +83,16 @@ def _describe(text, caption, family):
         new = bn.graph_to_ldr(bn.tree_to_graph(partial.tree))
         if new.splitlines() != ldr.splitlines()[:t.keep]:
             raise ValueError("仅保留前缀时装配发生变化")
-        checked = verify(new, required_wheels=4)
+        checked = verify(new, required_wheels=4, **options)
         after = {key: value["status"] for key, value in checked["checks"].items()}
         prefix_only[t.arm] = (after.get("duplicates") == "PASS"
                               and screen_passed(before, after, target="static_collision"))
     return profiles, config, prefix_only
 
 
-def estimate(text, caption, *, family, use_history=True):
+def estimate(text, caption, *, family, use_history=True, replay=False):
     """family 由调用者显式声明。只计算初筛概率，不将推断计为本车观测。"""
-    targets, config, prefix_only = _describe(text, caption, family)
+    targets, config, prefix_only = _describe(text, caption, family, replay)
     history = []
     if not use_history:
         reason = "no_history"
@@ -102,7 +104,7 @@ def estimate(text, caption, *, family, use_history=True):
         history = comparable(archived, sources, caption, targets[0].case)
         reason = "borrowed" if history else "no_comparable_history"
     pred = study.predict(history, targets)
-    return dict(target="four_wheel_static_screen", reason=reason,
+    return dict(target="four_wheel_static_screen", reason=reason, replay=replay,
                 cars=len({r.profile.case for r in history}),
                 attempts=sum(r.attempts for r in history), hits=sum(r.hits for r in history),
                 local_attempts=0, parts=targets[0].parts, collisions=targets[0].collisions,
@@ -120,7 +122,7 @@ def main():
     args = parser.parse_args()
     try:
         result = estimate(args.path.read_text(encoding="utf-8-sig"), args.caption,
-                          family=p.EXPERIMENT, use_history=args.reference)
+                          family=p.EXPERIMENT, use_history=args.reference, replay=args.reference)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2, ensure_ascii=False))

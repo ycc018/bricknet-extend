@@ -1,0 +1,51 @@
+﻿id,prompt,seed,batch_size,source_index,parts,reference_wheels,review
+01,A small red car with four black wheels mounted on axles.,20261221,10,0,9,4,122c01×2
+02,A simple blue race car with four wheels and a low body.,20261221,10,1,21,4,4624×4
+03,A yellow truck with a cab and four black wheels.,20261222,3,0,16,4,122c03×2
+04,A small green off-road car with four large tyres.,20261222,3,1,45,0,仅轮销底盘
+05,A simple four-wheeled vehicle chassis with two axles and no body.,20261221,10,4,65,4,18976×4
+06,A small red car with four black wheels mounted on axles.,20261221,10,5,33,10,122c01×5
+07,A simple blue race car with four wheels and a low body.,20261221,10,6,48,4,93593×4
+08,A yellow truck with a cab and four black wheels.,20261221,10,7,27,2,122c04×1
+09,A small green off-road car with four large tyres.,20261221,10,8,45,4,4624×4
+10,A simple four-wheeled vehicle chassis with two axles and no body.,20261221,10,9,100,0,只有销轴与连接件
+11,A small red car with four black wheels mounted on axles.,20261221,10,10,15,4,122c01×2
+12,A simple blue race car with four wheels and a low body.,20261221,10,11,22,4,50944p01×4
+13,A yellow truck with a cab and four black wheels.,20261221,10,12,41,8,4624×8
+14,A small green off-road car with four large tyres.,20261221,10,13,47,4,6014a×4
+15,A simple four-wheeled vehicle chassis with two axles and no body.,20261221,10,14,100,0,仅轴与连接件
+16,A small red car with four black wheels mounted on axles.,20261221,10,15,24,2,30027a×2
+17,A simple blue race car with four wheels and a low body.,20261221,10,16,37,6,30027bc01×6
+18,A yellow truck with a cab and four black wheels.,20261221,10,17,5,2,7039×2
+19,A small green off-road car with four large tyres.,20261221,10,18,28,4,4624×4
+20,A simple four-wheeled vehicle chassis with two axles and no body.,20261221,10,19,91,6,13971×6，重叠另判
+21,A small red car with four black wheels mounted on axles.,20261221,10,20,22,4,122c01×2
+22,A simple blue race car with four wheels and a low body.,20261221,10,21,33,4,122c04×2
+23,A yellow truck with a cab and four black wheels.,20261221,10,22,29,4,4624c02×4
+24,A small green off-road car with four large tyres.,20261221,10,23,44,2,6014a×2
+25,A simple four-wheeled vehicle chassis with two axles and no body.,20261222,3,2,11,0,轴销未装轮
+26,A small red car with four black wheels mounted on axles.,20261221,10,25,64,4,93593×4
+27,A simple blue race car with four wheels and a low body.,20261221,10,26,91,4,50944p01×4
+28,A yellow truck with a cab and four black wheels.,20261221,10,27,11,0,无轮件
+29,A small green off-road car with four large tyres.,20261221,10,28,32,4,6014ac01×4
+30,A simple four-wheeled vehicle chassis with two axles and no body.,20261221,10,29,25,8,6014b×8
+31,A small red car with four black wheels mounted on axles.,20261221,10,30,22,4,4624×4
+32,A simple blue race car with four wheels and a low body.,20261221,10,31,18,4,93593×4
+33,A yellow truck with a cab and four black wheels.,20261221,10,32,28,2,13971×2
+34,A small green off-road car with four large tyres.,20261221,10,33,21,0,有支座无轮件
+35,A simple four-wheeled vehicle chassis with two axles and no body.,20261221,10,34,17,4,4185a 带 2815×4，另有裸带轮 2 个
+36,A small red car with four black wheels mounted on axles.,20261221,10,35,13,4,122c02×2
+37,A simple blue race car with four wheels and a low body.,20261221,10,36,30,5,93594×5，含 1 个非标准安装的额外轮件
+38,A yellow truck with a cab and four black wheels.,20261221,10,37,21,4,93595×4
+39,A small green off-road car with four large tyres.,20261221,10,38,49,4,18976×4
+40,A simple four-wheeled vehicle chassis with two axles and no body.,20261221,10,39,12,3,42610×3，另有裸带轮 4 个
+41,A small red car with four black wheels mounted on axles.,20261221,10,40,58,4,11208×4
+42,A simple blue race car with four wheels and a low body.,20261221,10,41,23,4,4624c02×4
+43,A yellow truck with a cab and four black wheels.,20261221,10,42,57,6,4624×6
+44,A small green off-road car with four large tyres.,20261221,10,43,36,4,93593×4
+45,A simple four-wheeled vehicle chassis with two axles and no body.,20261221,10,44,44,4,42610×4
+46,A small red car with four black wheels mounted on axles.,20261221,10,45,30,0,无轮件
+47,A simple blue race car with four wheels and a low body.,20261221,10,46,22,4,30027b×4
+48,A yellow truck with a cab and four black wheels.,20261221,10,47,79,8,3137c01×4
+49,A small green off-road car with four large tyres.,20261221,10,48,28,4,6014a×4
+50,A simple four-wheeled vehicle chassis with two axles and no body.,20261221,10,49,20,3,4185a 带 2815×3

@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 
 import bricknet as bn
 from verifier import verify
-from verifier.topology import DEPTH_EPS_LDU, parse_model, topology
+from verifier.topology import DEPTH_EPS_LDU, overlap_limit, parse_model
 
 from . import mechanical_features as features
 from . import mechanical_probes as probes
@@ -15,18 +15,19 @@ from .repairability import RepairStudy
 from .rollback import static_plan
 
 
-def _trial(tree, k, stem, tolerance):
+def _trial(tree, k, stem, cfg):
     """换上候选胎，区分当前前缀和原后缀。先取实测深度，再用报告的容差判定。"""
     variant = probes.retyre(tree, {k: stem})
     _, ldr = probes._decode(variant)
     g, _ = parse_model(ldr)
     if g is None:
         return None
-    _, checks, _, _, missing = topology(g, {"static_tolerance_ldu": 0.}, 4)
-    if missing:
+    checks = probes.measured_overlaps(g, cfg)
+    if checks["static_collision"]["missing_meshes"]:
         return None
     hits = checks["static_collision"]["collisions"]
-    pairs = {tuple(sorted(h["parts"])) for h in hits if h["depth_ldu"] > tolerance+DEPTH_EPS_LDU}
+    pairs = {tuple(sorted(h["parts"])) for h in hits
+             if h["depth_ldu"] > overlap_limit(cfg, h["category"]) + DEPTH_EPS_LDU}
     pairs.update(tuple(sorted(p)) for p in checks["duplicates"]["pairs"])
     prefix_pairs = [list(p) for p in sorted(pairs) if p[1] <= k]
     depth = max((h["depth_ldu"] for h in hits if max(h["parts"]) == k), default=0.)
@@ -99,7 +100,7 @@ def plan_tyre(text, ldr, report, *, budget=5000):
         if set(sets) != {(w["rim"], w["tyre"], w["support"]) for w in src["wheels"]}:
             raise ValueError("报告轮组与当前装配复验不一致")
         for stem in choices:
-            trial = _trial(tree, k, stem, tau)
+            trial = _trial(tree, k, stem, cfg)
             if trial is None:
                 return d
             d["options"].append(trial)

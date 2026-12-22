@@ -1,5 +1,9 @@
 """Chinese lab log. All values come from this run."""
 
+from html import escape
+
+from decision.contract import REQUIRED
+
 CHECKS = {
     "parse": "装配解析",
     "connectivity": "连通",
@@ -14,7 +18,7 @@ CHECKS = {
     "stability": "重力稳定性",
     "ground_contact": "四轮接地",
     "straight_roll": "平地直行",
-    "body_color": "红色车身",
+    "body_color": "车身主色",
     "appearance": "外观",
 }
 ROUTES = {
@@ -27,6 +31,8 @@ ROUTES = {
 }
 STATES = {"ELIGIBLE": "合格", "FAILED": "失败", "INCOMPLETE": "证据不足", None: "待检"}
 REASONS = {
+    "BATCH_VERIFIED": "本批已验完，等待决策",
+    "INITIAL_SAMPLED": "已保存首批采样进度，等待完成本批生成和验证",
     "FULL_REPORT": "等待综合报告",
     "TARGET_REACHED": "已达到目标",
     "CHECK_BUDGET": "检查次数已用完",
@@ -36,6 +42,7 @@ REASONS = {
     "GENERATOR_UNAVAILABLE": "生成器不可用",
     "EVIDENCE_INCOMPLETE": "缺少新的验证依据",
     "NO_FEASIBLE_ACTION": "没有可继续执行的动作",
+    "NO_VALID_CANDIDATE": "没有可送验的完整装配",
 }
 
 
@@ -45,6 +52,15 @@ def _list(items):
 
 def _number(x):
     return "—" if x is None else f"{x:.3f}"
+
+
+def _plain(value):
+    return (
+        escape(" ".join(str(value).split()))
+        .replace("|", "&#124;")
+        .replace("[", "&#91;")
+        .replace("]", "&#93;")
+    )
 
 
 def _steps(items):
@@ -66,7 +82,7 @@ def _search(lines, search):
             [
                 (
                     f"本次定位来自[综合报告](reports/{search['source_request']}.json)。"
-                    "局部复验范围限于阶段一，修复是否有效仍要送原检查方确认。"
+                    "局部试装用于筛选，整车结论见各版本的综合复验记录。"
                 ),
                 "",
             ]
@@ -127,21 +143,34 @@ def _search(lines, search):
     ]
 
 
-def _external_reports(lines, result):
+def _external_reports(lines, result, views):
     reports = [e for e in result["events"] if e["action"] == "REPORT"]
     if not reports:
         return
-    current = {r["request_id"]: r for r in result["candidates"] if r["scope"] == "v0.2"}
+    current = {r["request_id"]: r for r in result["candidates"] if r["scope"] in ("v0.1", "v0.2")}
     labels = {"PASS": "通过", "FAIL": "未通过", "UNKNOWN": "待确认", "SKIPPED": "跳过"}
     lines.extend(["## 综合复验记录", ""])
     for event in reports:
         rid = event["request_id"]
         row = current.get(rid)
         tag = "当前" if row else "历史"
+        checks_data = result.get("reports", {}).get(rid, {})
+        passed = sum(k in REQUIRED and v["status"] == "PASS" for k, v in checks_data.items())
+        count = f" · 必检通过 {passed}/13" if checks_data else ""
         lines.append(
             f"- {tag} · [{event['candidate_id']} v{event['version']}](reports/{rid}.json)"
-            f" · {STATES[event['outcome']]}"
+            f" · {STATES[event['outcome']]}{count}"
         )
+        if views.get(rid):
+            lines.append(
+                "  - 查看渲染　" + " · ".join(f"[视角 {i}]({name})" for i, name in enumerate(views[rid], 1))
+            )
+        for key, detail in checks_data.items():
+            if key in REQUIRED and detail["status"] in ("FAIL", "UNKNOWN"):
+                lines.append(
+                    f"  - {CHECKS[key]}{labels[detail['status']]}　{_plain(detail['reason'])} "
+                    f"({_plain(detail['code'])})"
+                )
         for f in event["findings"]:
             checks = _list(dict.fromkeys(s["check"] for s in f["sources"]))
             parts = _steps(f["parts"]) or "未提供实例编号"
@@ -149,16 +178,26 @@ def _external_reports(lines, result):
         if row and row["next_check"]:
             lines.append(f"  - 优先补充{CHECKS[row['next_check']]}的证据。同一版本补检仍须返回完整报告。")
         if row and row["preferences"]:
+            names = dict(CHECKS)
+            if result.get("preferences") is None:
+                names["body_color"] = "红色车身"
             lines.append(
-                "  - 外观偏好　" + "、".join(CHECKS[k] + labels[v] for k, v in row["preferences"].items())
+                "  - 外观偏好　" + "、".join(names[k] + labels[v] for k, v in row["preferences"].items())
             )
+        for key in ("body_color", "appearance"):
+            if key in checks_data:
+                detail = checks_data[key]
+                score = f"（四视图均分 {detail['score']:.3f}）" if "score" in detail else ""
+                lines.append(f"  - {CHECKS[key]}　{_plain(detail['reason'])}{score}")
     lines.append("")
 
 
-def markdown(result):
+def markdown(result, *, views=None):
     used = result["used"]
     lines = [
         "# 四轮小车决策记录",
+        "",
+        f"任务描述　{_plain(result['prompt'])}",
         "",
         (
             f"**{REASONS[result['reason']]}**　"
@@ -166,7 +205,7 @@ def markdown(result):
         ),
         "",
         "只有同一版本、同一次综合报告中的 13 个必检项全部通过，才可交付。阶段一不覆盖重力稳定性、四轮接地和平地直行。",
-        "固定模板把红色车身和外观列为偏好。它们只用于比较已合格的车。",
+        "外观偏好只用于比较已合格的车。",
         "",
     ]
     for x in result["accepted"]:
@@ -183,17 +222,23 @@ def markdown(result):
     )
     for r in result["candidates"]:
         link = f"[{r['candidate_id']} · v{r['version']}]({r['model_path']})"
-        evidence = {"v0.2": "综合报告", "stage_one": "阶段一", None: "尚未验证"}[r["scope"]]
+        evidence = {"v0.1": "综合报告", "v0.2": "综合报告", "stage_one": "阶段一", None: "尚未验证"}[
+            r["scope"]
+        ]
         lines.append(
             f"| {link} | {evidence} | {STATES[r['outcome']]} | {_list(r['failed'])} | {_list(r['pending'])} |"
         )
     lines.append("")
-    _external_reports(lines, result)
+    _external_reports(lines, result, views or {})
     if result["requests"]:
         lines += [
             "## 待验证请求",
             "",
-            "模型路径以本目录为起点。请让验证器返回完整 v0.2 报告，保留请求号、候选号和版本。",
+            (
+                "验证器 v0.1 直接读取请求文件，模型路径相对请求文件。"
+                if result["requests"][0]["schema_version"] == "0.1"
+                else "模型路径以本目录为起点。请让验证器返回完整 v0.2 报告，保留请求号、候选号和版本。"
+            ),
             "",
         ]
         for q in result["requests"]:
@@ -213,8 +258,13 @@ def markdown(result):
             ]
         )
         for row in result["generations"]:
-            action = "回滚" if row["action"] == "ROLLBACK" else "补采样"
-            status = row.get("status") or ("未完成" if row.get("error") else "待检")
+            action = {"GENERATE": "首批生成", "ROLLBACK": "回滚", "RESAMPLE": "补采样"}[row["action"]]
+            cid, version = row.get("child_id"), row.get("version")
+            status = (
+                _plain(row["error"])
+                if row.get("error")
+                else f"[{cid} v{version}]({cid}/v{version}/model.ldr)"
+            )
             lines.append(
                 f"| {action} | {row['seed']} | {row['plan'].get('keep', 0)} | "
                 f"{row.get('tokens', '—')} | {status} |"
@@ -225,7 +275,7 @@ def markdown(result):
             "## 本次用量",
             "",
             (
-                f"检查 {used['checks']} 次，试装 {used['trials']} 次，回滚 {used['rollbacks']} 次，"
+                f"首批生成 {used.get('initial', 0)} 次，检查 {used['checks']} 次，试装 {used['trials']} 次，回滚 {used['rollbacks']} 次，"
                 f"补采样 {used['resamples']} 次，消耗 {used['tokens']} 个生成 token。"
             ),
             f"未导入的记录有 {len(result['invalid'])} 条。",

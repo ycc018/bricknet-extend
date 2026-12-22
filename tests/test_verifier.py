@@ -195,6 +195,9 @@ class VerifierTests(unittest.TestCase):
         r = verify(text, required_wheels=4)
         self.assertEqual(r["status"], "PASS")
         self.assertEqual([j["wheels"] for j in r["joints"]], [[4, 5], [9, 10]])
+        self.assertEqual([j["module"] for j in r["joints"]], ["shared_axle", "shared_axle"])
+        self.assertEqual(r["joints"][0]["shafts"], [3])
+        self.assertEqual(r["joints"][0]["supports"], [1, 2])
         self.assertEqual(verify(text, required_wheels=3)["checks"]["wheel_count"]["status"], "FAIL")
         locked = verify(text.replace("3700.dat", "32064b.dat", 1), required_wheels=4)
         self.assertEqual(locked["status"], "FAIL")
@@ -219,9 +222,13 @@ class VerifierTests(unittest.TestCase):
         self.assertEqual(count["status"], "PASS")
         for required in (None, 2):
             r = verify(pose + "122c02.dat", required_wheels=required)
-            self.assertEqual(r["checks"]["wheel_count"]["unresolved"], [0])
+            self.assertEqual(r["checks"]["wheel_count"]["identified_count"], 2)
+            self.assertEqual(r["checks"]["wheel_count"]["status"], "PASS")
             self.assertEqual(r["checks"]["mechanism"]["status"], "UNKNOWN")
             self.assertEqual(r["status"], "UNKNOWN")
+        self.assertEqual(verify(pose + "122c04.dat", required_wheels=4)["status"], "FAIL")
+        self.assertEqual(verify(pose + "2496.dat", required_wheels=2)["checks"]["wheel_count"]["paired"], [0])
+        self.assertEqual(verify(pose + "3137c02.dat")["checks"]["wheel_count"]["unresolved"], [0])
 
     def test_clip_is_not_proof_of_retention(self):
         r = verify(CLIP, required_wheels=1)
@@ -240,6 +247,35 @@ class VerifierTests(unittest.TestCase):
         self.assertAlmostEqual(fit["pull"]["loss_at_ldu"], 11)
         self.assertGreater(fit["pull"]["rise_ldu"], 0.3)
         self.assertLess(fit["pull"]["rise_ldu"], r["config"]["motion_tolerance_ldu"])
+        self.assertEqual(fit["pull"]["observation"], "DEPTH_RISE")
+        self.assertLess(fit["pull"]["last_clear_ldu"], fit["pull"]["first_rise_ldu"])
+        self.assertLess(fit["pull"]["first_rise_ldu"], fit["pull"]["loss_at_ldu"])
+
+    def test_rigid_and_mated_overlap_use_different_limits(self):
+        wall = "1 7 0 0 0 1 0 0 0 1 0 0 0 1 3024.dat\n1 7 19.25 0 0 1 0 0 0 1 0 0 0 1 3024.dat"
+        hit, = verify(wall)["checks"]["static_collision"]["collisions"]
+        self.assertEqual((hit["category"], hit["tolerance_ldu"]), ("rigid", 0.5))
+        self.assertAlmostEqual(hit["excess_ldu"], 0.25)
+        mounted = verify(CLIP)["checks"]["static_collision"]
+        fit, = mounted["fit_overlaps"]
+        self.assertEqual((fit["category"], fit["parts"]), ("wheel_tyre", [1, 2]))
+        self.assertEqual(mounted["status"], "PASS")
+        with tempfile.TemporaryDirectory() as folder:
+            cfg = Path(folder) / "tight.yaml"
+            cfg.write_text("fit_tolerance_ldu: 0.5", encoding="utf-8")
+            hit, = verify(CLIP, config=cfg)["checks"]["static_collision"]["collisions"]
+            self.assertEqual(hit["parts"], [1, 2])
+            self.assertAlmostEqual(hit["depth_ldu"], fit["depth_ldu"])
+
+    def test_rounded_axis_at_threshold(self):
+        lines = ROUND.splitlines()
+        for angle, status in [(1, "PASS"), (1.01, "FAIL")]:
+            rotation = Rotation.from_euler("x", angle, degrees=True).as_matrix()
+            part = lines[5].split()
+            part[5:14] = [f"{v:.8f}" for v in rotation.flat]
+            lines[5] = " ".join(part)
+            r = verify("\n".join(lines))
+            self.assertEqual(r["checks"]["fixed_fit"]["status"], status)
 
     def test_unseated_clip_with_and_without_hinge(self):
         for x, overlap in [(29, 9), (32, 9), (34, 7)]:

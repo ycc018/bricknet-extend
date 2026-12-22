@@ -1,6 +1,6 @@
 """Pure selection rules. Reports determine eligibility. Actions determine effort."""
 
-from .contract import REQUIRED
+from .contract import FULL_SCOPES, REQUIRED
 
 
 def next_check(pending):
@@ -10,7 +10,7 @@ def next_check(pending):
 
 def classify(model):
     if model["report"] is not None:
-        return model["classification"], "v0.2"
+        return model["classification"], "v" + model["report"]["schema_version"]
     if model["local"] is not None:
         return model["local"]["classification"], "stage_one"
     return {}, None
@@ -34,7 +34,7 @@ def candidates(pool):
                 "awaiting": model["request"] is not None and model["report"] is None,
                 "failed": decision.get("failed", []),
                 "pending": pending,
-                "preferences": model.get("preferences", {}) if scope == "v0.2" else {},
+                "preferences": model.get("preferences", {}) if scope in FULL_SCOPES else {},
                 "next_check": next_check(pending) if state == "INCOMPLETE" else None,
             }
         )
@@ -46,7 +46,7 @@ def select(rows, target):
     eligible = [
         x
         for x in rows
-        if x["scope"] == "v0.2"
+        if x["scope"] in FULL_SCOPES
         and x["outcome"] == "ELIGIBLE"
         and not x["awaiting"]
         and not x["failed"]

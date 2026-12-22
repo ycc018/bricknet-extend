@@ -10,6 +10,7 @@ from decision.contract import (
     request,
     require,
     stage_summary,
+    validate_preferences,
 )
 
 
@@ -55,10 +56,13 @@ def _version(cid, v, parent, ldr, sequence, action):
 
 
 class Pool:
-    def __init__(self, task_id, prompt):
+    def __init__(self, task_id, prompt, *, preferences=None):
         require(_text(task_id) and re.fullmatch(r"[A-Za-z0-9_-]{1,72}", task_id), "任务编号")
         require(_text(prompt), "任务缺少描述")
         self.state = {"task_id": task_id, "prompt": prompt, "candidates": {}, "serial": 0, "ignored": []}
+        if preferences is not None:
+            validate_preferences(preferences)
+            self.state["preferences"] = deepcopy(preferences)
 
     @property
     def candidates(self):
@@ -147,7 +151,14 @@ class Pool:
         note = _recheck(requests.get(model["active_request_id"]), evidence) if evidence else None
         self.state["serial"] += 1
         rid = f"{self.state['task_id']}-R{self.state['serial']:04d}"
-        q = request(cid, model["version"], rid, model["model_path"], self.state["prompt"])
+        q = request(
+            cid,
+            model["version"],
+            rid,
+            model["model_path"],
+            self.state["prompt"],
+            preferences=self.state.get("preferences"),
+        )
         if note:
             q["recheck"] = note
         requests[rid] = {
@@ -185,7 +196,7 @@ class Pool:
     @classmethod
     def restore(cls, state):
         """Check pointers and content, and recompute all derived decisions on reload."""
-        pool = cls(state["task_id"], state["prompt"])
+        pool = cls(state["task_id"], state["prompt"], preferences=state.get("preferences"))
         pool.state = deepcopy(state)
         ids = set()
         for i, (cid, car) in enumerate(pool.candidates.items(), 1):
@@ -194,7 +205,9 @@ class Pool:
             for v in range(1, len(car["versions"]) + 1):
                 row = pool._model(cid, v)
                 parent = row["parent_version"]
-                require((parent is None if v == 1 else type(parent) is int and 1 <= parent < v), "来源版本无效")
+                require(
+                    (parent is None if v == 1 else type(parent) is int and 1 <= parent < v), "来源版本无效"
+                )
                 require(
                     row["version"] == v
                     and row["model_path"] == f"{cid}/v{v}/model.ldr"
@@ -223,13 +236,17 @@ class Pool:
                         or (active == rid and car["current_version"] == v),
                         "历史中存在未关闭请求",
                     )
-                    expected = request(cid, v, rid, row["model_path"], state["prompt"])
+                    expected = request(
+                        cid, v, rid, row["model_path"], state["prompt"], preferences=state.get("preferences")
+                    )
                     if "recheck" in entry["request"]:
                         expected["recheck"] = _recheck(previous, entry["evidence"])
                     require(entry["request"] == expected and rid not in ids, "请求已损坏")
                     ids.add(rid)
                     if entry["report"] is not None:
-                        entry.update(report_diagnosis(expected, entry["report"], count=_part_count(row["ldr"])))
+                        entry.update(
+                            report_diagnosis(expected, entry["report"], count=_part_count(row["ldr"]))
+                        )
                         previous = entry
                     else:
                         entry["classification"] = None

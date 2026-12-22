@@ -11,7 +11,8 @@ from .files import _write
 
 def build(engine, search):
     cid = search["candidate_id"]
-    versions = engine.pool.candidates[cid]["versions"]
+    car = engine.pool.candidates[cid]
+    versions = car["versions"]
     original = search["parent_version"]
     models, meshes = [], {}
     picks = {}
@@ -23,6 +24,13 @@ def build(engine, search):
         if trial in selected:
             metrics = selected[trial]
             order.append((metrics["version"], metrics, role))
+    # Include all variants that advanced to the full verifier, even if they
+    # were outside the original local shortlist.
+    known = {version for version, _, _ in order}
+    for metrics in selected.values():
+        version = metrics["version"]
+        if version not in known and versions[str(version)]["active_request_id"]:
+            order.append((version, metrics, "alternative"))
     for version, metrics, role in order:
         row = versions[str(version)]
         report = row["local"]["report"]
@@ -35,19 +43,31 @@ def build(engine, search):
             parts.append({"number": number, "stem": stem, "pose": list(map(float, fields[2:14]))})
         hits = report["checks"]["static_collision"]["collisions"]
         status = row["local"]["classification"]
+        rid = row["active_request_id"]
+        full = row["requests"][rid]["classification"] if rid else None
         models.append(
             {
                 "version": version,
                 "role": role,
                 "path": row["model_path"],
+                "full": full,
+                "report": f"reports/{rid}.json" if full else None,
                 "parts": parts,
                 "pending": status["pending"],
                 "failed": status["failed"],
-                "faults": [{"parts": [mapping[i] for i in h["parts"]], "depth": h["depth_ldu"]} for h in hits],
+                "faults": [
+                    {"parts": [mapping[i] for i in h["parts"]], "depth": h["depth_ldu"]} for h in hits
+                ],
                 "metrics": metrics,
             }
         )
-    return {"candidate": cid, "complete": search["complete"], "meshes": meshes, "models": models}
+    return {
+        "candidate": cid,
+        "current": car["current_version"],
+        "complete": search["complete"],
+        "meshes": meshes,
+        "models": models,
+    }
 
 
 def emit(engine, directory):

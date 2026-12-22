@@ -94,12 +94,34 @@ class Generation(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.gen.decode(dict(raw, tokens=641))
 
+    def test_equivalent_native_context_ignores_task_specific_view_filenames(self):
+        from test_decision_contract import complete
+
+        def key(task, score):
+            pool = Pool(task, "A go-kart", preferences={"appearance": {}})
+            cid, v = pool.register("kart", self.s.ldr, self.s.text)
+            pool.record_local(cid, v, self.model["local"]["report"])
+            q = pool.issue(cid)
+            report = dict(complete(q, static_collision="FAIL"), unsupported=[])
+            for item in report["results"]:
+                if item["check"] == "static_collision":
+                    item.update(code="STATIC_COLLISION", evidence=[{"part_ids": [9, 12]}])
+                if item["check"] == "appearance":
+                    item["evidence"] = [{"image": q["request_id"] + ".views/xp_zp.png", "score": score}]
+            pool.receive(report)
+            return self.gen.plan(pool.current(cid), "A go-kart", "plugin", [], 640)["context"]
+
+        self.assertEqual(key("one", 0.2), key("two", 0.2))
+        self.assertNotEqual(key("one", 0.2), key("two", 0.3))
+
     def test_progress_checked_from_same_scope(self):
         from decision.mechanical_probes import _decode, retyre
 
         new = retyre(self.s.tree, {12: "50951", 14: "50951"})
         report = verify(_decode(new)[1], required_wheels=4)
-        self.assertTrue(self.gen.progress(self.model, report))
+        self.assertFalse(self.gen.progress(self.model, report))
+        fixed = retyre(self.s.tree, {i: "50951" for i in (7, 9, 12, 14)})
+        self.assertTrue(self.gen.progress(self.model, verify(_decode(fixed)[1], required_wheels=4)))
         self.assertFalse(self.gen.progress(self.model, self.model["local"]["report"]))
         self.assertFalse(self.gen.progress(self.model, None))
 

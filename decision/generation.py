@@ -1,55 +1,24 @@
 """Bind rollback choices to one verified version, generator and goal."""
 
 import json
-import os
+from copy import deepcopy
 from dataclasses import asdict
 from hashlib import sha256
-from pathlib import Path
 
 import bricknet as bn
+from generators import CAP
+from generators.bricknet import PARAMS
+from generators.bricknet import BrickNetSampler as BrickNetSampler
 
 from .contract import require, stage_summary
 from .gain import Batch, choose_rollback
 from .mechanical_features import wheel_sets
 from .mechanical_probes import _decode, common_prefix
-from .repairability_sampling import CAP, PARAMS, _draw, _network
 from .rollback import _prefix, scope_options, static_plan
 
 
 def _signature(data):
     return sha256(json.dumps(data, ensure_ascii=False, sort_keys=True, allow_nan=False).encode()).hexdigest()
-
-
-class BrickNetSampler:
-    """Load local weights once and only if an action is dispatched."""
-
-    def __init__(self, weights=None):
-        base = Path(os.environ.get("BRICKNET_DATA", ".bricknet-data"))
-        self.root = (
-            Path(weights) if weights else base / "models" if (base / "models/Qwen3-0.6B").is_dir() else base
-        )
-        self.network = None
-        self.dirs = tuple(self.root / x for x in ("Qwen3-0.6B", "BrickNet-0.6B-PT", "BrickNet-0.6B-SFT"))
-        manifest = [
-            (p.parent.name, p.name, p.stat().st_size, p.stat().st_mtime_ns)
-            for folder in self.dirs
-            for p in sorted(folder.glob("*"))
-            if p.is_file()
-        ]
-        self.identity = "bricknet-pt-sft-" + _signature(manifest)
-
-    def __call__(self, caption, prefix, seed):
-        if self.network is None:
-            for d in self.dirs:
-                if not d.is_dir():
-                    raise FileNotFoundError(f"缺少本地模型目录 {d}")
-            import torch
-
-            if not torch.cuda.is_available():
-                raise RuntimeError("本机未提供 CUDA，无法调用 BrickNet 续写")
-            self.network = _network(self.root)
-        item = {"base": caption.strip() + "\n" + prefix, "forced": ""}
-        return _draw(*self.network, [item], seed)[0]
 
 
 def _keeps(model):
@@ -111,7 +80,13 @@ def plan(model, prompt, identity, history, remaining_tokens, *, objective="per_t
     # measurement and any new conditions, not those IDs, define comparability.
     evidence = None
     if model["report"] is not None:
-        evidence = {k: v for k, v in model["report"].items() if k not in {"request_id", "candidate_id"}}
+        evidence = deepcopy(
+            {k: v for k, v in model["report"].items() if k not in {"request_id", "candidate_id"}}
+        )
+        for item in evidence["results"]:
+            if item["check"] in ("body_color", "appearance"):
+                for view in item["evidence"]:
+                    view.pop("image", None)
         evidence["recheck_context"] = model.get("evidence")
     context = _signature(
         {
@@ -120,7 +95,8 @@ def plan(model, prompt, identity, history, remaining_tokens, *, objective="per_t
             "prompt": prompt,
             "model": identity,
             "cap": CAP,
-            "params": PARAMS,
+            # Retain the historical BrickNet context hash for replay of real draws.
+            "params": PARAMS if identity.startswith("bricknet-pt-sft-") else None,
             "sha256": model["sha256"],
             "sequence": model["sequence"],
             "version": model["version"],
@@ -155,13 +131,20 @@ def plan(model, prompt, identity, history, remaining_tokens, *, objective="per_t
     }
 
 
-def decode(raw, original=None, keep=0):
+def decode(raw, original=None, keep=0, *, cap=CAP):
     """Validate EOS independently of BrickNet's ability to parse a truncated prefix."""
-    require(type(raw.get("tokens")) is int and 1 <= raw["tokens"] <= CAP, "生成长度越界")
-    require(type(raw.get("truncated")) is bool and isinstance(raw.get("continuation"), str), "生成记录无效")
+    require(isinstance(raw, dict) and type(raw.get("truncated")) is bool, "生成记录无效")
+    direct = "ldr" in raw
+    require(direct != ("continuation" in raw), "生成器需返回 ldr 或 continuation 其中一种")
+    require(type(raw.get("tokens")) is int and (0 if direct else 1) <= raw["tokens"] <= cap, "生成长度越界")
+    require((original is None and keep == 0) or (original and keep > 0), "无效回滚前缀")
+    if direct:
+        require(not keep, "回滚只允许返回装配序列后缀")
+        require(isinstance(raw["ldr"], str) and raw["ldr"].strip(), "空装配")
+        return {"error": "NO_EOS"} if raw["truncated"] else {"text": None, "ldr": raw["ldr"]}
+    require(isinstance(raw["continuation"], str), "生成序列无效")
     if raw["truncated"]:
         return {"error": "NO_EOS"}
-    require((original is None and keep == 0) or (original and keep > 0), "无效回滚前缀")
     prefix = _prefix(original, keep) if keep else ""
     text = prefix + raw["continuation"]
     parsed = bn.parse_sample(text)
@@ -171,7 +154,11 @@ def decode(raw, original=None, keep=0):
         before = bn.parse_sample(original).tree
         if common_prefix(before, parsed.tree) < keep:
             return {"error": "PREFIX_CHANGED"}
-    sequence, ldr = _decode(parsed.tree)
+    try:
+        sequence, ldr = _decode(parsed.tree)
+    except ValueError as exc:
+        # A sampled tree can parse yet fail the assembly round trip.
+        return {"error": "INVALID_SEQUENCE", "detail": str(exc)}
     return {"text": sequence, "ldr": ldr}
 
 

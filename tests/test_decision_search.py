@@ -22,18 +22,18 @@ class SearchTests(unittest.TestCase):
     def test_two_routes_complete_and_full_trace(self):
         res = self.full
         self.assertTrue(res.complete)
-        self.assertEqual(len(res.solutions), 33)
+        self.assertEqual(len(res.solutions), 9)
         self.assertEqual([v["category"] for v in res.findings], ["A4a", "A4a"])
         self.assertEqual([v["parts"] for v in res.findings], [[7, 14], [9, 12]])
         self.assertTrue(all(len(v["sources"]) == 3 for v in res.findings))
         self.assertEqual(len(res.trials), 295)
-        for name, space, screened in (("REPLACE_TYRE", 80, 25), ("MOVE_SUPPORT", 7055, 8)):
+        for name, space, screened in (("REPLACE_TYRE", 80, 1), ("MOVE_SUPPORT", 7055, 8)):
             r = res.routes[name]
             self.assertEqual((r["space"], r["screened"], r["done"]), (space, screened, True))
             self.assertEqual(r["tried"] + r["pruned"], space)
         self.assertTrue(all(s.report["status"] == "UNKNOWN" for s in res.solutions))
         self.assertTrue(all(s.metrics["rotation_pass"] == 4 for s in res.solutions))
-        self.assertEqual(len({s.ldr for s in res.solutions}), 33)
+        self.assertEqual(len({s.ldr for s in res.solutions}), 9)
         json.dumps(res.summary(), allow_nan=False)
 
     def test_policy_compares_changes_spacing_and_supports(self):
@@ -46,11 +46,13 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(original["touched"], [5, 6, 7, 8, 9])
         self.assertEqual(original["stud_loss"], 2)
         self.assertEqual(original["yaw_changes"], 0)
-        self.assertEqual(small["touched"], [12, 14])
-        self.assertLess(small["min_gap_ldu"], 0)
-        self.assertAlmostEqual(small["max_depth_ldu"], 0.918, places=2)
-        self.assertAlmostEqual(small["peak_rotation_ldu"], 0.971, places=2)
-        self.assertEqual(small["prefix"], 12)
+        self.assertEqual(small, best)
+        self.assertAlmostEqual(best["max_depth_ldu"], 0.007, places=2)
+        self.assertAlmostEqual(best["peak_rotation_ldu"], 0.154, places=2)
+        self.assertEqual(best["prefix"], 7)
+        # The former two-tyre variant now exceeds the rigid-pair threshold.
+        self.assertEqual(self.full.trials[56]["remaining"], [[7, 14], [9, 12]])
+        self.assertFalse(self.full.trials[56]["screen"])
 
     def test_new_collisions_block_and_original_is_untouched(self):
         from decision.mechanical_probes import _decode, stud_move
@@ -91,8 +93,8 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(r.solutions, [])
         self.assertNotIn("REPLACE_TYRE", r.routes)
         r = search(KART, budget=100, protected=[5, 10, 7, 9])
-        self.assertEqual(len(r.solutions), 1)
-        self.assertEqual(r.solutions[0].metrics["touched"], [12, 14])
+        self.assertEqual(r.solutions, [])
+        self.assertTrue(r.complete)
         self.assertNotIn("MOVE_SUPPORT", r.routes)
         with self.assertRaises(ValueError):
             search(TRUCK, budget=1, removable=[1])
