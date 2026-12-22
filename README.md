@@ -56,6 +56,7 @@ flowchart TD
 | 第三阶段直行滚动 | 已实现简单转轴模型 | [前进距离、滑移、偏航、横移和动态倾角](experiments/phase3/README.md) |
 | 第四阶段外观验证 | 已实现四视角筛查 | [可见车身主色、图文匹配分和逐视角证据](experiments/phase4/README.md) |
 | 第五阶段验证器评估 | 已完成固定样本复测 | [50 个装配的失败归因、穿插复核、参数敏感性和接口回归](experiments/phase5/README.md) |
+| 最终模型展示 | 已实现独立渲染入口 | [Blender Cycles 高清主图、五张正交图和可编辑场景](renderer/README.md) |
 
 与决策器对接时可先看[验证器能力清单](verifier/能力清单.md)和 [v0.1 调用说明](verifier/README.md)。输入请求 JSON 时返回接口报告，直接输入 LDraw 时保留原始诊断格式。
 
@@ -71,6 +72,7 @@ flowchart TD
 | [decision/](decision/) | 根据验证结果、历史和预算选择下一步 | 可运行 |
 | [repair/](repair/) | 多路线局部试装与比较 | 可运行 |
 | [pipeline/](pipeline/) | 调度候选切换、补采样、修复和复验 | 可运行 |
+| [renderer/](renderer/) | 从选中的平铺 LDraw 装配生成展示图和 Blender 场景 | 可独立运行 |
 | [tests/](tests/) 和 [axis-review/](axis-review/) | 自动化测试、手工对照模型和实验记录 | 可运行 |
 | [experiments/phase1/](experiments/phase1/) | 50 个生成装配、批量验证、几何对照和参数实验 | 可复现 |
 | [experiments/phase5/](experiments/phase5/) | 跨阶段评估、逐对网格证据和鲁棒性复测 | 可复现 |
@@ -105,6 +107,16 @@ Windows 启动脚本按顺序查找根目录的 `.bricknet-env`、`.venv`、相�
 - 只做机械复验时加 `--no-visual`。需要视觉时再准备 [GLB 和 SigLIP 2](experiments/phase4/README.md)。缺少网格或权重会在相应偏好项中标记证据不足。
 - 本机从文字生成还需要 CUDA、PyTorch、Transformers、PEFT、Accelerate 及 [BrickNet 的三组权重](generators/README.md)。这些文件和本机运行结果均不提交到 Git。
 - 仅调试旧版手动请求或导入外部报告，可用 [run-decision.cmd](decision/run.md)。单独检查装配继续使用 [run-verifier.cmd](run-verifier.cmd)。
+
+## 渲染最终模型
+
+验证器继续使用原有的 320 × 320 四视图评分。选定最终模型后，可以用独立的 Python 3.13 渲染环境生成展示图。请先按[高清渲染说明](renderer/README.md)准备 Blender 和 GLB 零件库。
+
+```powershell
+.\run-renderer.cmd tests\models\two-axles-tyres.ldr --quality standard --views all
+```
+
+结果在 `output/renderer/two-axles-tyres/`。主图为 `perspective.png`，可编辑场景为 `model.blend`。只需主图时使用 `--views perspective`。此步骤不改变验证报告和机械判定。
 
 ## 第五阶段验证器评估
 

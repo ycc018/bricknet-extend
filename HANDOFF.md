@@ -2,6 +2,10 @@
 
 仓库版本为 `v0.1.0`，文件接口的 `schema_version` 仍为字符串 `"0.1"`。验证器已完成独立转轴、静置、直行、外观四阶段实现及[第五阶段评估](experiments/phase5/README.md)。[主流程](pipeline/README.md) 已能直接调用此接口、读取报告和修复后重新验证。本文保留独立验证器的交接方式和 v0.1.0 原始对照数据。
 
+## 选定模型后的高清展示
+
+当前工作区已增加[通用渲染器及决策器调用示例](renderer/README.md)。它独立于已发布的 v0.1.0 验证器包。接入时直接传入最终版本的 `.ldr`，免去复制固定车型脚本和 `geo.npz` 的步骤。只在选定候选后调用一次，按请求和版本隔离输出目录，成功后读取 `perspective.png`。展示失败时保留原验收结果。
+
 ## 先测报告读取
 
 下载 [BrickNet-phase5-50.zip](https://github.com/ycc018/bricknet-extend/releases/download/v0.1.0/BrickNet-phase5-50.zip)，完整解压，打开 `index.html`。包内的 `check_contract.py` 只依赖 Python 3 标准库。在解压目录运行以下命令。
