@@ -41,7 +41,22 @@ def create(*, weights=None):
 python -m pipeline run --generator my_generator:create --prompt "A red car" --count 3 --resamples 1
 ~~~
 
-无需改注册表。也可直接在 Python 中给 `Engine(..., sampler=实例, preferences={}, limits=Limits(initial=1, external_first=True, tokens=4096))` 注入适配器，再用 `pipeline.runtime.drive(engine, 目录)` 运行。CLI 中的模块会执行本地 Python 代码，只选择可信模块。恢复时若还有可能调用自定义生成器，必须再次显式指定同一 `--generator`，程序核对身份。任务文件不会自动导入插件。
+无需改注册表。也可以在 Python 中注入自己的生成器实例，词元预算与命令行使用同一套默认值。
+
+~~~python
+from generators import resolve
+from pipeline.controller import Engine, Limits
+from pipeline.runtime import drive
+
+engine = Engine(
+    "blue-demo", "A blue car", sampler=resolve("generators.chassis:create"),
+    limits=Limits(initial=1, external_first=True), preferences={},
+)
+result = drive(engine, "output/pipeline/blue-demo")
+print(result["status"], result["accepted"])
+~~~
+
+请给新任务使用独立输出目录。本例的 `preferences={}` 仅开启 13 项必检。CLI 中的模块会执行本地 Python 代码，只选择可信模块。恢复时若还有可能调用自定义生成器，必须再次显式指定同一 `--generator`，程序核对身份。任务文件不会自动导入插件。
 
 ## 调用约定
 

@@ -9,7 +9,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from decision.contract import read, report_diagnosis, require
-from generators import CAP, FULL_CAP, resolve
+from generators import resolve
 from pipeline.controller import Engine, Limits
 from pipeline.files import inputs, load, save
 from requirements_parser import preferences
@@ -100,8 +100,6 @@ def _start(args):
         require(not args.paths or args.initial is None, "文件回放与 --count 首批生成只能选一种")
         require(args.initial is None or args.initial > 0, "首批生成次数必须为正整数")
         args.initial = 0 if args.paths else (args.initial or 1)
-    if args.tokens is None:
-        args.tokens = max(2560, FULL_CAP * (args.initial + args.resamples) + CAP * args.rollbacks)
     limits = Limits(**{name: getattr(args, name) for name in Limits.__dataclass_fields__})
     require(
         args.paths or limits.initial or limits.resamples > 0, "需要至少一个输入文件，或明确给出补采样次数"

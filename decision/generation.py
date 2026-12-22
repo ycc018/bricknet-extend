@@ -6,15 +6,22 @@ from dataclasses import asdict
 from hashlib import sha256
 
 import bricknet as bn
-from generators import CAP
-from generators.bricknet import PARAMS
-from generators.bricknet import BrickNetSampler as BrickNetSampler
+from generators import CAP, history_parameters
 
 from .contract import require, stage_summary
 from .gain import Batch, choose_rollback
 from .mechanical_features import wheel_sets
 from .mechanical_probes import _decode, common_prefix
 from .rollback import _prefix, scope_options, static_plan
+
+
+def __getattr__(name):
+    """Keep the old sampler import available without loading it for other plugins."""
+    if name == "BrickNetSampler":
+        from generators.bricknet import BrickNetSampler
+
+        return BrickNetSampler
+    raise AttributeError(name)
 
 
 def _signature(data):
@@ -95,8 +102,7 @@ def plan(model, prompt, identity, history, remaining_tokens, *, objective="per_t
             "prompt": prompt,
             "model": identity,
             "cap": CAP,
-            # Retain the historical BrickNet context hash for replay of real draws.
-            "params": PARAMS if identity.startswith("bricknet-pt-sft-") else None,
+            "params": history_parameters(identity),
             "sha256": model["sha256"],
             "sequence": model["sequence"],
             "version": model["version"],

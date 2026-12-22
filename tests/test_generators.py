@@ -1,6 +1,8 @@
 """The same public port must work for initial generation, retries and rollback."""
 
 import io
+import subprocess
+import sys
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
@@ -133,10 +135,11 @@ class Adapter(unittest.TestCase):
             )
         )
         self.assertGreaterEqual(cli.limits.tokens, 4096 * 3 + 640)
+        self.assertEqual(Limits(initial=2, resamples=1, rollbacks=1).tokens, cli.limits.tokens)
         e = Engine(
             "whole",
             "car",
-            limits=Limits(initial=1, tokens=4096, external_first=True),
+            limits=Limits(initial=1, external_first=True),
             sampler=g,
             preferences={},
         )
@@ -285,6 +288,31 @@ class CLI(unittest.TestCase):
             ret = main(list(map(str, argv)))
         self.assertEqual(ret, 0 if success else 2, out.getvalue())
         return out.getvalue()
+
+    def test_custom_generator_never_imports_default_adapter(self):
+        # Use an isolated interpreter so previously imported test modules cannot hide a dependency.
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                "import sys\nsys.modules['generators.bricknet'] = None\n"
+                "from pipeline.cli import main\nraise SystemExit(main())",
+                "run",
+                "--generator",
+                "generators.chassis:create",
+                "--no-visual",
+                "--prompt",
+                "blue car",
+                "--out",
+                str(self.out),
+            ],
+            capture_output=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=100,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertTrue((self.out / "accepted/C01-v1.ldr").is_file())
 
     def test_prompt_to_ldr_resume_and_explicit_plugin(self):
         self.cli(

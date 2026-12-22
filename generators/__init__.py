@@ -6,6 +6,16 @@ from typing import Protocol, TypedDict
 
 CAP = 640
 FULL_CAP = 4096
+BRICKNET_PREFIX = "bricknet-pt-sft-"
+
+
+def history_parameters(identity: str) -> dict | None:
+    """Preserve existing BrickNet rollback keys. Plugins version their own identity."""
+    if identity.startswith(BRICKNET_PREFIX):
+        from .bricknet import PARAMS
+
+        return PARAMS
+    return None
 
 
 def full_cap(adapter) -> int:

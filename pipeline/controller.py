@@ -8,7 +8,7 @@ from time import monotonic
 from candidate_pool.ledger import Pool
 from decision import policy
 from decision.contract import FULL_SCOPES, require
-from generators import CAP, Generator, full_cap
+from generators import CAP, FULL_CAP, Generator, full_cap
 
 
 @dataclass(frozen=True)
@@ -19,7 +19,7 @@ class Limits:
     trials: int = 500
     rollbacks: int = 0
     resamples: int = 0
-    tokens: int = 2560
+    tokens: int | None = None
     seed: int = 7201
     external_first: bool = False
     keep_tyres: bool = False
@@ -30,9 +30,13 @@ class Limits:
     initial: int = 0
 
     def __post_init__(self):
-        for key in ("checks", "trials", "initial", "rollbacks", "resamples", "tokens", "seed", "target"):
+        for key in ("checks", "trials", "initial", "rollbacks", "resamples", "seed", "target"):
             value = getattr(self, key)
             require(type(value) is int and value >= (key == "target"), "预算无效 " + key)
+        if self.tokens is None:
+            reserve = FULL_CAP * (self.initial + self.resamples) + CAP * self.rollbacks
+            object.__setattr__(self, "tokens", max(2560, reserve))
+        require(type(self.tokens) is int and self.tokens >= 0, "预算无效 tokens")
         require(
             type(self.seconds) in (int, float) and isfinite(self.seconds) and self.seconds >= 0,
             "时间预算无效",

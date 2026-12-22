@@ -5,7 +5,7 @@ import os
 from hashlib import sha256
 from pathlib import Path
 
-from . import CAP, FULL_CAP
+from . import BRICKNET_PREFIX, CAP, FULL_CAP
 
 PARAMS = dict(temperature=0.8, top_k=20, top_p=0.95)
 
@@ -30,7 +30,7 @@ class BrickNetSampler:
             if p.is_file()
         ]
         self.identity = (
-            "bricknet-pt-sft-" + sha256(json.dumps(manifest, ensure_ascii=False).encode()).hexdigest()
+            BRICKNET_PREFIX + sha256(json.dumps(manifest, ensure_ascii=False).encode()).hexdigest()
         )
 
     def __call__(self, caption, prefix, seed):
