@@ -1,0 +1,21 @@
+{
+  "schema_version": "0.1",
+  "request_id": "req-two-axles-tyres-1",
+  "candidate_id": "two-axles-tyres",
+  "version": 1,
+  "model_path": "two-axles-tyres.ldr",
+  "required": {
+    "parse": {},
+    "connectivity": {},
+    "duplicate": {},
+    "static_collision": {},
+    "wheel_count": {"expected": 4},
+    "alignment": {},
+    "mount": {},
+    "rotation": {},
+    "retention": {},
+    "sweep": {"target": "wheel_groups", "range_deg": 360},
+    "stability": {},
+    "ground_contact": {}
+  }
+}

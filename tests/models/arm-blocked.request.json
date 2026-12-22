@@ -1,0 +1,13 @@
+{
+  "schema_version": "0.1",
+  "request_id": "req-arm-blocked-1",
+  "candidate_id": "arm-blocked",
+  "version": 1,
+  "model_path": "arm-blocked.ldr",
+  "required": {
+    "sweep": {"target": "independent_axes", "range_deg": 360}
+  },
+  "preferred": {
+    "body_color": {"value": "red"}
+  }
+}

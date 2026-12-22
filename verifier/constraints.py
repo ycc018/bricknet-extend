@@ -5,9 +5,15 @@ from itertools import combinations
 
 import networkx as nx
 import numpy as np
-from bricknet import load_connector_list, load_connectors
+from bricknet import load_catalog, load_connector_list, load_connectors
 
-from .topology import DEPTH_EPS_LDU
+from .topology import BELT_TYRE, DEPTH_EPS_LDU
+
+
+def misaligned(angle, offset, cfg):
+    # LDraw 旋转矩阵取六位小数时，临界角会有约万分之一度的舍入误差。
+    return (angle > cfg["axis_angle_tolerance_deg"] + 1e-4 or
+            offset > cfg["axis_offset_tolerance_ldu"] + DEPTH_EPS_LDU)
 
 
 def connector(g, edge, side):
@@ -31,13 +37,26 @@ def axis_errors(lines):
     return float(angle), float(offset)
 
 
-def constraints(g, cfg, wheels):
+def engagement(hole, shaft):
+    # 在孔轴上求两条有限线段的交集，不能把轴伸出孔外的部分计入。
+    p, d, half = hole
+    q, f, length = shaft
+    center = float((q - p) @ d)
+    span = length * abs(float(f @ d))
+    return max(0.0, min(half, center + span) - max(-half, center - span))
+
+
+def constraints(g, cfg, wheels, integrated):
     fixed = nx.Graph()
     fixed.add_nodes_from(range(len(g.part_ids)))
     connections = []
     invalid = []
     shallow = []
     shaft_wheels = defaultdict(set)
+    tyres = defaultdict(set)
+    wheel_parts = wheels.union(integrated)
+    catalog = load_catalog()
+    names = [catalog.id_to_name[i] for i in g.part_ids]
     wheel_hinges = {frozenset((e["a"], e["b"])) for e in g.edges
                     if e["family"] == "hinge" and wheels.intersection((e["a"], e["b"]))}
     clips = defaultdict(list)
@@ -50,16 +69,36 @@ def constraints(g, cfg, wheels):
                     connectors=[int(e["a_conn"]), int(e["b_conn"])])
         idx = len(connections)
         connections.append(edge)
+        if family == "fixed" and wheel_parts.intersection((a, b)):
+            rim, tyre = (a, b) if a in wheel_parts else (b, a)
+            if names[tyre].startswith("tyre ") or names[tyre] == BELT_TYRE:
+                edge["tyre"] = tyre
+                tyres[rim].add(tyre)
+        # 轮毂自带圆柱轴，轴套在支座上。普通把手上的 clip/bar 不据此认定为轮轴。
+        journal = (subs == ["clip", "bar"] and b in wheels and
+                   "cylindrical axle" in names[b] and "axle bushes" in names[a])
+        socket = pair in ({"socket", "axle"}, {"socket", "pin"})
+        if journal or (socket and a in wheels):
+            hole, shaft = axis(g, e, "a"), axis(g, e, "b")
+            angle, offset = axis_errors([hole, shaft])
+            overlap = engagement(hole, shaft)
+            shorter = 2 * min(hole[2], shaft[2])
+            # 有效段完整重叠只证明几何就位，不代表有防脱力。
+            fit = dict(insertion_ldu=overlap, shorter_length_ldu=shorter, angle_error_deg=angle,
+                       offset_ldu=offset, insertion_ratio=overlap / shorter)
+            if misaligned(angle, offset, cfg):
+                fit.update(status="FAIL", code="AXIS_MISALIGNED")
+            elif overlap + DEPTH_EPS_LDU < shorter:
+                fit.update(status="UNKNOWN", code="PARTIAL_BEARING_FIT")
+            else:
+                fit.update(status="PASS", code="OK")
+            edge["bearing_fit"] = fit
         if pair == {"cross", "axle"}:
             # parse_ldr 规范化为 a=十字孔、b=轴；rot[0] 为绕轴角（弧度）。
             hole, shaft = axis(g, e, "a"), axis(g, e, "b")
             angle, offset = axis_errors([hole, shaft])
-            # 在孔轴上求两条有限线段的交集，不能把轴伸出孔外的部分计入。
-            p, d, half = hole
-            q, f, length = shaft
-            center = float((q - p) @ d)
-            span = length * abs(float(f @ d))
-            overlap = max(0.0, min(half, center + span) - max(-half, center - span))
+            half = hole[2]
+            overlap = engagement(hole, shaft)
             required = max(cfg["min_cross_engagement_ldu"], 2 * half * cfg["min_cross_engagement_ratio"])
             twist = abs((float(np.degrees(e["rot"][0])) + 45) % 90 - 45)
             edge.update(angle_error_deg=angle, offset_ldu=offset, twist_error_deg=twist,
@@ -67,7 +106,7 @@ def constraints(g, cfg, wheels):
                         hole_length_ldu=2 * half, required_engagement_ldu=required)
             if a in wheels:
                 shaft_wheels[b].add(a)
-            if max(angle, twist) > cfg["axis_angle_tolerance_deg"] or offset > cfg["axis_offset_tolerance_ldu"]:
+            if misaligned(max(angle, twist), offset, cfg):
                 edge.update(kind="invalid", reason="CROSS_MISALIGNED")
                 invalid.append(idx)
                 continue
@@ -78,7 +117,7 @@ def constraints(g, cfg, wheels):
         if family in ("stud", "fixed") or pair == {"cross", "axle"}:
             kind = "fixed"
             fixed.add_edge(a, b)
-        elif family == "hinge" or pair in ({"socket", "axle"}, {"socket", "pin"}):
+        elif family == "hinge" or socket or journal:
             kind = "pivot"
         elif pair == {"clip", "bar"} and frozenset((a, b)) in wheel_hinges:
             # 同一轮架和轮毂上的第二种接口，归入铰链一起核对轴线。
@@ -111,6 +150,21 @@ def constraints(g, cfg, wheels):
         for x in endpoints:
             mounted.update(shaft_wheels[x])
         joint = dict(bodies=[u, v], edges=indices, wheels=sorted(mounted))
+        if mounted:
+            shafts = sorted({connections[i]["parts"][1] for i in indices
+                             if connections[i]["subtypes"][1] in ("axle", "pin")})
+            if shafts:
+                module = "shared_axle" if len(mounted) > 1 else "single_axle"
+            elif any(connections[i]["subtypes"] == ["clip", "bar"] for i in indices):
+                module = "wheel_journal"
+            elif any(catalog.id_to_stem[g.part_ids[i]] == "2496" for i in mounted):
+                module = "wheelset"
+            elif any(frozenset(connections[i]["parts"]) in clips for i in indices):
+                module = "wheel_clip"
+            else:
+                module = "wheel_hinge"
+            joint.update(module=module, shafts=shafts, supports=sorted(endpoints - mounted - set(shafts)),
+                         tyres=sorted({t for w in mounted for t in tyres[w]}))
         joints.append(joint)
         if u == v:
             joint.update(constraint_status="FAIL", reason="AXIS_LOCKED",
@@ -142,7 +196,7 @@ def constraints(g, cfg, wheels):
         uncertain = [i for i in unknown if any(body[x] == moving for x in connections[i]["parts"])]
         if bad:
             joint.update(constraint_status="FAIL", reason="CROSS_MISALIGNED", invalid_edges=bad)
-        elif angle > cfg["axis_angle_tolerance_deg"] or offset > cfg["axis_offset_tolerance_ldu"]:
+        elif misaligned(angle, offset, cfg):
             joint.update(constraint_status="FAIL", reason="AXIS_MISALIGNED")
         elif loose:
             joint.update(constraint_status="UNKNOWN", reason="CROSS_SHALLOW", shallow_edges=loose)
