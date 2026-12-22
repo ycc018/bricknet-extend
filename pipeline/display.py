@@ -11,7 +11,7 @@ from tempfile import mkdtemp
 from decision import policy
 from decision.contract import read, report_diagnosis, require
 
-from .files import _json, write_summary
+from .files import _json, load, write_summary
 from .renderers import Renderer
 
 
@@ -101,11 +101,15 @@ def _intact(folder, key, digest):
 def _valid_outputs(folder, row):
     """Never copy unchecked image, view or scene paths from a sidecar to the result page."""
     path = row.get("image_path")
+    standard = row["quality"] == "standard"
+    prefix = (
+        f"previews/{row['candidate_id']}-v{row['version']}/standard-"
+        if standard
+        else f"display/{row['request_id']}/high-"
+    )
     if (
         not isinstance(path, str)
-        or not re.fullmatch(
-            rf"display/{re.escape(row['request_id'])}/high-[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+\.png", path
-        )
+        or not re.fullmatch(rf"{re.escape(prefix)}[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+\.png", path)
         or row.get("job") != path.rsplit("/", 1)[0]
         or any(type(row.get(k)) is not int or row[k] <= 0 for k in ("width", "height"))
         or not _intact(folder, path, row.get("image_sha256"))
@@ -123,8 +127,8 @@ def _valid_outputs(folder, row):
             return False
         if any(not _intact(folder, paths[k], hashes.get(k)) for k in VIEW_NAMES[1:]):
             return False
-    record = folder / job / "render.json"
-    if record.exists() and (record.resolve() != record or read(record) != row):
+    record = folder / job / ("preview.json" if standard else "render.json")
+    if (standard or record.exists()) and (record.resolve() != record or read(record) != row):
         return False
     return True
 
@@ -259,12 +263,83 @@ def preview(folder, engine, candidate, *, renderer, version=None):
     return item
 
 
+def _review_pick(result):
+    if (
+        result["status"] == "STOPPED"
+        and not result["accepted"]
+        and not result["requests"]
+        and result["review_candidates"]
+    ):
+        return result["review_candidates"][0]
+    return None
+
+
+def _previous_preview(folder, row, digest, renderer):
+    """Only reuse a standard preview bound to this request, version and geometry."""
+    directory = folder / "previews" / f"{row['candidate_id']}-v{row['version']}"
+    require(directory.resolve() == directory, "预览目录已变化")
+    expected = {k: row[k] for k in ("candidate_id", "version", "model_path", "request_id")}
+    expected.update(quality="standard", model_sha256=digest)
+    if renderer is not None:
+        expected["renderer"] = _name(renderer)
+        if isinstance(renderer, Renderer):
+            expected.update(views=renderer.views, background=renderer.background)
+    for record in sorted(
+        directory.glob("standard-*/preview.json"), key=lambda p: p.stat().st_mtime_ns, reverse=True
+    ):
+        if record.resolve() != record:
+            continue
+        try:
+            item = read(record)
+            if not isinstance(item, dict) or any(item.get(k) != v for k, v in expected.items()):
+                continue
+            if item.get("job") != record.parent.relative_to(folder).as_posix():
+                continue
+            if item.get("status") == "READY":
+                return item if _valid_outputs(folder, item) else None
+            if renderer is None and item.get("status") == "FAILED" and item.get("image_path") is None:
+                return item
+        except (OSError, ValueError):
+            continue
+    return None
+
+
+def _review_locked(folder, engine, result, renderer):
+    """No state changes, accepted copy, or final-render manifest for a review candidate."""
+    row = _review_pick(result)
+    if not row:
+        return result
+    cid = row["candidate_id"]
+    digest = engine.pool.current(cid)["sha256"]
+
+    def validate():
+        saved = load(folder)
+        require(
+            _review_pick(saved.result()) == row and saved.pool.current(cid)["sha256"] == digest,
+            "待实物验证的模型或报告已变化，请重新查看本轮结果",
+        )
+
+    validate()
+    item = _previous_preview(folder, row, digest, renderer)
+    if item is None and renderer is not None:
+        item = preview(folder, engine, cid, renderer=renderer, version=row["version"])
+        validate()
+    if item:
+        result["review_preview"] = item
+    write_summary(folder, result)
+    return result
+
+
 def present(folder, engine, *, renderer=None, retry=False, force=False):
-    """Only call this after save() has persisted every version, request and report."""
+    """Dispatch only after all checks. Standard review previews stay separate from final renders."""
     folder = Path(folder).resolve()
     winners = _finals(engine)
     if not winners:
-        return engine.result()
+        result = engine.result()
+        if not _review_pick(result):
+            return result
+        with _exclusive(folder):
+            return _review_locked(folder, engine, result, renderer)
     with _exclusive(folder):
         return _present_locked(folder, engine, winners, renderer, retry, force)
 
@@ -279,6 +354,8 @@ def link_comparisons(folder, engine, pages):
         if winners:
             return _present_locked(folder, engine, winners, None, False, False)
         result = engine.result()
+        if _review_pick(result):
+            return _review_locked(folder, engine, result, None)
         write_summary(folder, result)
         return result
 

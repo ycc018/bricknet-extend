@@ -192,22 +192,84 @@ def _external_reports(lines, result, views):
     lines.append("")
 
 
+def _review_section(lines, result, views):
+    rows = result.get("review_candidates", [])
+    if not rows:
+        return
+    lines += [
+        "## 待实物验证 · 12/13 项通过",
+        "",
+        "仅车轮卡扣的轴向防脱力待实测。静置和直行仿真假设车轮不会脱落。以下候选不计入正式合格数。",
+        "",
+    ]
+    if (
+        result["status"] == "STOPPED"
+        and not result["accepted"]
+        and not result["requests"]
+        and not any(result["limits"].get(k) for k in ("protected", "removable", "keep_tyres", "min_studs"))
+    ):
+        lines += [
+            "可在启动窗口点「改装已有任务…」，选择本目录。匹配的轮组会换成双轴，在新任务中按原描述复验。",
+            "",
+        ]
+    item = result.get("review_preview")
+    if item:
+        title = f"{item['candidate_id']} v{item['version']}"
+        if item["status"] == "READY":
+            lines.append(f"**{title} 待实物验证**　[打开标准预览]({item['image_path']})")
+            if item.get("scene_path"):
+                lines[-1] += f" · [Blender 场景]({item['scene_path']})"
+            lines += ["", f"![{title} 待实物验证]({item['image_path']})", ""]
+        else:
+            lines += [f"{title} 预览失败　{_plain(item.get('error', '请重试'))}", ""]
+    lines.extend(["| 候选 | 图文匹配 | 均分 | 核对依据 |", "| --- | --- | ---: | --- |"])
+    labels = {"PASS": "通过", "FAIL": "未通过", "UNKNOWN": "待确认", "SKIPPED": "跳过"}
+    for row in rows:
+        rid = row["request_id"]
+        name = f"{row['candidate_id']} v{row['version']}"
+        label = labels.get(row["preferences"].get("appearance"), "未请求")
+        source = f"[综合报告](reports/{rid}.json)"
+        if views.get(rid):
+            source += f" · [验证视图]({views[rid][0]})"
+        lines.append(
+            f"| [{name}]({row['model_path']}) | {label} | {_number(row['appearance_score'])} | {source} |"
+        )
+    lines.append("")
+
+
+def selection_counts(result):
+    passed = sum(row["outcome"] == "ELIGIBLE" for row in result["candidates"])
+    return f"通过必检 {passed} 辆，入选 {len(result['accepted'])} 辆，目标 {result['limits']['target']} 辆"
+
+
 def markdown(result, *, views=None):
     used = result["used"]
+    source = []
+    if result.get("axle_refits"):
+        source.append("双轴改装 · 按原描述独立复验")
+    if result.get("input_files"):
+        source.append("文件复验　" + "、".join(map(_plain, result["input_files"])))
+    if result.get("generator"):
+        name = result["generator"]["name"]
+        source.append("BrickNet 自由生成" if name == "bricknet" else "生成器　" + _plain(name))
     lines = [
         "# 四轮小车决策记录",
         "",
+        *(["来源　" + " · ".join(source), ""] if source else []),
         f"任务描述　{_plain(result['prompt'])}",
         "",
-        (
-            f"**{REASONS[result['reason']]}**　"
-            f"已合格 {len(result['accepted'])} 辆，目标 {result['limits']['target']} 辆。"
-        ),
+        f"**{REASONS[result['reason']]}**　{selection_counts(result)}。",
         "",
         "只有同一版本、同一次综合报告中的 13 个必检项全部通过，才可交付。阶段一不覆盖重力稳定性、四轮接地和平地直行。",
-        "外观偏好只用于比较已合格的车。",
+        "外观偏好在各组内排序，不改变必检结论。",
         "",
     ]
+    for row in result.get("axle_refits", []):
+        lines.append(
+            f"- 原车 {row['source_candidate']} v{row['source_version']} → {row['candidate_id']}　"
+            f"保留 {row['preserved']} 件，替换 2 个轮架，拆除 4 对轮毂和轮胎，"
+            f"增加 {row['added']} 件，垫高 {row['spacer_ldu']} LDU。原请求 {_plain(row['source_request'])}。"
+        )
     for x in result["accepted"]:
         path = f"accepted/{x['candidate_id']}-v{x['version']}.ldr"
         lines.append(f"- [打开合格模型]({path}) · [综合报告](reports/{x['request_id']}.json)")
@@ -217,16 +279,19 @@ def markdown(result, *, views=None):
             lines.append(f"- {title} · [高清图]({item['image_path']}) · {item['width']} × {item['height']}")
             if item.get("scene_path"):
                 lines[-1] += f" · [Blender 场景]({item['scene_path']})"
-            views = item.get("view_paths")
-            if views:
+            view_paths = item.get("view_paths")
+            if view_paths:
                 labels = {"front": "前视", "rear": "后视", "left": "左视", "right": "右视", "top": "俯视"}
-                lines.append("  - " + " · ".join(f"[{label}]({views[k]})" for k, label in labels.items()))
+                lines.append(
+                    "  - " + " · ".join(f"[{label}]({view_paths[k]})" for k, label in labels.items())
+                )
         else:
             label = {"PENDING": "待渲染", "RUNNING": "渲染中", "FAILED": "渲染失败"}[item["status"]]
             note = item.get("error") or item.get("reason", "")
             lines.append(f"- {title} · 高清图{label}　{_plain(note)}")
     if result.get("display"):
         lines.append("- [查看渲染记录](display.json)")
+    _review_section(lines, result, views or {})
     lines.extend(
         [
             "",
@@ -268,6 +333,8 @@ def markdown(result, *, views=None):
         lines.extend(
             [
                 "## 生成记录",
+                "",
+                f"起始随机种子　{result['limits']['seed']}。复跑时请使用相同描述、模型和参数。",
                 "",
                 "| 动作 | 种子 | 保留件数 | 新增 token | 结果 |",
                 "| --- | ---: | ---: | ---: | --- |",

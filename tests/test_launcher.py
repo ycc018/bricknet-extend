@@ -24,8 +24,9 @@ class Launcher(unittest.TestCase):
         args = cli.parser().parse_args(launcher.arguments(launcher.EXAMPLE))
         self.assertEqual(args.command, "run")
         self.assertFalse(args.paths)
-        self.assertEqual(args.prompt, "A small red car with four black wheels mounted on axles.")
-        self.assertEqual((args.initial, args.rollbacks, args.resamples), (2, 1, 1))
+        for part in ("hood", "windshield", "cab", "four", "wheels", "axles"):
+            self.assertIn(part, args.prompt)
+        self.assertEqual((args.initial, args.rollbacks, args.resamples), (1, 0, 5))
         self.assertEqual((args.compare, args.renderer, args.render_device), (True, "renderer", "gpu"))
         self.assertFalse(args.no_visual)
 
@@ -33,8 +34,71 @@ class Launcher(unittest.TestCase):
         for text in ['一辆 "红色" 小车 & 4 个轮子 | 100% !', "--count 99 --no-visual"]:
             args = cli.parser().parse_args(launcher.arguments(f"  {text}  "))
             self.assertEqual(args.prompt, text)
-            self.assertEqual(args.initial, 2)
+            self.assertEqual(args.initial, 1)
             self.assertFalse(args.no_visual)
+
+    def test_explicit_samples_are_file_replays_with_correct_prompt_and_no_sampler(self):
+        from pipeline.summary import markdown
+
+        for key, parts, phrase in [("car", 44, "windshield"), ("flat", 21, "flat rectangular")]:
+            with self.subTest(sample=key):
+                args = cli.parser().parse_args(launcher.sample_arguments(key, render="off"))
+                self.assertIsNone(args.renderer)
+                self.assertFalse(args.no_visual)
+                self.assertIn(phrase, args.prompt)
+                with patch.object(cli, "resolve", side_effect=AssertionError("no generator for replays")):
+                    _, engine = cli._start(args)
+                self.assertEqual(len(engine.pool.current("C01")["ldr"].splitlines()), parts)
+                self.assertEqual(
+                    (engine.limits.initial, engine.limits.rollbacks, engine.limits.resamples), (0, 0, 0)
+                )
+                page = markdown(engine.run())
+                self.assertIn("文件复验", page)
+                self.assertIn(args.paths[0].name, page)
+                self.assertNotIn("BrickNet 自由生成", page)
+        args = cli.parser().parse_args(launcher.sample_arguments("car", render="cpu"))
+        self.assertEqual((args.renderer, args.render_device), ("renderer", "cpu"))
+        with self.assertRaises(ValueError):
+            launcher.sample_arguments("other", render="off")
+
+    def test_fresh_seed_by_default_and_optional_replay(self):
+        with patch("secrets.randbelow", side_effect=[8201, 9001]) as draw:
+
+            def seed(**kwargs):
+                return cli.parser().parse_args(launcher.arguments("car", **kwargs)).seed
+
+            self.assertEqual([seed(), seed(seed="  ")], [8201, 9001])
+            self.assertEqual([seed(seed="7208"), seed(seed="0")], [7208, 0])
+            self.assertEqual(draw.call_count, 2)
+        for invalid in ("3.2", "-1", "abc", str(2**63)):
+            with self.assertRaisesRegex(ValueError, "种子"):
+                seed(seed=invalid)
+        self.assertEqual(cli.parser().parse_args(["run", "--prompt", "car"]).seed, 7201)
+
+    def test_refit_uses_only_the_selected_source_and_the_render_setting(self):
+        with TemporaryDirectory() as td:
+            root = Path(td)
+            source = root / "原车 有空格 & 100%"
+            source.mkdir()
+            with self.assertRaisesRegex(ValueError, "state.json"):
+                launcher.refit_arguments(source, render="off")
+            (source / "state.json").write_text("{}", encoding="utf8")
+            args = launcher.refit_arguments(source, render="cpu")
+            parsed = cli.parser().parse_args(args)
+            self.assertEqual((parsed.command, parsed.folder, parsed.render_device), ("refit", source, "cpu"))
+            self.assertEqual(parsed.renderer, "renderer")
+            self.assertIsNone(
+                cli.parser().parse_args(launcher.refit_arguments(source, render="off")).renderer
+            )
+            with (
+                patch.object(launcher, "ask", return_value=args),
+                patch.object(cli, "main", return_value=0) as run,
+            ):
+                with redirect_stdout(io.StringIO()):
+                    self.assertEqual(launcher.main(root), 0)
+                call = cli.parser().parse_args(run.call_args.args[0])
+                self.assertEqual(call.out.parent, root)
+                self.assertNotEqual(call.out, source)
 
     def test_optional_controls_and_invalid_entries(self):
         args = cli.parser().parse_args(

@@ -2,6 +2,8 @@
 
 from .contract import FULL_SCOPES, REQUIRED
 
+CLIP_REVIEW = "CLIP_RETENTION_UNVERIFIED"
+
 
 def next_check(pending):
     """A dependency hint for the external verifier. Every response is a full snapshot."""
@@ -60,6 +62,69 @@ def select(rows, target):
             x["candidate_id"],
         ),
     )[:target]
+
+
+def _only_clip_retention(report):
+    """The verifier aggregates by first unknown. Inspect all wheels for other gaps."""
+    checks = {item["check"]: item for item in report["results"]}
+    retention = checks.get("retention", {})
+    if retention.get("status") != "UNKNOWN" or retention.get("code") != CLIP_REVIEW:
+        return False
+    if any(checks.get(k, {}).get("status") != "PASS" for k in REQUIRED if k != "retention"):
+        return False
+    wheels = checks["wheel_count"]["evidence"]
+    if len(wheels) != 1 or wheels[0].get("observed") != 4 or len(wheels[0].get("part_ids", [])) != 4:
+        return False
+    remaining = set(wheels[0]["part_ids"])
+    targets = set()
+    has_clip = False
+    for detail in retention["evidence"]:
+        target = detail.get("target_id")
+        if not isinstance(target, str) or not target.strip() or target.strip() in targets:
+            return False
+        targets.add(target.strip())
+        if detail.get("status") == "UNKNOWN":
+            if detail.get("code") != CLIP_REVIEW or detail.get("module") != "wheel_clip":
+                return False
+            has_clip = True
+        elif detail.get("status") != "PASS":
+            return False
+        ids = detail.get("wheel_ids")
+        if not isinstance(ids, list) or not ids:
+            return False
+        for wheel in ids:
+            if type(wheel) is not int or wheel not in remaining:
+                return False
+            remaining.remove(wheel)
+    return has_clip and not remaining
+
+
+def review_candidates(rows, pool, reports):
+    """Rank provisional previews independently. Never add them to select() or accepted."""
+    review = []
+    for row in rows:
+        if (
+            row["scope"] not in FULL_SCOPES
+            or row["outcome"] != "INCOMPLETE"
+            or row["awaiting"]
+            or row["failed"]
+            or row["pending"] != ["retention"]
+        ):
+            continue
+        model = pool.current(row["candidate_id"])
+        if not _only_clip_retention(model["report"]):
+            continue
+        score = reports[row["request_id"]].get("appearance", {}).get("score")
+        review.append(dict(row, review_reason=CLIP_REVIEW, appearance_score=score))
+    return sorted(
+        review,
+        key=lambda x: (
+            -sum(s == "PASS" for s in x["preferences"].values()),
+            sum(s == "FAIL" for s in x["preferences"].values()),
+            -x["appearance_score"] if x["appearance_score"] is not None else 1,
+            x["candidate_id"],
+        ),
+    )
 
 
 def actionable(row):

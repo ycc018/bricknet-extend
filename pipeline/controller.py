@@ -570,6 +570,7 @@ class Engine:
             prompt=self.pool.state["prompt"],
             preferences=deepcopy(self.pool.state.get("preferences")),
             candidates=rows,
+            review_candidates=policy.review_candidates(rows, self.pool, reports),
             requests=requests,
             reports=reports,
             **deepcopy(self.state),
@@ -583,6 +584,9 @@ class Engine:
         require(snapshot["format"] == 1, "快照格式无效")
         pool = Pool.restore(snapshot["pool"])
         state = deepcopy(snapshot["engine"])
+        # Presentation data is derived from current reports and verified preview files only.
+        state.pop("review_candidates", None)
+        state.pop("review_preview", None)
         state.setdefault("reference", [])
         state["used"].setdefault("initial", 0)
         state["limits"].setdefault("initial", 0)

@@ -8,7 +8,11 @@
 
 **用一句话生成小车**　Windows 用户双击 [启动小车生成.cmd](启动小车生成.cmd)，填写描述，点击「开始生成」。可以直接试用预填的红色小车示例。保留终端窗口，结束后会自动打开本次结果目录。先看 `README.md`，里面有验证结论、修复记录和成品链接。
 
-「更多设置」默认首批尝试 2 次，最多回滚 1 次、补采样 1 次。有可对比的试装方案时生成三维对比页。选出合格模型后才会用 GPU 高清渲染。未安装 Blender 渲染环境时可选择「不渲染」。该窗口需要带 Tk 的 Python，文字生成还需本地权重和 CUDA。新环境见下方[安装步骤](#快速复现)。
+「开始生成」调用 BrickNet，先尝试 1 次，未达目标时最多再整车采样 5 次。达到目标或用完预算就停止。默认关闭回滚，仍可在「更多设置」启用。随机种子留空时每次随机选取，填入历史任务记录的起始种子可按同一配置复跑。有可对比的试装方案时生成三维对比页。该窗口需要带 Tk 的 Python，文字生成还需本地权重和 CUDA。新环境见下方[安装步骤](#快速复现)。
+
+**直接复验样例**　点窗口下方「红色成车」或「平底盘」，会按[双轴改装样例](experiments/c03-refit/README.md)自己的描述读取文件，重新执行机械与外观验证。两辆车都基于原始 C03 手工改装，单独计入文件复验。上方输入框、生成次数和种子只用于自由生成。两个入口共用「渲染设备」设置，未安装 Blender 渲染环境时选「不渲染」。
+
+**改装上次的车**　如果上次任务已经停止，未选出合格车，但有只缺卡扣防脱证据的候选，点「改装已有任务…」，选择含 `state.json` 的原任务文件夹。程序对[适配的四种轮组](pipeline/README.md#从已停止的任务尝试双轴改装)换装贯穿轴，沿用原描述和偏好，在新目录重新验证。原装配、报告和生成成绩都会保留。
 
 **回放已有卡丁车**　双击 [run-pipeline.cmd](run-pipeline.cmd) 复现两条修复路线。运行结束后打开终端打印的 `README.md` 和 `compare-C01.html`。只跑已有模型无需下载生成权重。
 
@@ -21,8 +25,8 @@
 # 2. 复现卡丁车的静态穿插、换胎后推行触底、调整支座后缺防脱证据
 .\run-pipeline.cmd run tests/models/n10-12101-0.path --prompt "A small blue go-kart with a steering wheel and four rubber tires." --compare
 
-# 3. 从文字开始，使用本地 BrickNet。首批两次，必要时允许一次回滚和一次整车补采样
-.\run-pipeline.cmd run --prompt "A small red car with four black wheels mounted on axles." --count 2 --rollbacks 1 --resamples 1 --compare
+# 3. 与窗口相同的描述和采样预算，命令行用固定起始种子
+.\run-pipeline.cmd run --prompt "A small red car with a front hood, a clear windshield, a cab and a roof. It has four black wheels on two parallel axles, two in front and two in the rear." --count 1 --rollbacks 0 --resamples 5 --seed 7201 --compare
 
 # 4. 替换为演示用的固定双轴底盘，只按描述换色，不加载生成模型
 .\run-pipeline.cmd run --generator generators.chassis:create --prompt "A blue car" --no-visual
@@ -31,6 +35,8 @@
 需要成品图时，先按[渲染说明](pipeline/rendering.md)准备独立 Blender 环境与 GLB。给上述命令追加 `--render`，决策器只为最终入选版本出高清图。已有任务可用 `render` 单独补图，想查看任意候选则用 `preview`。
 
 **交付条件**为同一版本的同一次综合报告中，13 项必检全部通过。只有通过的版本会进入 `accepted/`。程序正常结束也可能得到零辆合格车，查看 `output/pipeline/<任务>/README.md` 中的失败项和缺失证据。车身主色和图文匹配是排序偏好。自动验证走队友提交的原生 `0.1` 请求，旧版 `0.2` 待验任务可以用 `python -m pipeline resume 任务目录` 继续。
+
+**待实物验证**单列在结果页。只有另外 12 项都通过、四个轮位证据齐全且唯一缺口为卡扣防脱力的当前版本才会列入。它们保持 `INCOMPLETE`，不增加合格数。停止搜索且没有正式合格车时，开启渲染会为这一组的首辆车生成标准预览。用 `.\run-pipeline.cmd review 任务目录 --render` 可以更新已停止任务的名单和预览，无需重新生成或验证。
 
 ~~~mermaid
 flowchart TD
@@ -44,6 +50,9 @@ flowchart TD
     G -->|新版本| D
     E -->|允许补采样| B
     E -->|证据或预算不足| H[保留报告与未解决项]
+    H -->|仅缺卡扣防脱证据| I[单列待实物验证，可出标准预览]
+    I -->|手动选择改装，且轮组适配| J[保留车身，换装双轴]
+    J --> K[新任务按原描述重新检查并独立选优]
 ~~~
 
 ## 当前进度
@@ -55,6 +64,7 @@ flowchart TD
 | 机械约束 | 已实现 | 检查十字轴的对齐与插入量，划分刚体，追踪锁死路径，区分车轮关节与附属铰链 |
 | 单轴运动 | 已实现 | 测量双向限位和轴向游隙，扫描 360°，区分初始穿插和转动途中受阻 |
 | 候选决策 | 已接通 | 批量验收、局部试装、回滚、补采样、版本切换与预算控制 |
+| 双轴改装 | 按需运行 | [四种卡扣轮组](pipeline/README.md#从已停止的任务尝试双轴改装)可按原任务描述换轴复验，保留原始报告 |
 | 生成器适配 | 已接通 | 统一首批生成、回滚和补采样调用。可用装配序列或平铺 LDraw |
 | 特殊连接 | 已覆盖几何检查 | 检查轮销卡扣、圆孔与销、轮毂自带圆柱轴的套入量及拔出路径。实际保持力仍需实测 |
 | 验证器文件接口 | v0.1 可联调 | 读取请求及相对路径模型，按需返回 15 类检查的逐项结论与证据，单列未支持的项目 |

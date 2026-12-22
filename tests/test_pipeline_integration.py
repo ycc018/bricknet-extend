@@ -79,6 +79,58 @@ class LocalLoop(unittest.TestCase):
 
         return drive(e, self.folder)
 
+    def test_real_clip_wheels_become_a_separately_verified_pair_of_axles(self):
+        from pipeline.refit import build
+        from pipeline.runtime import drive
+
+        # Two wheel holders under a 2x6 plate. No saved report or language model involved.
+        assembly = ["1 4 0 0 0 0 0 -1 0 1 0 1 0 0 3795.dat"]
+        for z in (-60, 60):
+            assembly.append(f"1 0 0 0 {z} 1 0 0 0 1 0 0 0 1 6157.dat")
+            for x in (-40, 40):
+                sign = -1 if x > 0 else 1
+                rim = f"0 0 {sign} 0.707107 -0.707107 0 {sign*0.707107} {sign*0.707107} 0"
+                tyre = f"0 0 -1 {-sign*0.707107} -0.707107 0 -0.707107 {sign*0.707107} 0"
+                assembly.append(f"1 0 {x} 5 {z} {rim} 93595.dat")
+                assembly.append(f"1 0 {x} 5 {z} {tyre} 50951.dat")
+        first = Engine("clip", "A car", preferences={}, limits=Limits(external_first=True, trials=0))
+        first.add("minimal", "\n".join(assembly) + "\n")
+        raw = self.run_local(first)
+        self.assertEqual(raw["accepted"], [])
+        self.assertEqual(raw["review_candidates"][0]["pending"], ["retention"])
+        before = (self.folder / "state.json").read_bytes()
+        refit = build(load(self.folder), "two_axles")
+        out = self.folder.parent / "refit"
+        result = drive(refit, out)
+        self.assertEqual(result["status"], "DELIVERED")
+        self.assertEqual((result["used"]["checks"], result["used"]["tokens"]), (1, 0))
+        self.assertEqual(len(result["accepted"]), 1)
+        report = load(out).pool.current("C01")["report"]
+        self.assertNotEqual(report["request_id"], raw["review_candidates"][0]["request_id"])
+        checks = {x["check"]: x for x in report["results"]}
+        self.assertTrue(all(checks[k]["status"] == "PASS" for k in contract.REQUIRED))
+        self.assertEqual(checks["straight_roll"]["evidence"][0]["assumed_retained_axes"], [])
+        self.assertEqual(before, (self.folder / "state.json").read_bytes())
+
+    def test_manual_refit_has_two_retained_axles_without_simulation_assumptions(self):
+        path = MODELS.parents[1] / "experiments/c03-refit/C03-refit.ldr"
+        e = Engine("refit", "A four-wheel car", preferences={}, limits=Limits(external_first=True))
+        e.add(path.name, path.read_text(encoding="utf-8"))
+        result = self.run_local(e)
+        self.assertEqual((result["status"], result["used"]["checks"]), ("DELIVERED", 1))
+        self.assertEqual(result["review_candidates"], [])
+        (report_path,) = (self.folder / "reports").glob("*.json")
+        checks = {x["check"]: x for x in contract.read(report_path)["results"]}
+        self.assertEqual(set(checks), set(contract.REQUIRED))
+        self.assertTrue(all(row["status"] == "PASS" for row in checks.values()))
+        axles = checks["retention"]["evidence"]
+        self.assertEqual([x["module"] for x in axles], ["shared_axle", "shared_axle"])
+        self.assertEqual(len({wheel for axle in axles for wheel in axle["wheel_ids"]}), 4)
+        for axle in axles:
+            for side in ("negative", "positive"):
+                self.assertEqual(axle[side]["status"], "PASS")
+        self.assertEqual(checks["straight_roll"]["evidence"][0]["assumed_retained_axes"], [])
+
     def test_real_reports_and_replay(self):
         e = Engine("verify", "A four-wheel chassis", preferences={}, limits=Limits(external_first=True))
         e.add("chassis", GOOD)

@@ -14,6 +14,7 @@ from pipeline.controller import Engine, Limits
 from pipeline.display import link_comparisons, present, preview
 from pipeline.files import inputs, load, save
 from pipeline.renderers import resolve as resolve_renderer
+from pipeline.summary import selection_counts
 from requirements_parser import preferences
 
 DEFAULT_PROMPT = "生成能在平地直行滚动的四轮小车，车身优先选红色。"
@@ -62,6 +63,14 @@ def parser(integrated=True):
     resume.add_argument("--weights", type=Path)
     resume.add_argument("--generator", help="继续调用自定义生成器时需再次明确指定")
     resume.add_argument("--compare", action="store_true", help="从已保存的候选重建三维对照页")
+    review = commands.add_parser("review", help="从已结束的任务更新待实物验证名单，不调用生成器或重检")
+    review.add_argument("folder", type=Path)
+    refit = None
+    if integrated:
+        refit = commands.add_parser("refit", help="保留车身，给适配的卡扣轮换双轴，在新任务中整车复验")
+        refit.add_argument("folder", type=Path)
+        refit.add_argument("--out", type=Path, help="独立的改装复验目录")
+        refit.set_defaults(compare=False)
     render = commands.add_parser("render", help="为最终入选版本补图或重试，不重新验证")
     render.add_argument("folder", type=Path)
     render.add_argument("--force", action="store_true", help="重画已有高清图，保留旧目录")
@@ -69,15 +78,17 @@ def parser(integrated=True):
     show.add_argument("folder", type=Path)
     show.add_argument("--candidate", required=True, help="候选号，如 C01")
     show.add_argument("--version", type=int, help="省略时取该候选当前版本")
-    for sub in (run, resume, render, show):
+    for sub in (run, resume, review, render, show, refit):
+        if sub is None:
+            continue
         backend = sub.add_mutually_exclusive_group()
-        if sub in (run, resume):
+        if sub in (run, resume, review, refit):
             backend.add_argument(
                 "--render",
                 dest="renderer",
                 action="store_const",
                 const="renderer",
-                help="任务交付后调用仓库的 Blender 渲染器",
+                help="正式合格时出高清图，只有待实物验证候选时出标准预览",
             )
         backend.add_argument("--renderer", help="显式指定兼容的可信 Python 模块名")
         sub.set_defaults(renderer="renderer" if sub in (render, show) else None)
@@ -153,6 +164,8 @@ def _start(args):
             prompt, color=args.body_color, min_score=args.min_score, no_visual=args.no_visual
         )
     engine = Engine(task, prompt or fallback, limits=limits, preferences=preferred)
+    if args.paths:
+        engine.state["input_files"] = [path.name for path in args.paths]
     _bind(engine, args.generator, args.weights)
     engine.state["invalid"].extend(invalid)
     for source, ldr, sequence in models:
@@ -190,6 +203,19 @@ def _print_display(folder, items):
             print("Blender 场景", (folder / item["scene_path"]).resolve())
 
 
+def _print_review(folder, result):
+    rows = result["review_candidates"]
+    print(f"待实物验证 {len(rows)} 辆，不计入正式合格数。")
+    if rows:
+        print("12/13 项通过，推行仿真假设车轮不脱落。仍需实测卡扣防脱力。")
+        for row in rows:
+            score = row["appearance_score"]
+            label = f"图文均分 {score:.3f}" if score is not None else "暂无图文均分"
+            print(f"{row['candidate_id']} v{row['version']}　{label}　{row['model_path']}")
+    if result.get("review_preview"):
+        _print_display(folder, [result["review_preview"]])
+
+
 def main(argv=None, *, integrated=True):
     args = parser(integrated).parse_args(argv)
     # Windows Bullet may fail to open an absolute OBJ path with non-ASCII
@@ -219,8 +245,31 @@ def main(argv=None, *, integrated=True):
                 items = result["display"]
             _print_display(folder, items)
             return 0 if all(item["status"] == "READY" for item in items) else 2
+        if args.command == "review":
+            folder = args.folder
+            engine = load(folder)
+            require(engine.state["status"] == "STOPPED", "仅适用于已停止且未完成正式交付的任务")
+            result = present(folder, engine, renderer=renderer)
+            _print_review(folder, result)
+            print((folder / "README.md").resolve())
+            return 2 if result.get("review_preview", {}).get("status") == "FAILED" else 0
         if args.command == "run":
             folder, engine = _start(args)
+        elif args.command == "refit":
+            from pipeline.refit import build
+
+            task = datetime.now().strftime("%Y%m%d-%H%M%S-refit-") + uuid4().hex[:12]
+            folder = args.out or args.folder.parent / task
+            require(
+                not folder.resolve().is_relative_to(args.folder.resolve()), "请将改装任务保存在原任务目录之外"
+            )
+            engine = build(load(args.folder), task)
+            for row in engine.state["axle_refits"]:
+                print(
+                    f"双轴改装　原车 {row['source_candidate']} v{row['source_version']} → {row['candidate_id']}"
+                )
+            for item in engine.state["invalid"]:
+                print(f"跳过 {item['source']}　{item['reason']}")
         else:
             folder = args.folder
             engine = load(folder)
@@ -231,7 +280,7 @@ def main(argv=None, *, integrated=True):
                     print(f"忽略过期、重复或不匹配的报告 {path.name}", file=sys.stderr)
             if args.recheck:
                 engine.recheck(args.recheck, args.evidence)
-        if args.command == "run":
+        if args.command in ("run", "refit"):
             folder.mkdir(parents=True, exist_ok=False)
         if engine.state["status"] == "DELIVERED":
             result = present(folder, engine, renderer=renderer)
@@ -256,9 +305,11 @@ def main(argv=None, *, integrated=True):
                 print(page.resolve())
         print(
             f"{result['status']}  {result['reason']}  候选 {len(result['candidates'])}  "
-            f"合格 {len(result['accepted'])}  待回报 {len(result['requests'])}"
+            f"{selection_counts(result)}  待回报 {len(result['requests'])}"
         )
         _print_display(folder, result.get("display", []))
+        if result["review_candidates"]:
+            _print_review(folder, result)
         print((folder / "README.md").resolve())
         if result["generator_error"]:
             print(result["generator_error"], file=sys.stderr)
