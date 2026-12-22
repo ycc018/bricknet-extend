@@ -11,7 +11,9 @@ from uuid import uuid4
 from decision.contract import read, report_diagnosis, require
 from generators import resolve
 from pipeline.controller import Engine, Limits
+from pipeline.display import link_comparisons, present, preview
 from pipeline.files import inputs, load, save
+from pipeline.renderers import resolve as resolve_renderer
 from requirements_parser import preferences
 
 DEFAULT_PROMPT = "生成能在平地直行滚动的四轮小车，车身优先选红色。"
@@ -60,6 +62,35 @@ def parser(integrated=True):
     resume.add_argument("--weights", type=Path)
     resume.add_argument("--generator", help="继续调用自定义生成器时需再次明确指定")
     resume.add_argument("--compare", action="store_true", help="从已保存的候选重建三维对照页")
+    render = commands.add_parser("render", help="为最终入选版本补图或重试，不重新验证")
+    render.add_argument("folder", type=Path)
+    render.add_argument("--force", action="store_true", help="重画已有高清图，保留旧目录")
+    show = commands.add_parser("preview", help="单独查看候选标准图，不参与评分")
+    show.add_argument("folder", type=Path)
+    show.add_argument("--candidate", required=True, help="候选号，如 C01")
+    show.add_argument("--version", type=int, help="省略时取该候选当前版本")
+    for sub in (run, resume, render, show):
+        backend = sub.add_mutually_exclusive_group()
+        if sub in (run, resume):
+            backend.add_argument(
+                "--render",
+                dest="renderer",
+                action="store_const",
+                const="renderer",
+                help="任务交付后调用仓库的 Blender 渲染器",
+            )
+        backend.add_argument("--renderer", help="显式指定兼容的可信 Python 模块名")
+        sub.set_defaults(renderer="renderer" if sub in (render, show) else None)
+        sub.add_argument("--render-python", type=Path, help="指定独立渲染环境的 Python 路径")
+        sub.add_argument("--render-timeout", type=int, default=3600, help="单次出图的最长秒数")
+        sub.add_argument("--render-device", type=str.lower, choices=("gpu", "cpu"), default="cpu")
+        sub.add_argument(
+            "--render-views",
+            choices=("perspective", "all"),
+            default="perspective",
+            help="只要主图或一次导出全部六视角",
+        )
+        sub.add_argument("--render-background", choices=("studio", "white", "transparent"), default="studio")
     assess = commands.add_parser("assess", help="只检查一份请求和报告，不更新任务状态")
     assess.add_argument("request", type=Path)
     assess.add_argument("report", type=Path)
@@ -145,6 +176,20 @@ def _progress(event):
         print(f"局部试装　{car}　共 {event['trials']} 次，保留 {event['variants']} 个版本", flush=True)
 
 
+def _print_display(folder, items):
+    labels = {"READY": "已出图", "PENDING": "待渲染", "FAILED": "渲染失败", "RUNNING": "渲染中"}
+    for item in items:
+        label = "高清" if item["quality"] == "high" else "标准预览"
+        detail = (
+            (folder / item["image_path"]).resolve()
+            if item.get("image_path")
+            else item.get("error") or item.get("reason", "")
+        )
+        print(f"{label}　{item['candidate_id']} v{item['version']}　{labels[item['status']]}　{detail}")
+        if item.get("scene_path"):
+            print("Blender 场景", (folder / item["scene_path"]).resolve())
+
+
 def main(argv=None, *, integrated=True):
     args = parser(integrated).parse_args(argv)
     # Windows Bullet may fail to open an absolute OBJ path with non-ASCII
@@ -162,6 +207,18 @@ def main(argv=None, *, integrated=True):
             data = report_diagnosis(read(args.request), read(args.report))
             print(json.dumps(data, ensure_ascii=False, indent=2))
             return 0
+        renderer = resolve_renderer(args)
+        if args.command in ("render", "preview"):
+            folder = args.folder
+            engine = load(folder)
+            if args.command == "preview":
+                items = [preview(folder, engine, args.candidate, renderer=renderer, version=args.version)]
+            else:
+                require(engine.state["status"] == "DELIVERED", "尚未完成最终选优，没有可渲染的交付版本")
+                result = present(folder, engine, renderer=renderer, retry=True, force=args.force)
+                items = result["display"]
+            _print_display(folder, items)
+            return 0 if all(item["status"] == "READY" for item in items) else 2
         if args.command == "run":
             folder, engine = _start(args)
         else:
@@ -176,29 +233,32 @@ def main(argv=None, *, integrated=True):
                 engine.recheck(args.recheck, args.evidence)
         if args.command == "run":
             folder.mkdir(parents=True, exist_ok=False)
-        if integrated:
+        if engine.state["status"] == "DELIVERED":
+            result = present(folder, engine, renderer=renderer)
+        elif integrated:
             from pipeline.runtime import drive
 
             print("任务目录", folder.resolve(), flush=True)
             engine.on_event = _progress
-            result = drive(engine, folder)
+            result = drive(engine, folder, renderer=renderer)
         else:
-            result = engine.run()
+            engine.run()
             save(folder, engine)
+            result = present(folder, engine, renderer=renderer)
         # These pages show immutable local trials. Importing an external
         # report on a second computer must not require collision meshes.
         if args.compare:
             from pipeline.compare import emit
 
             pages = emit(engine, folder)
-            engine.state["comparisons"] = [p.name for p in pages]
-            save(folder, engine)
+            result = link_comparisons(folder, engine, pages)
             for page in pages:
                 print(page.resolve())
         print(
             f"{result['status']}  {result['reason']}  候选 {len(result['candidates'])}  "
             f"合格 {len(result['accepted'])}  待回报 {len(result['requests'])}"
         )
+        _print_display(folder, result.get("display", []))
         print((folder / "README.md").resolve())
         if result["generator_error"]:
             print(result["generator_error"], file=sys.stderr)

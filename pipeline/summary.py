@@ -211,6 +211,22 @@ def markdown(result, *, views=None):
     for x in result["accepted"]:
         path = f"accepted/{x['candidate_id']}-v{x['version']}.ldr"
         lines.append(f"- [打开合格模型]({path}) · [综合报告](reports/{x['request_id']}.json)")
+    for item in result.get("display", []):
+        title = f"{item['candidate_id']} v{item['version']}"
+        if item["status"] == "READY":
+            lines.append(f"- {title} · [高清图]({item['image_path']}) · {item['width']} × {item['height']}")
+            if item.get("scene_path"):
+                lines[-1] += f" · [Blender 场景]({item['scene_path']})"
+            views = item.get("view_paths")
+            if views:
+                labels = {"front": "前视", "rear": "后视", "left": "左视", "right": "右视", "top": "俯视"}
+                lines.append("  - " + " · ".join(f"[{label}]({views[k]})" for k, label in labels.items()))
+        else:
+            label = {"PENDING": "待渲染", "RUNNING": "渲染中", "FAILED": "渲染失败"}[item["status"]]
+            note = item.get("error") or item.get("reason", "")
+            lines.append(f"- {title} · 高清图{label}　{_plain(note)}")
+    if result.get("display"):
+        lines.append("- [查看渲染记录](display.json)")
     lines.extend(
         [
             "",

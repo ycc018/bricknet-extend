@@ -5,6 +5,7 @@ from pathlib import Path
 from time import monotonic
 
 from decision.contract import _results, read, require
+from pipeline.display import present
 from pipeline.files import _json, save
 
 
@@ -44,9 +45,11 @@ def _verify(folder, engine, q):
     }
 
 
-def drive(engine, folder):
+def drive(engine, folder, *, renderer=None):
     """Persist each pending batch first. A failed invocation leaves its request resumable."""
     folder = Path(folder)
+    if engine.state["status"] == "DELIVERED" and (folder / "state.json").is_file():
+        return present(folder, engine, renderer=renderer)
     while True:
         # Resume the original batch before scheduling. An early positive must not
         # hide another candidate that was waiting when the previous run stopped.
@@ -55,7 +58,7 @@ def drive(engine, folder):
             result = engine.run(checkpoint=lambda current: save(folder, current))
         save(folder, engine)
         if result["status"] != "WAITING":
-            return result
+            return present(folder, engine, renderer=renderer)
         require(result["requests"], "等待状态没有有效请求")
         for index, q in enumerate(result["requests"], start=1):
             if engine.expired():

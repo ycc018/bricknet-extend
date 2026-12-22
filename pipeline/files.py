@@ -89,25 +89,35 @@ def _validate_models(folder, pool):
                 )
             if row["active_request_id"]:
                 rid = row["active_request_id"]
+                entry = row["requests"][rid]
                 require(
-                    read(folder / "requests" / f"{rid}.json") == row["requests"][rid]["request"],
+                    read(folder / "requests" / f"{rid}.json") == entry["request"],
                     "外发请求已变化 " + rid,
                 )
+                if entry["report"] is not None:
+                    require(
+                        read(folder / "reports" / f"{rid}.json") == entry["report"],
+                        "已保存的报告已变化 " + rid,
+                    )
 
 
 def load(folder, sampler=None):
     e = Engine.restore(read(folder / "state.json"), sampler=sampler)
     _validate_models(folder, e.pool)
+    if e.state["status"] == "DELIVERED":
+        for row in e.state["accepted"]:
+            path = folder / "accepted" / f"{row['candidate_id']}-v{row['version']}.ldr"
+            require(
+                path.read_bytes() == e.pool.current(row["candidate_id"])["ldr"].encode("utf-8"),
+                "交付副本已变化 " + path.name,
+            )
     return e
 
 
 def save(folder, engine):
     """Model paths are derived from verified pool coordinates, never from user reports."""
-    from .summary import markdown
-
     snapshot = engine.snapshot()
     result = engine.result()
-    views = {}
     for car in engine.pool.candidates.values():
         for entry in car["versions"].values():
             path = folder / entry["model_path"]
@@ -120,19 +130,27 @@ def save(folder, engine):
                 _json(folder / "requests" / f"{rid}.json", row["request"])
                 if row["report"] is not None:
                     _json(folder / "reports" / f"{rid}.json", row["report"])
-                    # Only link actual local views from known locations. Report paths
-                    # supplied by a third party never become markdown links.
-                    base = (
-                        Path("reports") / f"{rid}.views"
-                        if row["request"]["schema_version"] == "0.1"
-                        else Path("verifier") / rid / "report.views"
-                    )
-                    images = [base / f"{name}.png" for name in ("xp_zp", "xm_zp", "xm_zm", "xp_zm")]
-                    views[rid] = [p.as_posix() for p in images if (folder / p).is_file()]
     for car in result["accepted"]:
         cid, v = car["candidate_id"], car["version"]
         _write(folder / "accepted" / f"{cid}-v{v}.ldr", engine.pool.current(cid)["ldr"])
-    _json(folder / "decision.json", result)
     _json(folder / "pool.json", snapshot["pool"])
-    _write(folder / "README.md", markdown(result, views=views))
+    write_summary(folder, result)
     _json(folder / "state.json", snapshot)
+
+
+def write_summary(folder, result):
+    """Regenerate presentation files without rewriting the model, budget or raw reports."""
+    from .summary import markdown
+
+    views = {}
+    for rid in result["reports"]:
+        # Only link local paths derived from validated request ids, never incoming evidence URLs.
+        base = (
+            Path("reports") / f"{rid}.views"
+            if result["preferences"] is not None
+            else Path("verifier") / rid / "report.views"
+        )
+        images = [base / f"{name}.png" for name in ("xp_zp", "xm_zp", "xm_zm", "xp_zm")]
+        views[rid] = [p.as_posix() for p in images if (folder / p).is_file()]
+    _json(folder / "decision.json", result)
+    _write(folder / "README.md", markdown(result, views=views))

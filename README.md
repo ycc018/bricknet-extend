@@ -2,7 +2,7 @@
 
 **在本地生成候选、验证、修复并重新验证。** 默认用 BrickNet 生成，也可以[换成自己的生成器](generators/README.md)，或者直接读入 `.path`、`.ldr`、`.jsonl`。每次运行独立保存模型、逐项报告、决策经过和最终入选版本。
 
-[完整流程与命令](pipeline/README.md) · [生成器接口](generators/README.md) · [验证器 v0.1 交接与样例](HANDOFF.md) · [决策与修复规则](decision/README.md)
+[完整流程与命令](pipeline/README.md) · [生成器接口](generators/README.md) · [验证器 v0.1 交接与样例](HANDOFF.md) · [决策与修复规则](decision/README.md) · [标准预览与高清渲染](pipeline/rendering.md)
 
 ## 从这里开始
 
@@ -24,6 +24,8 @@
 .\run-pipeline.cmd run --generator generators.chassis:create --prompt "A blue car" --no-visual
 ~~~
 
+需要成品图时，先按[渲染说明](pipeline/rendering.md)准备独立 Blender 环境与 GLB。给上述命令追加 `--render`，决策器只为最终入选版本出高清图。已有任务可用 `render` 单独补图，想查看任意候选则用 `preview`。
+
 **交付条件**为同一版本的同一次综合报告中，13 项必检全部通过。只有通过的版本会进入 `accepted/`。程序正常结束也可能得到零辆合格车，查看 `output/pipeline/<任务>/README.md` 中的失败项和缺失证据。车身主色和图文匹配是排序偏好。自动验证走队友提交的原生 `0.1` 请求，旧版 `0.2` 待验任务可以用 `python -m pipeline resume 任务目录` 继续。
 
 ~~~mermaid
@@ -33,6 +35,7 @@ flowchart TD
     C --> D[验证器 · 结构、机械、静置、推行和可选外观]
     D --> E[决策器 · 核对完整报告和预算]
     E -->|全部必检通过| F[按偏好排序并保存合格模型]
+    F -->|已达到交付目标| P[按配置输出高清图或登记待渲染]
     E -->|可定位的故障| G[局部试装或回滚续写]
     G -->|新版本| D
     E -->|允许补采样| B
@@ -56,7 +59,7 @@ flowchart TD
 | 第三阶段直行滚动 | 已实现简单转轴模型 | [前进距离、滑移、偏航、横移和动态倾角](experiments/phase3/README.md) |
 | 第四阶段外观验证 | 已实现四视角筛查 | [可见车身主色、图文匹配分和逐视角证据](experiments/phase4/README.md) |
 | 第五阶段验证器评估 | 已完成固定样本复测 | [50 个装配的失败归因、穿插复核、参数敏感性和接口回归](experiments/phase5/README.md) |
-| 最终模型展示 | 已实现独立渲染入口 | [Blender Cycles 高清主图、五张正交图和可编辑场景](renderer/README.md) |
+| 最终模型展示 | 已接通决策器 | [标准预览、高清主图、五张正交图、可编辑场景与独立重试](pipeline/rendering.md) |
 
 与决策器对接时可先看[验证器能力清单](verifier/能力清单.md)和 [v0.1 调用说明](verifier/README.md)。输入请求 JSON 时返回接口报告，直接输入 LDraw 时保留原始诊断格式。
 
@@ -72,7 +75,7 @@ flowchart TD
 | [decision/](decision/) | 根据验证结果、历史和预算选择下一步 | 可运行 |
 | [repair/](repair/) | 多路线局部试装与比较 | 可运行 |
 | [pipeline/](pipeline/) | 调度候选切换、补采样、修复和复验 | 可运行 |
-| [renderer/](renderer/) | 从选中的平铺 LDraw 装配生成展示图和 Blender 场景 | 可独立运行 |
+| [renderer/](renderer/) | 从选中的平铺 LDraw 装配生成展示图和 Blender 场景 | 可独立运行或由决策器调用 |
 | [tests/](tests/) 和 [axis-review/](axis-review/) | 自动化测试、手工对照模型和实验记录 | 可运行 |
 | [experiments/phase1/](experiments/phase1/) | 50 个生成装配、批量验证、几何对照和参数实验 | 可复现 |
 | [experiments/phase5/](experiments/phase5/) | 跨阶段评估、逐对网格证据和鲁棒性复测 | 可复现 |
@@ -91,7 +94,7 @@ cd bricknet-extend
 在项目根目录运行以下命令。建议使用 Python 3.12 和独立环境。前三阶段只需碰撞网格。外观检查另需 GLB 网格和渲染依赖，图文评分另需本地 SigLIP 2 权重。验证器无需下载生成模型。
 
 ```bash
-python -m pip install ./BrickNet networkx pyyaml
+python -m pip install ./BrickNet networkx pyyaml pillow
 python -m bricknet fetch-meshes
 python -m verifier tests/models/arm-blocked.request.json -o output/verifier/report.json
 python -m verifier axis-review/round-round.ldr -o output/verifier/round-round.json
@@ -110,7 +113,13 @@ Windows 启动脚本按顺序查找根目录的 `.bricknet-env`、`.venv`、相�
 
 ## 渲染最终模型
 
-验证器继续使用原有的 320 × 320 四视图评分。选定最终模型后，可以用独立的 Python 3.13 渲染环境生成展示图。请先按[高清渲染说明](renderer/README.md)准备 Blender 和 GLB 零件库。
+验证器继续使用原有的 320 × 320 四视图评分。请先按[高清渲染说明](renderer/README.md)准备独立 Python 3.13 环境和 GLB 零件库。通过决策器出图时，`--render` 只在任务达到交付目标后调用 Blender。结果见任务目录的 `README.md` 和 `display.json`。失败后可以[单独补图或重试](pipeline/rendering.md)。
+
+```powershell
+.\run-pipeline.cmd run tests/models/two-axles-tyres.ldr --no-visual --render
+```
+
+只调试渲染器时，可直接传入 LDR 导出标准六视图。
 
 ```powershell
 .\run-renderer.cmd tests\models\two-axles-tyres.ldr --quality standard --views all

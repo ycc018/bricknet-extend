@@ -56,6 +56,8 @@ python -m unittest renderer.test_renderer -v
 
 ## 决策器调用
 
+已接通的主流程可直接使用 `python -m pipeline run tests/models/two-axles-tyres.ldr --no-visual --render`。已有任务可用 `python -m pipeline render 任务目录` 单独补图。完整调用时机、预览、路径和重试规则见[决策器出图说明](../pipeline/rendering.md)。下方示例供单独调用模块时参考。
+
 先按[交接文档](../HANDOFF.md)核对请求、报告和必检范围，只对最终选定的版本调用。示例使用仓库里的请求展示文件路径如何解析。实际接入时传入已选定的请求路径。调用方可在另一个 Python 环境运行这段代码。
 
 ```python
