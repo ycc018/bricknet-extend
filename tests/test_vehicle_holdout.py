@@ -86,3 +86,52 @@ class Holdout(unittest.TestCase):
             comparison.page(dict(manifests={"bricknet": result["manifest"]}, pairs=[]), root)
             self.assertIn("白色警车", (root / "index.html").read_text("utf8"))
             self.assertNotIn("蓝色小车", (root / "index.html").read_text("utf8"))
+
+    def test_follow_up_totals_match_all_draws_and_vehicle_evidence(self):
+        import json
+        from experiments import vehicle_visuals as comparison
+        from experiments.vehicle_cohorts import HOLDOUT
+
+        result = Path(study.__file__).with_name("vehicle-holdout.example.json")
+        data = json.loads(result.read_text(encoding="utf8"))
+        pairs = data["pairs"]
+        self.assertEqual([p["id"] for p in pairs], [f"{i:02}" for i in range(1, 41)])
+        self.assertEqual([(p["prompt"], p["seed"], p["slot"]) for p in pairs], [
+            (prompt, seed, slot) for seed, prompt in HOLDOUT.draws for slot in range(4)
+        ])
+        for key in ("code", "evaluation"):
+            self.assertEqual(len({d[key] for d in data["manifests"].values()}), 1)
+        for mode in comparison.MODES:
+            manifest = data["manifests"][mode]
+            self.assertEqual(manifest["cohort"], "holdout")
+            rows = [p[mode] for p in pairs]
+            cases = [r for r in rows if "error" not in r]
+            skipped = [r for r in rows if "error" in r]
+            indexed = comparison.index(dict(manifest=manifest, cases=cases, skipped=skipped,
+                                            summary=comparison.summarize(cases)), mode)
+            self.assertEqual(len(indexed), 40)
+            self.assertEqual(comparison.stats(rows), data["summary"][mode])
+            for pair, row in zip(pairs, rows, strict=True):
+                self.assertEqual(row["id"], pair["id"])
+                self.assertIs(indexed[pair["id"]], row)
+                self.assertEqual(comparison.eligible(row), "views" in row)
+                if not comparison.eligible(row):
+                    continue
+                self.assertEqual({view["view"] for view in row["views"]},
+                                 {"xp_zp", "xm_zp", "xm_zm", "xp_zm"})
+                self.assertEqual(len(row["views"]), 4)
+                self.assertTrue(row["details"])
+                self.assertEqual(row["appearance"]["model"], "siglip2-base-patch16-224")
+                for view in row["views"]:
+                    self.assertRegex(view["sha256"], r"^[0-9a-f]{64}$")
+                scores = [v["score"] for v in row["views"]]
+                if row["appearance"]["code"] == "UNKNOWN_MATERIAL":
+                    self.assertEqual(row["appearance"]["status"], "UNKNOWN")
+                    self.assertEqual(scores, [None] * 4)
+                else:
+                    self.assertTrue(all(0 <= s <= 1 for s in scores))
+                    self.assertEqual(row["appearance"]["status"] == "PASS",
+                                     min(scores) >= row["appearance"]["min_score"])
+                if mode != "bricknet":
+                    self.assertGreaterEqual(row["attached"], 4)
+                    self.assertLessEqual(row["attached"], row["proposed"])

@@ -51,7 +51,35 @@
 
 对原 40 条序列重放后，10 号卡丁车保留两个座位，28 号皮卡保留货斗开口。06、09、27 号仅剩 3、2、3 个可装的新件，达不到四件门槛。其他 35 条不变。机械合格数由 13 降至 10，同时满足指定部件证据的数量由 8 增至 10。
 
-部件核对仅覆盖方向盘、座位、挡风玻璃、尾翼、警灯、货斗和车顶。车窗倾角、引擎盖形状等修饰词未单独评估。预装组有意使用检测器认识的零件和组合，这一步能检查续写是否破坏指定结构，无法独立证明模型理解了完整需求。该组是开发复测，未做独立留出集验证。
+部件核对仅覆盖方向盘、座位、挡风玻璃、尾翼、警灯、货斗和车顶。车窗倾角、引擎盖形状等修饰词未单独评估。预装组有意使用检测器认识的零件和组合，这一步能检查续写是否破坏指定结构，无法独立证明模型理解了完整需求。以上五条描述参与过开发。
+
+## 换一批描述和种子后会怎样
+
+在[采样前固定新输入](https://github.com/ycc018/bricknet-extend/commit/c20a611)，使用种子 985201 至 985210，提示词和种子均与开发组分开。五条描述依然属于已支持的车型，测试的是不同的颜色和部件组合。每条描述仍为两批、每批四次。三种方式使用相同的描述和种子位置。完整记录包括[自由生成](holdout-fresh40.jsonl.gz)、[混合生成](holdout-hybrid40.jsonl.gz)、[预装部件](holdout-guided40.jsonl.gz)与[逐车结果](vehicle-holdout.example.json)。
+
+| 条件 | 自由生成 | 混合生成 | 预装部件 |
+| --- | ---: | ---: | ---: |
+| 形成待验装配 | 39/40 | 27/40 | 13/40 |
+| 首次通过 13 项必检 | 0/40 | 27/40 | 13/40 |
+| 复验后通过 13 项必检 | 1/40 | 27/40 | 13/40 |
+| 通过必检且主色符合 | 0/40 | 20/40 | 6/40 |
+| 通过必检且四个方向的图文分数均达 0.5 | 1/40 | 1/40 | 3/40 |
+| 机械、主色、图文同时通过 | 0/40 | 1/40 | 1/40 |
+| 通过必检且指定部件均有证据 | 0/40 | 0/40 | 13/40 |
+| 机械、主色、图文、部件证据均通过 | 0/40 | 0/40 | 1/40 |
+| 新增词元总数 | 38,466 | 20,853 | 23,890 |
+
+| 新需求，每格分母为 8 | 自由生成机械合格 | 混合生成机械合格 | 预装部件机械合格 |
+| --- | ---: | ---: | ---: |
+| 黄色轿车，黑顶和挡风玻璃 | 0 | 5 | 1 |
+| 绿色皮卡，开放式货斗 | 0 | 4 | 1 |
+| 蓝色单座卡丁车，带方向盘 | 1 | 6 | 3 |
+| 白色警车，顶部警灯 | 0 | 7 | 2 |
+| 红色跑车，黑色尾翼 | 0 | 5 | 6 |
+
+两批里混合组的机械合格数最多，但新描述下 27 辆机械合格车中，仅 1 辆的四个方向均达到图文阈值。例子是 32 号蓝色卡丁车，主色和图文均通过，也找到方向盘，仍无法确认单座。预装组的 35 号警车由 20 件固定底盘、12 件预装件和 9 件模型实际续写件组成，13 项机械检查、主色、图文和警灯证据均通过。另有一辆预装车因材质未映射而缺图文分数，视为无法判断，仍计入分母。
+
+新组的 41 辆机械合格车保留了 164 张验证视图。复评仅使用最终版本，未因外观不符改色或补采样。两批分别报告，不能把同一描述下的八次尝试当成八种独立的语言需求。预装组兼有明确部件约束和可装新件数门槛，两者都会影响保留率。
 
 ## 机械修复能改变多少结果
 
@@ -79,6 +107,10 @@ python -m experiments.fresh_vehicles --out output/replay-new40
 python -m experiments.fresh_vehicles --hybrid --out output/replay-hybrid40
 python -m experiments.fresh_vehicles --guided --out output/replay-guided40
 python -m experiments.vehicle_visuals --free output/replay-new40 --hybrid output/replay-hybrid40 --guided output/replay-guided40 --out output/comparison
+python -m experiments.fresh_vehicles --cohort holdout --out output/hold-free
+python -m experiments.fresh_vehicles --cohort holdout --hybrid --out output/hold-hybrid
+python -m experiments.fresh_vehicles --cohort holdout --guided --out output/hold-guided
+python -m experiments.vehicle_visuals --free output/hold-free --hybrid output/hold-hybrid --guided output/hold-guided --out output/hold-comparison
 python -m experiments.vehicle_faults --out output/replay-fault50
 0..3 | ForEach-Object { python -m experiments.vehicle_faults --offset $_ --out "output/control-$_" }
 ~~~

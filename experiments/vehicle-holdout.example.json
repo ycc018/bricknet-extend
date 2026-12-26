@@ -1,0 +1,5308 @@
+{
+  "manifests": {
+    "bricknet": {
+      "version": 1,
+      "generated": 40,
+      "batch_size": 4,
+      "params": {
+        "temperature": 0.8,
+        "top_k": 20,
+        "top_p": 0.95
+      },
+      "trials": 5,
+      "cohort": "holdout",
+      "prompts": [
+        "A yellow sedan with a black roof, a clear windshield and four black tires.",
+        "A green pickup truck with an open cargo bed behind the cab and four wheels.",
+        "A blue single-seat go-kart with a steering wheel in front of the seat and four wheels.",
+        "A white police car with a light bar on top and four black tires.",
+        "A red sports car with a black rear spoiler and four wheels."
+      ],
+      "seeds": [
+        985201,
+        985202,
+        985203,
+        985204,
+        985205,
+        985206,
+        985207,
+        985208,
+        985209,
+        985210
+      ],
+      "generator": "bricknet",
+      "cap": 4096,
+      "new_tokens": 38466,
+      "weights": "89ecb22f510817aa2acdaea0aac48c29f81fe2b7c5c8192c2b69fbe70ecea72c",
+      "archive_sha256": "19dacbee24daf9c6e47b10cc7158fd4ea976a2816e17ca3d3a400f09f37cfc28",
+      "code": "9ba7448a631bb672cf2fa53baeeed439d93391bb11155308073e8b45ca9f77d7",
+      "evaluation": "5dbbbd9e09ee83859eb5698489a0f893fd4a1b6402c4ef1b783aa0ec6f6b9ccf"
+    },
+    "hybrid": {
+      "version": 1,
+      "generated": 40,
+      "batch_size": 4,
+      "params": {
+        "temperature": 0.8,
+        "top_k": 20,
+        "top_p": 0.95
+      },
+      "trials": 5,
+      "cohort": "holdout",
+      "prompts": [
+        "A yellow sedan with a black roof, a clear windshield and four black tires.",
+        "A green pickup truck with an open cargo bed behind the cab and four wheels.",
+        "A blue single-seat go-kart with a steering wheel in front of the seat and four wheels.",
+        "A white police car with a light bar on top and four black tires.",
+        "A red sports car with a black rear spoiler and four wheels."
+      ],
+      "seeds": [
+        985201,
+        985202,
+        985203,
+        985204,
+        985205,
+        985206,
+        985207,
+        985208,
+        985209,
+        985210
+      ],
+      "generator": "hybrid",
+      "cap": 1536,
+      "new_tokens": 20853,
+      "weights": "89ecb22f510817aa2acdaea0aac48c29f81fe2b7c5c8192c2b69fbe70ecea72c",
+      "archive_sha256": "0b393f34d1864cb72c3768f9b6cfd0cc83ab81d6624f2cd184448f484ddb299d",
+      "code": "9ba7448a631bb672cf2fa53baeeed439d93391bb11155308073e8b45ca9f77d7",
+      "evaluation": "5dbbbd9e09ee83859eb5698489a0f893fd4a1b6402c4ef1b783aa0ec6f6b9ccf"
+    },
+    "guided": {
+      "version": 1,
+      "generated": 40,
+      "batch_size": 4,
+      "params": {
+        "temperature": 0.8,
+        "top_k": 20,
+        "top_p": 0.95
+      },
+      "trials": 5,
+      "cohort": "holdout",
+      "prompts": [
+        "A yellow sedan with a black roof, a clear windshield and four black tires.",
+        "A green pickup truck with an open cargo bed behind the cab and four wheels.",
+        "A blue single-seat go-kart with a steering wheel in front of the seat and four wheels.",
+        "A white police car with a light bar on top and four black tires.",
+        "A red sports car with a black rear spoiler and four wheels."
+      ],
+      "seeds": [
+        985201,
+        985202,
+        985203,
+        985204,
+        985205,
+        985206,
+        985207,
+        985208,
+        985209,
+        985210
+      ],
+      "generator": "guided",
+      "cap": 1536,
+      "new_tokens": 23890,
+      "weights": "89ecb22f510817aa2acdaea0aac48c29f81fe2b7c5c8192c2b69fbe70ecea72c",
+      "archive_sha256": "02466288c49fef18ef2f4bafc37b9f22324d7ce1b13ab6ccbf04073b34d36d2b",
+      "code": "9ba7448a631bb672cf2fa53baeeed439d93391bb11155308073e8b45ca9f77d7",
+      "evaluation": "5dbbbd9e09ee83859eb5698489a0f893fd4a1b6402c4ef1b783aa0ec6f6b9ccf"
+    }
+  },
+  "summary": {
+    "bricknet": {
+      "attempts": 40,
+      "assembled": 39,
+      "first": 0,
+      "mechanical": 1,
+      "tokens": 38466,
+      "color": 0,
+      "appearance": 1,
+      "both": 0,
+      "requested": 1,
+      "matched": 0,
+      "complete": 0
+    },
+    "hybrid": {
+      "attempts": 40,
+      "assembled": 27,
+      "first": 27,
+      "mechanical": 27,
+      "tokens": 20853,
+      "color": 20,
+      "appearance": 1,
+      "both": 1,
+      "requested": 27,
+      "matched": 0,
+      "complete": 0
+    },
+    "guided": {
+      "attempts": 40,
+      "assembled": 13,
+      "first": 13,
+      "mechanical": 13,
+      "tokens": 23890,
+      "color": 6,
+      "appearance": 3,
+      "both": 1,
+      "requested": 13,
+      "matched": 13,
+      "complete": 1
+    }
+  },
+  "pairs": [
+    {
+      "id": "01",
+      "prompt": "A yellow sedan with a black roof, a clear windshield and four black tires.",
+      "seed": 985201,
+      "slot": 0,
+      "bricknet": {
+        "id": "01",
+        "source_sha256": "faa2032ebe1402a860f35d0a83f1d8e6b5c13709cc2ba42a7d4e2912eab801db",
+        "final_sha256": "faa2032ebe1402a860f35d0a83f1d8e6b5c13709cc2ba42a7d4e2912eab801db",
+        "original_checks": 3,
+        "final_checks": 3,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "wheel_count",
+          "alignment",
+          "mount",
+          "rotation",
+          "retention",
+          "sweep",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4d",
+          "B1"
+        ],
+        "seed": 985201,
+        "slot": 0,
+        "tokens": 724,
+        "prompt": "A yellow sedan with a black roof, a clear windshield and four black tires."
+      },
+      "hybrid": {
+        "id": "01",
+        "seed": 985201,
+        "slot": 0,
+        "tokens": 1536,
+        "prompt": "A yellow sedan with a black roof, a clear windshield and four black tires.",
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 80,
+        "error": "NO_EOS"
+      },
+      "guided": {
+        "id": "01",
+        "seed": 985201,
+        "slot": 0,
+        "tokens": 1536,
+        "prompt": "A yellow sedan with a black roof, a clear windshield and four black tires.",
+        "fixed": 10,
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 80,
+        "error": "NO_EOS"
+      }
+    },
+    {
+      "id": "02",
+      "prompt": "A yellow sedan with a black roof, a clear windshield and four black tires.",
+      "seed": 985201,
+      "slot": 1,
+      "bricknet": {
+        "id": "02",
+        "source_sha256": "3d2949b98b9db03bc8980cb3f242a4e14ab924f30b5dcc6d8b357ad4c1f02068",
+        "final_sha256": "3d2949b98b9db03bc8980cb3f242a4e14ab924f30b5dcc6d8b357ad4c1f02068",
+        "original_checks": 6,
+        "final_checks": 6,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "wheel_count",
+          "sweep",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4b",
+          "A4d",
+          "B1"
+        ],
+        "seed": 985201,
+        "slot": 1,
+        "tokens": 925,
+        "prompt": "A yellow sedan with a black roof, a clear windshield and four black tires."
+      },
+      "hybrid": {
+        "id": "02",
+        "source_sha256": "abdf5bde936bc3a7e994eab4e8cea8a23429e087f78bd5c3ece3396a631712aa",
+        "final_sha256": "abdf5bde936bc3a7e994eab4e8cea8a23429e087f78bd5c3ece3396a631712aa",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985201,
+        "slot": 1,
+        "tokens": 264,
+        "prompt": "A yellow sedan with a black roof, a clear windshield and four black tires.",
+        "proposed": 13,
+        "attached": 4,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "screen",
+            "label": "挡风玻璃",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到透明色风挡件"
+          },
+          {
+            "key": "roof",
+            "label": "车顶",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到指定颜色的车顶板组合"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.0941233653575182,
+          "min_view_score": 0.047015219926834106,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 yellow。",
+          "expected": "yellow",
+          "expected_share": 0.727796687737765,
+          "observed": "yellow"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.0744033232331276,
+            "sha256": "3d883447e81d16c2d4e817e4d1f04fda68d76e0a5dc7e9ac881a5d19a271243d"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.047015219926834106,
+            "sha256": "7f521907c90fb289bb7f90ec0503bbba7037251b7e1397c07b67523dadec740c"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.13243651390075684,
+            "sha256": "6249966ce584d280540e2d70274513ceedcf83222f3edbcbac1b70d56565a722"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.12263840436935425,
+            "sha256": "8221e9d9a1ea2c78e0297c0979ff584c5281a179a766722d7fa2ca19c7d82193"
+          }
+        ]
+      },
+      "guided": {
+        "id": "02",
+        "seed": 985201,
+        "slot": 1,
+        "tokens": 1166,
+        "prompt": "A yellow sedan with a black roof, a clear windshield and four black tires.",
+        "fixed": 10,
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 80,
+        "error": "INVALID_SEQUENCE"
+      }
+    },
+    {
+      "id": "03",
+      "prompt": "A yellow sedan with a black roof, a clear windshield and four black tires.",
+      "seed": 985201,
+      "slot": 2,
+      "bricknet": {
+        "id": "03",
+        "source_sha256": "f4317529bc07d8376fcfad487ca77632fef299b44add269fd3e081441d2a88bc",
+        "final_sha256": "f4317529bc07d8376fcfad487ca77632fef299b44add269fd3e081441d2a88bc",
+        "original_checks": 4,
+        "final_checks": 4,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "wheel_count",
+          "alignment",
+          "mount",
+          "rotation",
+          "retention",
+          "sweep",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "B1"
+        ],
+        "seed": 985201,
+        "slot": 2,
+        "tokens": 2159,
+        "prompt": "A yellow sedan with a black roof, a clear windshield and four black tires."
+      },
+      "hybrid": {
+        "id": "03",
+        "source_sha256": "c08d5838d8c62a90d68b9491c4a1cbc81bd66d0e3b72f4d8a3a622906e9a150f",
+        "final_sha256": "c08d5838d8c62a90d68b9491c4a1cbc81bd66d0e3b72f4d8a3a622906e9a150f",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985201,
+        "slot": 2,
+        "tokens": 483,
+        "prompt": "A yellow sedan with a black roof, a clear windshield and four black tires.",
+        "proposed": 26,
+        "attached": 21,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "screen",
+            "label": "挡风玻璃",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到透明色风挡件"
+          },
+          {
+            "key": "roof",
+            "label": "车顶",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到指定颜色的车顶板组合"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.3745694160461426,
+          "min_view_score": 0.3200433552265167,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "FAIL",
+          "code": "BODY_COLOR_MISMATCH",
+          "reason": "要求 yellow，可见车身主色为 black。",
+          "expected": "yellow",
+          "expected_share": 0.4575192929822342,
+          "observed": "black"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.3568851947784424,
+            "sha256": "f154bb8ed849caf9e812ec1ff791df5b6cdabc5201dd186db148507d24d23284"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.44226571917533875,
+            "sha256": "12d28bd22aa83bac459cdcfa31b398372c89261265db08c0a139b6e6669d5323"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.37908339500427246,
+            "sha256": "8c752d87951764f3974118f4ff1784c943d0074cfc9846260411e41bab0a8f2e"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.3200433552265167,
+            "sha256": "42355171215fe59700b792e70e7946e8f5a9bb44816a5851fbb5826118571e37"
+          }
+        ]
+      },
+      "guided": {
+        "id": "03",
+        "seed": 985201,
+        "slot": 2,
+        "tokens": 368,
+        "prompt": "A yellow sedan with a black roof, a clear windshield and four black tires.",
+        "fixed": 10,
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 80,
+        "error": "INVALID_SEQUENCE"
+      }
+    },
+    {
+      "id": "04",
+      "prompt": "A yellow sedan with a black roof, a clear windshield and four black tires.",
+      "seed": 985201,
+      "slot": 3,
+      "bricknet": {
+        "id": "04",
+        "source_sha256": "645e378227eae8852f2f78e0810b60e6228567991e368bb48fd1a63489da61c3",
+        "final_sha256": "493c76ec5e410346cdb7ca6701284849aa6df5d32e912369c17712dc8e4500a3",
+        "original_checks": 6,
+        "final_checks": 7,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 2,
+        "operations": [
+          "DEDUPLICATE"
+        ],
+        "reverts": 0,
+        "reports": 2,
+        "unresolved": [
+          "static_collision",
+          "sweep",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A3",
+          "A4b",
+          "A4c",
+          "A4d",
+          "A4f"
+        ],
+        "seed": 985201,
+        "slot": 3,
+        "tokens": 1755,
+        "prompt": "A yellow sedan with a black roof, a clear windshield and four black tires."
+      },
+      "hybrid": {
+        "id": "04",
+        "source_sha256": "1eceee9e8af45b59a4233aba520cf34b7e2846c5c3f3e3472b812782c9b134ef",
+        "final_sha256": "1eceee9e8af45b59a4233aba520cf34b7e2846c5c3f3e3472b812782c9b134ef",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985201,
+        "slot": 3,
+        "tokens": 1118,
+        "prompt": "A yellow sedan with a black roof, a clear windshield and four black tires.",
+        "proposed": 57,
+        "attached": 13,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "screen",
+            "label": "挡风玻璃",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到透明色风挡件"
+          },
+          {
+            "key": "roof",
+            "label": "车顶",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到指定颜色的车顶板组合"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.09970756247639656,
+          "min_view_score": 0.046738721430301666,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 yellow。",
+          "expected": "yellow",
+          "expected_share": 0.9916081121582471,
+          "observed": "yellow"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.046738721430301666,
+            "sha256": "a56f231fc21107d1cbec531ec6cc3d0834b8598193a83ece43b6e3899178aff1"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.0983600988984108,
+            "sha256": "b2919c133a7d959fcfbf3b3f02a3fdf4b05ad587539b1525f467445391323f4b"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.15883491933345795,
+            "sha256": "101e213ec3af4733513b188bb6cf52b97e9f257c93827939a1c6383acb0109db"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.09489651024341583,
+            "sha256": "23750fd38ffb73b6fec1b63e9e1a7757b07118661c645e129414256a54a2110f"
+          }
+        ]
+      },
+      "guided": {
+        "id": "04",
+        "source_sha256": "7bf77de3af459c4cc8320c9cfe710ac741d4f8b9161a95d75f0301a1b5ad27ee",
+        "final_sha256": "7bf77de3af459c4cc8320c9cfe710ac741d4f8b9161a95d75f0301a1b5ad27ee",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985201,
+        "slot": 3,
+        "tokens": 648,
+        "prompt": "A yellow sedan with a black roof, a clear windshield and four black tires.",
+        "fixed": 10,
+        "proposed": 33,
+        "attached": 10,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "screen",
+            "label": "挡风玻璃",
+            "matched": true,
+            "requested": null,
+            "observed": null,
+            "ids": [
+              22,
+              23
+            ],
+            "note": "识别到透明色风挡件"
+          },
+          {
+            "key": "roof",
+            "label": "车顶",
+            "matched": true,
+            "requested": null,
+            "observed": null,
+            "ids": [
+              28,
+              29
+            ],
+            "note": "识别到指定颜色的车顶板组合"
+          }
+        ],
+        "appearance": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "各视角的图文匹配分均达到指定阈值。",
+          "score": 0.8467144221067429,
+          "min_view_score": 0.7721070647239685,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "UNKNOWN",
+          "code": "COLOR_UNCERTAIN",
+          "reason": "混色、透明件或未知材质使主色证据不足。",
+          "expected": "yellow",
+          "expected_share": 0.3860330711189597
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.8133866786956787,
+            "sha256": "116576109f36f878b674822a47fe1e5770d8bc9da64e630c4f0bcf4973021499"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.9374805688858032,
+            "sha256": "2212c7e19d18705e3dfca365e80eb394b7fb7852d546b0d5a532eca151abe343"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.863883376121521,
+            "sha256": "5841ebbd787aa3a60b5f8c8754628de107b035c16283bd2f66202ee32ac0018c"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.7721070647239685,
+            "sha256": "be9dfe606d36b610499a05d921d7f8d20887087281029f989b93296364e9cab8"
+          }
+        ]
+      }
+    },
+    {
+      "id": "05",
+      "prompt": "A green pickup truck with an open cargo bed behind the cab and four wheels.",
+      "seed": 985202,
+      "slot": 0,
+      "bricknet": {
+        "id": "05",
+        "source_sha256": "33ea2717a2a5ff77c4554d3b09eaf82d8cc4a6976e6160b9b3e55e334759f733",
+        "final_sha256": "33ea2717a2a5ff77c4554d3b09eaf82d8cc4a6976e6160b9b3e55e334759f733",
+        "original_checks": 7,
+        "final_checks": 7,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "duplicate",
+          "static_collision",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A3",
+          "A4d"
+        ],
+        "seed": 985202,
+        "slot": 0,
+        "tokens": 1462,
+        "prompt": "A green pickup truck with an open cargo bed behind the cab and four wheels."
+      },
+      "hybrid": {
+        "id": "05",
+        "seed": 985202,
+        "slot": 0,
+        "tokens": 251,
+        "prompt": "A green pickup truck with an open cargo bed behind the cab and four wheels.",
+        "proposed": 10,
+        "attached": 0,
+        "wheelbase_ldu": 120,
+        "error": "INSUFFICIENT_BODY"
+      },
+      "guided": {
+        "id": "05",
+        "seed": 985202,
+        "slot": 0,
+        "tokens": 75,
+        "prompt": "A green pickup truck with an open cargo bed behind the cab and four wheels.",
+        "fixed": 9,
+        "proposed": 4,
+        "attached": 0,
+        "wheelbase_ldu": 120,
+        "error": "INSUFFICIENT_BODY"
+      }
+    },
+    {
+      "id": "06",
+      "prompt": "A green pickup truck with an open cargo bed behind the cab and four wheels.",
+      "seed": 985202,
+      "slot": 1,
+      "bricknet": {
+        "id": "06",
+        "source_sha256": "203dbfa271600e4144c1cec81f0c28c7b1979517e59930b76919883401277094",
+        "final_sha256": "203dbfa271600e4144c1cec81f0c28c7b1979517e59930b76919883401277094",
+        "original_checks": 9,
+        "final_checks": 9,
+        "original": "INCOMPLETE",
+        "final": "INCOMPLETE",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [],
+        "seed": 985202,
+        "slot": 1,
+        "tokens": 641,
+        "prompt": "A green pickup truck with an open cargo bed behind the cab and four wheels."
+      },
+      "hybrid": {
+        "id": "06",
+        "source_sha256": "37cd45003c44d3335b1dbd21af7ced36911fcf1b2f4f8fb1354a31774f0c7851",
+        "final_sha256": "37cd45003c44d3335b1dbd21af7ced36911fcf1b2f4f8fb1354a31774f0c7851",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985202,
+        "slot": 1,
+        "tokens": 323,
+        "prompt": "A green pickup truck with an open cargo bed behind the cab and four wheels.",
+        "proposed": 16,
+        "attached": 11,
+        "wheelbase_ldu": 120,
+        "details": [
+          {
+            "key": "bed",
+            "label": "货斗",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到带底板的四面围栏和中间开口"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.13762335712090135,
+          "min_view_score": 0.02243437059223652,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 green。",
+          "expected": "green",
+          "expected_share": 0.9823037767862753,
+          "observed": "green"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.2250209003686905,
+            "sha256": "4c3c4d5aa632f4cb2e6ff8254009cc69e0561770a77f598c4a824d406a33bc84"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.02243437059223652,
+            "sha256": "c4d090317a2a928268795f43d506b194701d7f7a4d2e49604e9250a38929de30"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.11500527709722519,
+            "sha256": "8324e69a727abf11dc8e635cc25093b556bbc558bbd083afa575a1ccc7c39582"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.18803288042545319,
+            "sha256": "e71f5763414b1125cab48c0844cd4bdcfce01863176c5e43bd9a43c9ce396ea2"
+          }
+        ]
+      },
+      "guided": {
+        "id": "06",
+        "seed": 985202,
+        "slot": 1,
+        "tokens": 667,
+        "prompt": "A green pickup truck with an open cargo bed behind the cab and four wheels.",
+        "fixed": 9,
+        "proposed": 35,
+        "attached": 1,
+        "wheelbase_ldu": 120,
+        "error": "INSUFFICIENT_BODY"
+      }
+    },
+    {
+      "id": "07",
+      "prompt": "A green pickup truck with an open cargo bed behind the cab and four wheels.",
+      "seed": 985202,
+      "slot": 2,
+      "bricknet": {
+        "id": "07",
+        "source_sha256": "387d8aebc7b6bc018aa4310e2a3ef3a547d5de4658e842db367dbffe1fa694ea",
+        "final_sha256": "387d8aebc7b6bc018aa4310e2a3ef3a547d5de4658e842db367dbffe1fa694ea",
+        "original_checks": 3,
+        "final_checks": 3,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "wheel_count",
+          "sweep",
+          "alignment",
+          "mount",
+          "rotation",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4d",
+          "A4f",
+          "B1"
+        ],
+        "seed": 985202,
+        "slot": 2,
+        "tokens": 389,
+        "prompt": "A green pickup truck with an open cargo bed behind the cab and four wheels."
+      },
+      "hybrid": {
+        "id": "07",
+        "source_sha256": "80d4af8057651bf080851c09826c01bf20ead68ca58822f9b8717304c4932157",
+        "final_sha256": "80d4af8057651bf080851c09826c01bf20ead68ca58822f9b8717304c4932157",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985202,
+        "slot": 2,
+        "tokens": 169,
+        "prompt": "A green pickup truck with an open cargo bed behind the cab and four wheels.",
+        "proposed": 9,
+        "attached": 9,
+        "wheelbase_ldu": 120,
+        "details": [
+          {
+            "key": "bed",
+            "label": "货斗",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到带底板的四面围栏和中间开口"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.006471144035458565,
+          "min_view_score": 0.0028876992873847485,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "FAIL",
+          "code": "BODY_COLOR_MISMATCH",
+          "reason": "要求 green，可见车身主色为 white。",
+          "expected": "green",
+          "expected_share": 0.24784536597551837,
+          "observed": "white"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.007939375936985016,
+            "sha256": "079ac7e4b5016cb32b6d9ea2ab452c5b6f4101f138f33d398c96c28de838ca29"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.0028876992873847485,
+            "sha256": "91ea63569ba242be2811b62932e07ae5c92b257923eab37f079cc69804577aeb"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.007457607425749302,
+            "sha256": "86cbcb787befe8b2602b2c6aab8d8236442b4367d2db9397383119b59910fb93"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.007599893491715193,
+            "sha256": "b9583ebf87e3a1a02aead4fc8faa601fa193591ea9febcefe7659bda46f2253d"
+          }
+        ]
+      },
+      "guided": {
+        "id": "07",
+        "seed": 985202,
+        "slot": 2,
+        "tokens": 1536,
+        "prompt": "A green pickup truck with an open cargo bed behind the cab and four wheels.",
+        "fixed": 9,
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 120,
+        "error": "NO_EOS"
+      }
+    },
+    {
+      "id": "08",
+      "prompt": "A green pickup truck with an open cargo bed behind the cab and four wheels.",
+      "seed": 985202,
+      "slot": 3,
+      "bricknet": {
+        "id": "08",
+        "source_sha256": "12e26857829b5ab0bcd0d3fcbe3394e649888789147f9d5d5136efa80be09d71",
+        "final_sha256": "eb925bcfa8dae7f5095436214229b0f3745f50b90d7d8c932de0402bfdf27f09",
+        "original_checks": 2,
+        "final_checks": 3,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 2,
+        "operations": [
+          "DEDUPLICATE"
+        ],
+        "reverts": 0,
+        "reports": 2,
+        "unresolved": [
+          "static_collision",
+          "wheel_count",
+          "alignment",
+          "mount",
+          "rotation",
+          "retention",
+          "sweep",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A3",
+          "A4d",
+          "B1"
+        ],
+        "seed": 985202,
+        "slot": 3,
+        "tokens": 1401,
+        "prompt": "A green pickup truck with an open cargo bed behind the cab and four wheels."
+      },
+      "hybrid": {
+        "id": "08",
+        "seed": 985202,
+        "slot": 3,
+        "tokens": 95,
+        "prompt": "A green pickup truck with an open cargo bed behind the cab and four wheels.",
+        "proposed": 4,
+        "attached": 0,
+        "wheelbase_ldu": 120,
+        "error": "INSUFFICIENT_BODY"
+      },
+      "guided": {
+        "id": "08",
+        "seed": 985202,
+        "slot": 3,
+        "tokens": 532,
+        "prompt": "A green pickup truck with an open cargo bed behind the cab and four wheels.",
+        "fixed": 9,
+        "proposed": 28,
+        "attached": 1,
+        "wheelbase_ldu": 120,
+        "error": "INSUFFICIENT_BODY"
+      }
+    },
+    {
+      "id": "09",
+      "prompt": "A blue single-seat go-kart with a steering wheel in front of the seat and four wheels.",
+      "seed": 985203,
+      "slot": 0,
+      "bricknet": {
+        "id": "09",
+        "source_sha256": "e2f7e186b9c92252068e92a7784628d79961676808b258344e160d271ea6fa2a",
+        "final_sha256": "e2f7e186b9c92252068e92a7784628d79961676808b258344e160d271ea6fa2a",
+        "original_checks": 3,
+        "final_checks": 3,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "wheel_count",
+          "alignment",
+          "mount",
+          "rotation",
+          "retention",
+          "sweep",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4d",
+          "B1"
+        ],
+        "seed": 985203,
+        "slot": 0,
+        "tokens": 1278,
+        "prompt": "A blue single-seat go-kart with a steering wheel in front of the seat and four wheels."
+      },
+      "hybrid": {
+        "id": "09",
+        "source_sha256": "65e943295147f396ac36517237bd378c0a84d267aa8c6204c4aa1e1a30b6b9de",
+        "final_sha256": "65e943295147f396ac36517237bd378c0a84d267aa8c6204c4aa1e1a30b6b9de",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985203,
+        "slot": 0,
+        "tokens": 76,
+        "prompt": "A blue single-seat go-kart with a steering wheel in front of the seat and four wheels.",
+        "proposed": 4,
+        "attached": 4,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "steering",
+            "label": "方向盘",
+            "matched": true,
+            "requested": null,
+            "observed": null,
+            "ids": [
+              23
+            ],
+            "note": "识别到方向盘件或方向盘总成"
+          },
+          {
+            "key": "seat",
+            "label": "座位",
+            "matched": false,
+            "requested": 1,
+            "observed": 0,
+            "ids": [],
+            "note": "要求 1 个，识别到 0 个独立座椅件"
+          }
+        ],
+        "appearance": {
+          "status": "UNKNOWN",
+          "code": "APPEARANCE_VIEW_CONFLICT",
+          "reason": "不同视角的图文匹配分跨越指定阈值。",
+          "score": 0.5065330527722836,
+          "min_view_score": 0.20347897708415985,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 blue。",
+          "expected": "blue",
+          "expected_share": 0.9543212194663981,
+          "observed": "blue"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.839092493057251,
+            "sha256": "3c7f1e85650d87c53678c20c58f12e589c96c4944053ea1610862a4003718052"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.2856610417366028,
+            "sha256": "0bbdcc5c4a16f8749bb04f01175b8a54a6b24d569647528e212e970e53c0a8c7"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.20347897708415985,
+            "sha256": "ff73b88ee0733d59a014f7acc4d69c6f75aa34cd9eb4bf1710feda14a48ec426"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.6978996992111206,
+            "sha256": "6f0113c9021350f229af3979097afb64a5faa38645376162e599a5cd80947fcc"
+          }
+        ]
+      },
+      "guided": {
+        "id": "09",
+        "source_sha256": "f818f6d39094d399c001bbe5abe3498be859b35ee2a5625bd6c25a1ffe17fa88",
+        "final_sha256": "f818f6d39094d399c001bbe5abe3498be859b35ee2a5625bd6c25a1ffe17fa88",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985203,
+        "slot": 0,
+        "tokens": 228,
+        "prompt": "A blue single-seat go-kart with a steering wheel in front of the seat and four wheels.",
+        "fixed": 2,
+        "proposed": 11,
+        "attached": 4,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "steering",
+            "label": "方向盘",
+            "matched": true,
+            "requested": null,
+            "observed": null,
+            "ids": [
+              21
+            ],
+            "note": "识别到方向盘件或方向盘总成"
+          },
+          {
+            "key": "seat",
+            "label": "座位",
+            "matched": true,
+            "requested": 1,
+            "observed": 1,
+            "ids": [
+              20
+            ],
+            "note": "要求 1 个，识别到 1 个独立座椅件"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.3934831842780113,
+          "min_view_score": 0.31829267740249634,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "FAIL",
+          "code": "BODY_COLOR_MISMATCH",
+          "reason": "要求 blue，可见车身主色为 black。",
+          "expected": "blue",
+          "expected_share": 0.4560186929976634,
+          "observed": "black"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.4628068804740906,
+            "sha256": "1ce474074b0376a9954fa0bb1fc46bde370c60f63e4ecb13d07ed15676381126"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.45375868678092957,
+            "sha256": "861da12bbb890473169d90d028a40b1296dff7b9a84c047a4f12ac9d1ca15919"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.31829267740249634,
+            "sha256": "9b3be1c9db56bba9ef0f91e38c8420e6b3cb7b24d01075bb812ad209eb611255"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.3390744924545288,
+            "sha256": "b8968eb85f783baa49d4d369173d6aa6f9bd7fa3fde23a51b4f2baf0f85fafe2"
+          }
+        ]
+      }
+    },
+    {
+      "id": "10",
+      "prompt": "A blue single-seat go-kart with a steering wheel in front of the seat and four wheels.",
+      "seed": 985203,
+      "slot": 1,
+      "bricknet": {
+        "id": "10",
+        "source_sha256": "854b0028d9766a038b97ee6fd97924ea65d05be119d184118b2afbc1dd1f4ef9",
+        "final_sha256": "39d7d3e3d9ab740abb9cdc67f78bfeb880958902de31138cdb1f0c802abf7e48",
+        "original_checks": 7,
+        "final_checks": 8,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 2,
+        "operations": [
+          "DEDUPLICATE"
+        ],
+        "reverts": 0,
+        "reports": 2,
+        "unresolved": [
+          "static_collision",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A3",
+          "A4d"
+        ],
+        "seed": 985203,
+        "slot": 1,
+        "tokens": 1173,
+        "prompt": "A blue single-seat go-kart with a steering wheel in front of the seat and four wheels."
+      },
+      "hybrid": {
+        "id": "10",
+        "source_sha256": "183819e244d5e9be847eff62eb2715bd33ebc470b4877465f493bae7635bf38a",
+        "final_sha256": "183819e244d5e9be847eff62eb2715bd33ebc470b4877465f493bae7635bf38a",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985203,
+        "slot": 1,
+        "tokens": 146,
+        "prompt": "A blue single-seat go-kart with a steering wheel in front of the seat and four wheels.",
+        "proposed": 7,
+        "attached": 5,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "steering",
+            "label": "方向盘",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到方向盘件或方向盘总成"
+          },
+          {
+            "key": "seat",
+            "label": "座位",
+            "matched": true,
+            "requested": 1,
+            "observed": 1,
+            "ids": [
+              23
+            ],
+            "note": "要求 1 个，识别到 1 个独立座椅件"
+          }
+        ],
+        "appearance": {
+          "status": "UNKNOWN",
+          "code": "APPEARANCE_VIEW_CONFLICT",
+          "reason": "不同视角的图文匹配分跨越指定阈值。",
+          "score": 0.5984006300568581,
+          "min_view_score": 0.30414703488349915,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 blue。",
+          "expected": "blue",
+          "expected_share": 0.8575122894485474,
+          "observed": "blue"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.8628916144371033,
+            "sha256": "5bea419b2439f3ee9b51f236f19018d0d6ed7dc4ad7c0cedd9c6e46ad28b9b97"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.4523823857307434,
+            "sha256": "c9907d420e9b2a180315682addea96e6fd3da45fd23c016dd74fb9f93486a4e9"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.30414703488349915,
+            "sha256": "79373c99bc3b41dd945ce759e18a0c404b1f34dbabaafb16f68e157d870421cf"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.7741814851760864,
+            "sha256": "d941ffa38c09b7b613cf8936d86b1f925109b55ad60c69355f5d65841e61f551"
+          }
+        ]
+      },
+      "guided": {
+        "id": "10",
+        "seed": 985203,
+        "slot": 1,
+        "tokens": 133,
+        "prompt": "A blue single-seat go-kart with a steering wheel in front of the seat and four wheels.",
+        "fixed": 2,
+        "proposed": 6,
+        "attached": 1,
+        "wheelbase_ldu": 80,
+        "error": "INSUFFICIENT_BODY"
+      }
+    },
+    {
+      "id": "11",
+      "prompt": "A blue single-seat go-kart with a steering wheel in front of the seat and four wheels.",
+      "seed": 985203,
+      "slot": 2,
+      "bricknet": {
+        "id": "11",
+        "source_sha256": "56f2d67fa53e3a8e3fbf3dbf41378d63838ec1c25614213ad03211b79489399f",
+        "final_sha256": "56f2d67fa53e3a8e3fbf3dbf41378d63838ec1c25614213ad03211b79489399f",
+        "original_checks": 6,
+        "final_checks": 6,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "wheel_count",
+          "sweep",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4d",
+          "A4f",
+          "B1"
+        ],
+        "seed": 985203,
+        "slot": 2,
+        "tokens": 691,
+        "prompt": "A blue single-seat go-kart with a steering wheel in front of the seat and four wheels."
+      },
+      "hybrid": {
+        "id": "11",
+        "source_sha256": "106883a074ac61ea6184f4dbb89cad40611d226722450567bcbb0034277955f8",
+        "final_sha256": "106883a074ac61ea6184f4dbb89cad40611d226722450567bcbb0034277955f8",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985203,
+        "slot": 2,
+        "tokens": 141,
+        "prompt": "A blue single-seat go-kart with a steering wheel in front of the seat and four wheels.",
+        "proposed": 7,
+        "attached": 7,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "steering",
+            "label": "方向盘",
+            "matched": true,
+            "requested": null,
+            "observed": null,
+            "ids": [
+              24
+            ],
+            "note": "识别到方向盘件或方向盘总成"
+          },
+          {
+            "key": "seat",
+            "label": "座位",
+            "matched": false,
+            "requested": 1,
+            "observed": 0,
+            "ids": [],
+            "note": "要求 1 个，识别到 0 个独立座椅件"
+          }
+        ],
+        "appearance": {
+          "status": "UNKNOWN",
+          "code": "APPEARANCE_VIEW_CONFLICT",
+          "reason": "不同视角的图文匹配分跨越指定阈值。",
+          "score": 0.6213526092469692,
+          "min_view_score": 0.20289181172847748,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "UNKNOWN",
+          "code": "COLOR_UNCERTAIN",
+          "reason": "混色、透明件或未知材质使主色证据不足。",
+          "expected": "blue",
+          "expected_share": 0.4225315072926992
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.8757948875427246,
+            "sha256": "6a982cd1389024b02e310e851607786efce650a7123ab780583b3b4684f5a840"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.4729216694831848,
+            "sha256": "38d33097329e0dc92410ff0733495106c5ac6a1c0a2299234f9c57efd6a88587"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.20289181172847748,
+            "sha256": "add6665ba1ecbc4a1f2b98c9e1ce3c97e9a08a29d58ec6c83fbfc55ade5c9b8b"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.93380206823349,
+            "sha256": "32bf1d434409c935f24ee2311d311a8f0a13eb4b524b0ce4779e101f4accb2d9"
+          }
+        ]
+      },
+      "guided": {
+        "id": "11",
+        "source_sha256": "90bf6841adc6d534080eff2e8d29c970e4cafc8d0fa909ff91d366d895b85a82",
+        "final_sha256": "90bf6841adc6d534080eff2e8d29c970e4cafc8d0fa909ff91d366d895b85a82",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985203,
+        "slot": 2,
+        "tokens": 180,
+        "prompt": "A blue single-seat go-kart with a steering wheel in front of the seat and four wheels.",
+        "fixed": 2,
+        "proposed": 8,
+        "attached": 4,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "steering",
+            "label": "方向盘",
+            "matched": true,
+            "requested": null,
+            "observed": null,
+            "ids": [
+              21
+            ],
+            "note": "识别到方向盘件或方向盘总成"
+          },
+          {
+            "key": "seat",
+            "label": "座位",
+            "matched": true,
+            "requested": 1,
+            "observed": 1,
+            "ids": [
+              20
+            ],
+            "note": "要求 1 个，识别到 1 个独立座椅件"
+          }
+        ],
+        "appearance": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "各视角的图文匹配分均达到指定阈值。",
+          "score": 0.7853355258703232,
+          "min_view_score": 0.6568109393119812,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "UNKNOWN",
+          "code": "COLOR_UNCERTAIN",
+          "reason": "混色、透明件或未知材质使主色证据不足。",
+          "expected": "blue",
+          "expected_share": 0.42311728945127625
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.9010626077651978,
+            "sha256": "6d6fe8714a07db92926cd8309f1087ff4bb4c67af2caa0ba43d95c5b579aa8f8"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.8190691471099854,
+            "sha256": "d26524375ad345b3183b9beb73b408bdcfc29fc77132648bbff5ab6707551c35"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.6568109393119812,
+            "sha256": "50e6e02af4d453954d9af1c3fa4f4c5d78ef16bb2b4919280fd97627f6a1df1c"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.7643994092941284,
+            "sha256": "938a62444b05c3882262f51f545ada30f2c10fb523cdd1c797361c3ec69a030a"
+          }
+        ]
+      }
+    },
+    {
+      "id": "12",
+      "prompt": "A blue single-seat go-kart with a steering wheel in front of the seat and four wheels.",
+      "seed": 985203,
+      "slot": 3,
+      "bricknet": {
+        "id": "12",
+        "source_sha256": "df3ee59e8e05cbbeee0887cc8484acd1314a49a6e8573e931ea66e596f958e68",
+        "final_sha256": "aa8bf34d862f486d764c81311980e008868a1f4c7578163b412f8cbba210357c",
+        "original_checks": 12,
+        "final_checks": 13,
+        "original": "INCOMPLETE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 2,
+        "operations": [
+          "REFIT_AXLES"
+        ],
+        "reverts": 0,
+        "reports": 2,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985203,
+        "slot": 3,
+        "tokens": 339,
+        "prompt": "A blue single-seat go-kart with a steering wheel in front of the seat and four wheels.",
+        "details": [
+          {
+            "key": "steering",
+            "label": "方向盘",
+            "matched": true,
+            "requested": null,
+            "observed": null,
+            "ids": [
+              2,
+              4
+            ],
+            "note": "识别到方向盘件或方向盘总成"
+          },
+          {
+            "key": "seat",
+            "label": "座位",
+            "matched": false,
+            "requested": 1,
+            "observed": 2,
+            "ids": [
+              1,
+              3
+            ],
+            "note": "要求 1 个，识别到 2 个独立座椅件"
+          }
+        ],
+        "appearance": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "各视角的图文匹配分均达到指定阈值。",
+          "score": 0.9604587256908417,
+          "min_view_score": 0.9258171319961548,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "UNKNOWN",
+          "code": "COLOR_UNCERTAIN",
+          "reason": "混色、透明件或未知材质使主色证据不足。",
+          "expected": "blue",
+          "expected_share": 0.16886181713811907
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.9863108396530151,
+            "sha256": "b4cd28f88741280916c76e57e0548d6bdfabe2921afc776a47db9d2125981c95"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.9804168343544006,
+            "sha256": "e3ff0f023b8593eab874fea25eeed3aecf2ea19153f94861b972170d271d04ff"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.9492900967597961,
+            "sha256": "30b317e3f9bc1b383e31ba1fc85f37a57aa35fc242bd916d5948d4423531ff5b"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.9258171319961548,
+            "sha256": "5456711c0e7bd872f3d7f27f5276405b526874ee12ea66cbad64fb0ef3947e31"
+          }
+        ]
+      },
+      "hybrid": {
+        "id": "12",
+        "source_sha256": "069a84b8044ed50a844638f894dee9a92cefceab1da5250c9fb8fd16529da1ea",
+        "final_sha256": "069a84b8044ed50a844638f894dee9a92cefceab1da5250c9fb8fd16529da1ea",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985203,
+        "slot": 3,
+        "tokens": 178,
+        "prompt": "A blue single-seat go-kart with a steering wheel in front of the seat and four wheels.",
+        "proposed": 8,
+        "attached": 5,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "steering",
+            "label": "方向盘",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到方向盘件或方向盘总成"
+          },
+          {
+            "key": "seat",
+            "label": "座位",
+            "matched": true,
+            "requested": 1,
+            "observed": 1,
+            "ids": [
+              21
+            ],
+            "note": "要求 1 个，识别到 1 个独立座椅件"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.21770204976201057,
+          "min_view_score": 0.08725900948047638,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 blue。",
+          "expected": "blue",
+          "expected_share": 0.9813998236190171,
+          "observed": "blue"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.08725900948047638,
+            "sha256": "9bf382e69f2f1bc8ff0bcb87156d56fcd5289b1cc0f8fde8c83d1e507e731278"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.3825919032096863,
+            "sha256": "fd10abfd88894553ec8a0c6a2451f1bc313cd5caa5eb681ef9107c42c61cc31c"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.22568047046661377,
+            "sha256": "ba80217bce94837d061df67cb20b50abe5b8e1b2af578286950426ebd7899ed4"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.17527681589126587,
+            "sha256": "b5a386f4588baef486767d6bb469181af5eb4a8e0806216e73568d9b7961c779"
+          }
+        ]
+      },
+      "guided": {
+        "id": "12",
+        "source_sha256": "67be46f7381ee09983370fc4fcdfb44092036d1dfa33c996bef0c10415574526",
+        "final_sha256": "67be46f7381ee09983370fc4fcdfb44092036d1dfa33c996bef0c10415574526",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985203,
+        "slot": 3,
+        "tokens": 245,
+        "prompt": "A blue single-seat go-kart with a steering wheel in front of the seat and four wheels.",
+        "fixed": 2,
+        "proposed": 12,
+        "attached": 12,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "steering",
+            "label": "方向盘",
+            "matched": true,
+            "requested": null,
+            "observed": null,
+            "ids": [
+              21
+            ],
+            "note": "识别到方向盘件或方向盘总成"
+          },
+          {
+            "key": "seat",
+            "label": "座位",
+            "matched": true,
+            "requested": 1,
+            "observed": 1,
+            "ids": [
+              20
+            ],
+            "note": "要求 1 个，识别到 1 个独立座椅件"
+          }
+        ],
+        "appearance": {
+          "status": "UNKNOWN",
+          "code": "APPEARANCE_VIEW_CONFLICT",
+          "reason": "不同视角的图文匹配分跨越指定阈值。",
+          "score": 0.4695611819624901,
+          "min_view_score": 0.19707176089286804,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 blue。",
+          "expected": "blue",
+          "expected_share": 0.7226715766861752,
+          "observed": "blue"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.5544030666351318,
+            "sha256": "ce0edeeb9ff2a1fdf10abd04a003fd8dd7b51c9967650c6e5b41ffd16c8c6604"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.19707176089286804,
+            "sha256": "c9c3cffa0d95b57bd5f79d28770ee899d7acf54414079a898d3ac3e210b9669e"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.4164809584617615,
+            "sha256": "b4cd2b40788845714d566693a8d1e72314cde36178f0ee3b4ba11cd205af2edc"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.710288941860199,
+            "sha256": "6de39d3a5331020d31d4ad1ad6bff78b94de67c59de737be138aead5c03b8685"
+          }
+        ]
+      }
+    },
+    {
+      "id": "13",
+      "prompt": "A white police car with a light bar on top and four black tires.",
+      "seed": 985204,
+      "slot": 0,
+      "bricknet": {
+        "id": "13",
+        "source_sha256": "459567f87f06462b803464d2bc5ee0d87881a8142123ee4168c7fdf10f0a47d7",
+        "final_sha256": "aaecdee5761779b07e5a4299a7b4f46916e0c600048f80e5d00f446537933091",
+        "original_checks": 6,
+        "final_checks": 7,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 2,
+        "operations": [
+          "DEDUPLICATE"
+        ],
+        "reverts": 0,
+        "reports": 2,
+        "unresolved": [
+          "static_collision",
+          "sweep",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A3",
+          "A4d",
+          "A4f"
+        ],
+        "seed": 985204,
+        "slot": 0,
+        "tokens": 1634,
+        "prompt": "A white police car with a light bar on top and four black tires."
+      },
+      "hybrid": {
+        "id": "13",
+        "source_sha256": "83f0319f709075eae4b06058e8a2f010d9fb2b6519903c0340775cca03a91a8d",
+        "final_sha256": "83f0319f709075eae4b06058e8a2f010d9fb2b6519903c0340775cca03a91a8d",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985204,
+        "slot": 0,
+        "tokens": 803,
+        "prompt": "A white police car with a light bar on top and four black tires.",
+        "proposed": 34,
+        "attached": 14,
+        "wheelbase_ldu": 120,
+        "details": [
+          {
+            "key": "lightbar",
+            "label": "警灯",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到并列的红蓝灯组"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.055536641739308834,
+          "min_view_score": 0.0359991230070591,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 white。",
+          "expected": "white",
+          "expected_share": 0.9177772147622667,
+          "observed": "white"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.05151865631341934,
+            "sha256": "ac6fddfdbb6b3c5b512db7d82f0cc884fb63ff7cb62c67002502b191ad26d1a5"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.0359991230070591,
+            "sha256": "7830a51e35ebd66d5aef100f5d9a289c1438c11373420e122c293b477365b8c8"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.07267236709594727,
+            "sha256": "9718ee83f38c974aaedd7f4dea4f435aa0d8cea4d1b93ede3fe3286b81936cda"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.06195642054080963,
+            "sha256": "e0307d40c8a88d6982004c93b0f055629c02e81fde465f61e92cc76edc1cce2a"
+          }
+        ]
+      },
+      "guided": {
+        "id": "13",
+        "seed": 985204,
+        "slot": 0,
+        "tokens": 1536,
+        "prompt": "A white police car with a light bar on top and four black tires.",
+        "fixed": 12,
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 120,
+        "error": "NO_EOS"
+      }
+    },
+    {
+      "id": "14",
+      "prompt": "A white police car with a light bar on top and four black tires.",
+      "seed": 985204,
+      "slot": 1,
+      "bricknet": {
+        "id": "14",
+        "source_sha256": "2f5c885c356bd417ce22cd1525ef3b54e9c601e9e6a2b24d11b085f30ea7ddde",
+        "final_sha256": "2f5c885c356bd417ce22cd1525ef3b54e9c601e9e6a2b24d11b085f30ea7ddde",
+        "original_checks": 6,
+        "final_checks": 6,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "wheel_count",
+          "sweep",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4d",
+          "B1"
+        ],
+        "seed": 985204,
+        "slot": 1,
+        "tokens": 286,
+        "prompt": "A white police car with a light bar on top and four black tires."
+      },
+      "hybrid": {
+        "id": "14",
+        "seed": 985204,
+        "slot": 1,
+        "tokens": 308,
+        "prompt": "A white police car with a light bar on top and four black tires.",
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 120,
+        "error": "INVALID_SEQUENCE"
+      },
+      "guided": {
+        "id": "14",
+        "seed": 985204,
+        "slot": 1,
+        "tokens": 363,
+        "prompt": "A white police car with a light bar on top and four black tires.",
+        "fixed": 12,
+        "proposed": 18,
+        "attached": 2,
+        "wheelbase_ldu": 120,
+        "error": "INSUFFICIENT_BODY"
+      }
+    },
+    {
+      "id": "15",
+      "prompt": "A white police car with a light bar on top and four black tires.",
+      "seed": 985204,
+      "slot": 2,
+      "bricknet": {
+        "id": "15",
+        "source_sha256": "b0bb4aa5381d9a0718b72e1ea7b967102ec6ed8b4c41a7fd425b4164f2572df0",
+        "final_sha256": "b0bb4aa5381d9a0718b72e1ea7b967102ec6ed8b4c41a7fd425b4164f2572df0",
+        "original_checks": 8,
+        "final_checks": 8,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4c",
+          "A4d"
+        ],
+        "seed": 985204,
+        "slot": 2,
+        "tokens": 814,
+        "prompt": "A white police car with a light bar on top and four black tires."
+      },
+      "hybrid": {
+        "id": "15",
+        "source_sha256": "48e198606bf4cc3408c3a411c504e180d46ea8578a96b24692adef12816248b1",
+        "final_sha256": "48e198606bf4cc3408c3a411c504e180d46ea8578a96b24692adef12816248b1",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985204,
+        "slot": 2,
+        "tokens": 318,
+        "prompt": "A white police car with a light bar on top and four black tires.",
+        "proposed": 16,
+        "attached": 8,
+        "wheelbase_ldu": 120,
+        "details": [
+          {
+            "key": "lightbar",
+            "label": "警灯",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到并列的红蓝灯组"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.021161548094823956,
+          "min_view_score": 0.004392217844724655,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 white。",
+          "expected": "white",
+          "expected_share": 0.8831004577210311,
+          "observed": "white"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.0130717558786273,
+            "sha256": "375bbc395eade14ae76342b73e79b9867af4ac5ee9ad4fbd35f83ca809bf5177"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.004392217844724655,
+            "sha256": "932a92a62156827b8de90998e4a4c58d48ea182ee833cdce0a06d64dad46081d"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.04310685023665428,
+            "sha256": "e9673b5b77ec34e9c6341a1ea071d3b057a909f0e8e43e1c80e529ba478b2cf8"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.02407536841928959,
+            "sha256": "e2311215109d37803aa0db2e25e8618f84b0a4a065e7cf21b4369969e6d42678"
+          }
+        ]
+      },
+      "guided": {
+        "id": "15",
+        "seed": 985204,
+        "slot": 2,
+        "tokens": 697,
+        "prompt": "A white police car with a light bar on top and four black tires.",
+        "fixed": 12,
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 120,
+        "error": "INVALID_SEQUENCE"
+      }
+    },
+    {
+      "id": "16",
+      "prompt": "A white police car with a light bar on top and four black tires.",
+      "seed": 985204,
+      "slot": 3,
+      "bricknet": {
+        "id": "16",
+        "source_sha256": "b5535023f6886a30831f5c9c69f75d519de41a3b4054147b1742dbfadfa4222e",
+        "final_sha256": "b5535023f6886a30831f5c9c69f75d519de41a3b4054147b1742dbfadfa4222e",
+        "original_checks": 4,
+        "final_checks": 4,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "alignment",
+          "mount",
+          "rotation",
+          "retention",
+          "sweep",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4d",
+          "A4f"
+        ],
+        "seed": 985204,
+        "slot": 3,
+        "tokens": 528,
+        "prompt": "A white police car with a light bar on top and four black tires."
+      },
+      "hybrid": {
+        "id": "16",
+        "source_sha256": "c0cc43f76eacfaa4bf91f47ce132664d48950fdc60601e8863721a2a6c58780e",
+        "final_sha256": "c0cc43f76eacfaa4bf91f47ce132664d48950fdc60601e8863721a2a6c58780e",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985204,
+        "slot": 3,
+        "tokens": 382,
+        "prompt": "A white police car with a light bar on top and four black tires.",
+        "proposed": 18,
+        "attached": 12,
+        "wheelbase_ldu": 120,
+        "details": [
+          {
+            "key": "lightbar",
+            "label": "警灯",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到并列的红蓝灯组"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.03981748269870877,
+          "min_view_score": 0.013921381905674934,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 white。",
+          "expected": "white",
+          "expected_share": 0.7782896338988554,
+          "observed": "white"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.03815310448408127,
+            "sha256": "301d056733a64bb2d57dd02ba5b1bc4792c29509aa7f2a8390154c865c54c611"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.05348500609397888,
+            "sha256": "917a867ea2f69bd8728adba04f93559600fb71d45d2f6dfd9e922b704098d70f"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.053710438311100006,
+            "sha256": "8b2cd5f8e4ab8316b37d1b701abf08ed2004cde5c26ed90d6a6f5a0978576581"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.013921381905674934,
+            "sha256": "62024381eebcc3f32e67dfd3c7c16bc10b643685368a4fb673f3cd40670c29a4"
+          }
+        ]
+      },
+      "guided": {
+        "id": "16",
+        "seed": 985204,
+        "slot": 3,
+        "tokens": 387,
+        "prompt": "A white police car with a light bar on top and four black tires.",
+        "fixed": 12,
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 120,
+        "error": "INVALID_SEQUENCE"
+      }
+    },
+    {
+      "id": "17",
+      "prompt": "A red sports car with a black rear spoiler and four wheels.",
+      "seed": 985205,
+      "slot": 0,
+      "bricknet": {
+        "id": "17",
+        "source_sha256": "7850c16854aff7bdf43ade7e8c2207ce7535b571506f3a899440acea08c145b8",
+        "final_sha256": "ef6eb061818ce4f3f990b1aa7c395216dbb992564ddc61d77c7d89e8e367a784",
+        "original_checks": 7,
+        "final_checks": 8,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 2,
+        "operations": [
+          "DEDUPLICATE"
+        ],
+        "reverts": 0,
+        "reports": 2,
+        "unresolved": [
+          "static_collision",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A3",
+          "A4d"
+        ],
+        "seed": 985205,
+        "slot": 0,
+        "tokens": 1066,
+        "prompt": "A red sports car with a black rear spoiler and four wheels."
+      },
+      "hybrid": {
+        "id": "17",
+        "seed": 985205,
+        "slot": 0,
+        "tokens": 167,
+        "prompt": "A red sports car with a black rear spoiler and four wheels.",
+        "proposed": 7,
+        "attached": 0,
+        "wheelbase_ldu": 80,
+        "error": "INSUFFICIENT_BODY"
+      },
+      "guided": {
+        "id": "17",
+        "source_sha256": "2407575a4b823076d68bb9f8a900654680c3a2de62706c7034993acaf28cfbf2",
+        "final_sha256": "2407575a4b823076d68bb9f8a900654680c3a2de62706c7034993acaf28cfbf2",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985205,
+        "slot": 0,
+        "tokens": 279,
+        "prompt": "A red sports car with a black rear spoiler and four wheels.",
+        "fixed": 5,
+        "proposed": 13,
+        "attached": 12,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "spoiler",
+            "label": "尾翼",
+            "matched": true,
+            "requested": null,
+            "observed": null,
+            "ids": [
+              23,
+              24,
+              21,
+              22,
+              20
+            ],
+            "note": "识别到双支座与架高横板"
+          }
+        ],
+        "appearance": {
+          "status": "UNKNOWN",
+          "code": "APPEARANCE_VIEW_CONFLICT",
+          "reason": "不同视角的图文匹配分跨越指定阈值。",
+          "score": 0.47114094346761703,
+          "min_view_score": 0.3158084750175476,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "FAIL",
+          "code": "BODY_COLOR_MISMATCH",
+          "reason": "要求 red，可见车身主色为 black。",
+          "expected": "red",
+          "expected_share": 0.24956291159158459,
+          "observed": "black"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.4305826723575592,
+            "sha256": "25ac9d7fd9b5f9769b0591d9a8a4145266833db235e6155a823ce3ea2c83aa22"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.40871042013168335,
+            "sha256": "454ebf533af9dc3a426ffd78824c521d72aec8e9e57791d9f59390828cb93f2d"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.3158084750175476,
+            "sha256": "99fb1727421e9b0b42701a41b1fa15d5addd2235a320afa772682b3517f46a3f"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.729462206363678,
+            "sha256": "e252a64be19e143c10e86e9405ab968db7afa7e994e84a18349c6422c97137f1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "18",
+      "prompt": "A red sports car with a black rear spoiler and four wheels.",
+      "seed": 985205,
+      "slot": 1,
+      "bricknet": {
+        "id": "18",
+        "source_sha256": "0eea99ebdd5c50dcb7fa3d7bdd120199eba1ce528645b4366eb50ac713cca17b",
+        "final_sha256": "0eea99ebdd5c50dcb7fa3d7bdd120199eba1ce528645b4366eb50ac713cca17b",
+        "original_checks": 7,
+        "final_checks": 7,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "wheel_count",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4c",
+          "A4d",
+          "B1"
+        ],
+        "seed": 985205,
+        "slot": 1,
+        "tokens": 365,
+        "prompt": "A red sports car with a black rear spoiler and four wheels."
+      },
+      "hybrid": {
+        "id": "18",
+        "seed": 985205,
+        "slot": 1,
+        "tokens": 1536,
+        "prompt": "A red sports car with a black rear spoiler and four wheels.",
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 80,
+        "error": "NO_EOS"
+      },
+      "guided": {
+        "id": "18",
+        "source_sha256": "af045f2adb2889a3f741aef1cec1d63afa5cc304a5643a27eebe530d49cd698a",
+        "final_sha256": "af045f2adb2889a3f741aef1cec1d63afa5cc304a5643a27eebe530d49cd698a",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985205,
+        "slot": 1,
+        "tokens": 641,
+        "prompt": "A red sports car with a black rear spoiler and four wheels.",
+        "fixed": 5,
+        "proposed": 31,
+        "attached": 18,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "spoiler",
+            "label": "尾翼",
+            "matched": true,
+            "requested": null,
+            "observed": null,
+            "ids": [
+              23,
+              24,
+              21,
+              22,
+              20
+            ],
+            "note": "识别到双支座与架高横板"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.22443464305251837,
+          "min_view_score": 0.05915958806872368,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "FAIL",
+          "code": "BODY_COLOR_MISMATCH",
+          "reason": "要求 red，可见车身主色为 black。",
+          "expected": "red",
+          "expected_share": 0.23079255811132507,
+          "observed": "black"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.21220843493938446,
+            "sha256": "b5756c29d1bcf5447c4a3878178b9e19939f09e524c40d81849b913e81856011"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.18280446529388428,
+            "sha256": "2aebe971b6a0231615115f181382b4e3cb229b43023accfadea1386d6bf1ea9d"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.05915958806872368,
+            "sha256": "5020f0c28496e1a487061fea9681767b7271d6042d569a7b1b7f2973d1aaa35d"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.44356608390808105,
+            "sha256": "da99c28ae87358e998a0067e9f4a0c059e548bd43f472e600fc33e53ffc09033"
+          }
+        ]
+      }
+    },
+    {
+      "id": "19",
+      "prompt": "A red sports car with a black rear spoiler and four wheels.",
+      "seed": 985205,
+      "slot": 2,
+      "bricknet": {
+        "id": "19",
+        "source_sha256": "8e4777963a403bfa41559f64a0c57c029d31c266f4f228385b9add6f162479df",
+        "final_sha256": "8e4777963a403bfa41559f64a0c57c029d31c266f4f228385b9add6f162479df",
+        "original_checks": 7,
+        "final_checks": 7,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "sweep",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4d",
+          "A4f"
+        ],
+        "seed": 985205,
+        "slot": 2,
+        "tokens": 1267,
+        "prompt": "A red sports car with a black rear spoiler and four wheels."
+      },
+      "hybrid": {
+        "id": "19",
+        "source_sha256": "5bb0955debcd2f5a243df52f334a968ed944753b2fac651c891eaa951d1aa16e",
+        "final_sha256": "5bb0955debcd2f5a243df52f334a968ed944753b2fac651c891eaa951d1aa16e",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985205,
+        "slot": 2,
+        "tokens": 347,
+        "prompt": "A red sports car with a black rear spoiler and four wheels.",
+        "proposed": 16,
+        "attached": 10,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "spoiler",
+            "label": "尾翼",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到双支座与架高横板"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.02392125758342445,
+          "min_view_score": 0.007831738330423832,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "FAIL",
+          "code": "BODY_COLOR_MISMATCH",
+          "reason": "要求 red，可见车身主色为 black。",
+          "expected": "red",
+          "expected_share": 0.14408090215634828,
+          "observed": "black"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.007831738330423832,
+            "sha256": "4079b23ebefaca15077e28142c6575a0d71dc8d51932e6853f12479e3224b537"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.013703662902116776,
+            "sha256": "91d57568f6d0a130555c831e26e9453ab5f7ac5282f9ae75ae8581af5d40649d"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.05474438518285751,
+            "sha256": "80df0047e78134af77fa828d9d8d6b2364dd90763915a145660d1bb192e51c7c"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.019405243918299675,
+            "sha256": "544c3af7a97590152c1916ddc5fa0e40a6f4fbd5825a37cc97bb2c929c62cb63"
+          }
+        ]
+      },
+      "guided": {
+        "id": "19",
+        "seed": 985205,
+        "slot": 2,
+        "tokens": 1536,
+        "prompt": "A red sports car with a black rear spoiler and four wheels.",
+        "fixed": 5,
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 80,
+        "error": "NO_EOS"
+      }
+    },
+    {
+      "id": "20",
+      "prompt": "A red sports car with a black rear spoiler and four wheels.",
+      "seed": 985205,
+      "slot": 3,
+      "bricknet": {
+        "id": "20",
+        "source_sha256": "4c38413f3cc123bddfc401ee4a1c60b59e6a1be4b684a0852c399a3a6956ed98",
+        "final_sha256": "2b4dbe53fad98aac87d3dde300b70ed5c196b50651721108e21866672b676d91",
+        "original_checks": 6,
+        "final_checks": 7,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 2,
+        "operations": [
+          "DEDUPLICATE"
+        ],
+        "reverts": 0,
+        "reports": 2,
+        "unresolved": [
+          "static_collision",
+          "mount",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A3",
+          "A4d"
+        ],
+        "seed": 985205,
+        "slot": 3,
+        "tokens": 1287,
+        "prompt": "A red sports car with a black rear spoiler and four wheels."
+      },
+      "hybrid": {
+        "id": "20",
+        "seed": 985205,
+        "slot": 3,
+        "tokens": 1536,
+        "prompt": "A red sports car with a black rear spoiler and four wheels.",
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 80,
+        "error": "NO_EOS"
+      },
+      "guided": {
+        "id": "20",
+        "seed": 985205,
+        "slot": 3,
+        "tokens": 950,
+        "prompt": "A red sports car with a black rear spoiler and four wheels.",
+        "fixed": 5,
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 80,
+        "error": "INVALID_SEQUENCE"
+      }
+    },
+    {
+      "id": "21",
+      "prompt": "A yellow sedan with a black roof, a clear windshield and four black tires.",
+      "seed": 985206,
+      "slot": 0,
+      "bricknet": {
+        "id": "21",
+        "source_sha256": "c9b61ccdaa3a5979212c8f68225f9af411548023c10c9934fcbd14629d929d50",
+        "final_sha256": "c9b61ccdaa3a5979212c8f68225f9af411548023c10c9934fcbd14629d929d50",
+        "original_checks": 7,
+        "final_checks": 7,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "sweep",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4b",
+          "A4d",
+          "A4f"
+        ],
+        "seed": 985206,
+        "slot": 0,
+        "tokens": 860,
+        "prompt": "A yellow sedan with a black roof, a clear windshield and four black tires."
+      },
+      "hybrid": {
+        "id": "21",
+        "source_sha256": "bcff2cc2fa0bc473cc5200b472d8eaaf344e310f7464929ea4c33305d63cbe2a",
+        "final_sha256": "bcff2cc2fa0bc473cc5200b472d8eaaf344e310f7464929ea4c33305d63cbe2a",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985206,
+        "slot": 0,
+        "tokens": 236,
+        "prompt": "A yellow sedan with a black roof, a clear windshield and four black tires.",
+        "proposed": 13,
+        "attached": 7,
+        "wheelbase_ldu": 120,
+        "details": [
+          {
+            "key": "screen",
+            "label": "挡风玻璃",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到透明色风挡件"
+          },
+          {
+            "key": "roof",
+            "label": "车顶",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到指定颜色的车顶板组合"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.2988184876739979,
+          "min_view_score": 0.10433651506900787,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "FAIL",
+          "code": "BODY_COLOR_MISMATCH",
+          "reason": "要求 yellow，可见车身主色为 black。",
+          "expected": "yellow",
+          "expected_share": 0.20622901847113978,
+          "observed": "black"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.2738231122493744,
+            "sha256": "e72b02558ebbf90ac5df473c85698fad44c7816dbd8da902de88b9fc1dbb9fb1"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.10433651506900787,
+            "sha256": "3fb7409083d22d2ab37d4ceac5dda7f3c43f5fc10722eb823a2841db10263c41"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.4393629729747772,
+            "sha256": "be6264abfaccba46d577c5580498519a69af85be5073af0be5b0e5900e74872c"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.37775135040283203,
+            "sha256": "42f00544dd2e302c89d7ba2f1ccfd777456095f4d1ec361465fbfee960886ca6"
+          }
+        ]
+      },
+      "guided": {
+        "id": "21",
+        "seed": 985206,
+        "slot": 0,
+        "tokens": 77,
+        "prompt": "A yellow sedan with a black roof, a clear windshield and four black tires.",
+        "fixed": 10,
+        "proposed": 4,
+        "attached": 3,
+        "wheelbase_ldu": 120,
+        "error": "INSUFFICIENT_BODY"
+      }
+    },
+    {
+      "id": "22",
+      "prompt": "A yellow sedan with a black roof, a clear windshield and four black tires.",
+      "seed": 985206,
+      "slot": 1,
+      "bricknet": {
+        "id": "22",
+        "source_sha256": "a3ce4d6d9c8d0613b3f0d45889946cc5d43c064abcdab276a4e29308cb80d221",
+        "final_sha256": "a3ce4d6d9c8d0613b3f0d45889946cc5d43c064abcdab276a4e29308cb80d221",
+        "original_checks": 8,
+        "final_checks": 8,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4d"
+        ],
+        "seed": 985206,
+        "slot": 1,
+        "tokens": 926,
+        "prompt": "A yellow sedan with a black roof, a clear windshield and four black tires."
+      },
+      "hybrid": {
+        "id": "22",
+        "seed": 985206,
+        "slot": 1,
+        "tokens": 293,
+        "prompt": "A yellow sedan with a black roof, a clear windshield and four black tires.",
+        "proposed": 15,
+        "attached": 0,
+        "wheelbase_ldu": 120,
+        "error": "INSUFFICIENT_BODY"
+      },
+      "guided": {
+        "id": "22",
+        "seed": 985206,
+        "slot": 1,
+        "tokens": 175,
+        "prompt": "A yellow sedan with a black roof, a clear windshield and four black tires.",
+        "fixed": 10,
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 120,
+        "error": "INVALID_SEQUENCE"
+      }
+    },
+    {
+      "id": "23",
+      "prompt": "A yellow sedan with a black roof, a clear windshield and four black tires.",
+      "seed": 985206,
+      "slot": 2,
+      "bricknet": {
+        "id": "23",
+        "source_sha256": "cb843ad884f69eb7b75f06812e3cb6f34c573989973d728601b4cb90cf65997b",
+        "final_sha256": "cb843ad884f69eb7b75f06812e3cb6f34c573989973d728601b4cb90cf65997b",
+        "original_checks": 4,
+        "final_checks": 4,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "alignment",
+          "mount",
+          "rotation",
+          "retention",
+          "sweep",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4c",
+          "A4d"
+        ],
+        "seed": 985206,
+        "slot": 2,
+        "tokens": 787,
+        "prompt": "A yellow sedan with a black roof, a clear windshield and four black tires."
+      },
+      "hybrid": {
+        "id": "23",
+        "seed": 985206,
+        "slot": 2,
+        "tokens": 285,
+        "prompt": "A yellow sedan with a black roof, a clear windshield and four black tires.",
+        "proposed": 13,
+        "attached": 0,
+        "wheelbase_ldu": 120,
+        "error": "INSUFFICIENT_BODY"
+      },
+      "guided": {
+        "id": "23",
+        "seed": 985206,
+        "slot": 2,
+        "tokens": 112,
+        "prompt": "A yellow sedan with a black roof, a clear windshield and four black tires.",
+        "fixed": 10,
+        "proposed": 6,
+        "attached": 1,
+        "wheelbase_ldu": 120,
+        "error": "INSUFFICIENT_BODY"
+      }
+    },
+    {
+      "id": "24",
+      "prompt": "A yellow sedan with a black roof, a clear windshield and four black tires.",
+      "seed": 985206,
+      "slot": 3,
+      "bricknet": {
+        "id": "24",
+        "source_sha256": "f2933fb59a5b5cd09f01b1e6933928d0ffa22965c169a9a2728b3718b3b655fb",
+        "final_sha256": "f2933fb59a5b5cd09f01b1e6933928d0ffa22965c169a9a2728b3718b3b655fb",
+        "original_checks": 3,
+        "final_checks": 3,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "wheel_count",
+          "alignment",
+          "mount",
+          "rotation",
+          "retention",
+          "sweep",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4d",
+          "B1"
+        ],
+        "seed": 985206,
+        "slot": 3,
+        "tokens": 704,
+        "prompt": "A yellow sedan with a black roof, a clear windshield and four black tires."
+      },
+      "hybrid": {
+        "id": "24",
+        "source_sha256": "986b55073665429cfd4c0fb386c818bdfe251cbdc16d5930a7f94c0282e33f6f",
+        "final_sha256": "986b55073665429cfd4c0fb386c818bdfe251cbdc16d5930a7f94c0282e33f6f",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985206,
+        "slot": 3,
+        "tokens": 170,
+        "prompt": "A yellow sedan with a black roof, a clear windshield and four black tires.",
+        "proposed": 9,
+        "attached": 7,
+        "wheelbase_ldu": 120,
+        "details": [
+          {
+            "key": "screen",
+            "label": "挡风玻璃",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到透明色风挡件"
+          },
+          {
+            "key": "roof",
+            "label": "车顶",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到指定颜色的车顶板组合"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.244807381182909,
+          "min_view_score": 0.14646334946155548,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 yellow。",
+          "expected": "yellow",
+          "expected_share": 0.719410368353779,
+          "observed": "yellow"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.28807324171066284,
+            "sha256": "4493cd7a737ccb656fb9592272260e33e478a70697e97653b6889bcd8fff0290"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.14646334946155548,
+            "sha256": "d13c7f643bc3f2d9de51a4233ca9655821b210650bf987453fe91c695c03010b"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.2574176490306854,
+            "sha256": "38dd5b7b19bb8f53211746a829d7fe6fbce3a061163f8f9d4b2bfc9df113b168"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.2872752845287323,
+            "sha256": "e75775af2a6a7eb78d43703adcf34afdeeef1844e1af280a7e097b1bfa50310b"
+          }
+        ]
+      },
+      "guided": {
+        "id": "24",
+        "seed": 985206,
+        "slot": 3,
+        "tokens": 1001,
+        "prompt": "A yellow sedan with a black roof, a clear windshield and four black tires.",
+        "fixed": 10,
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 120,
+        "error": "INVALID_SEQUENCE"
+      }
+    },
+    {
+      "id": "25",
+      "prompt": "A green pickup truck with an open cargo bed behind the cab and four wheels.",
+      "seed": 985207,
+      "slot": 0,
+      "bricknet": {
+        "id": "25",
+        "source_sha256": "feac3b198da9a97752a39cb888351d80c3789a1101502bf3b80f354865d7004c",
+        "final_sha256": "feac3b198da9a97752a39cb888351d80c3789a1101502bf3b80f354865d7004c",
+        "original_checks": 8,
+        "final_checks": 8,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4d"
+        ],
+        "seed": 985207,
+        "slot": 0,
+        "tokens": 712,
+        "prompt": "A green pickup truck with an open cargo bed behind the cab and four wheels."
+      },
+      "hybrid": {
+        "id": "25",
+        "seed": 985207,
+        "slot": 0,
+        "tokens": 1536,
+        "prompt": "A green pickup truck with an open cargo bed behind the cab and four wheels.",
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 80,
+        "error": "NO_EOS"
+      },
+      "guided": {
+        "id": "25",
+        "seed": 985207,
+        "slot": 0,
+        "tokens": 141,
+        "prompt": "A green pickup truck with an open cargo bed behind the cab and four wheels.",
+        "fixed": 9,
+        "proposed": 7,
+        "attached": 1,
+        "wheelbase_ldu": 80,
+        "error": "INSUFFICIENT_BODY"
+      }
+    },
+    {
+      "id": "26",
+      "prompt": "A green pickup truck with an open cargo bed behind the cab and four wheels.",
+      "seed": 985207,
+      "slot": 1,
+      "bricknet": {
+        "id": "26",
+        "source_sha256": "011c9f808e0ccea7679f47532dbdc5e607b4a258f6ad76f17b56c3cf8745b1fa",
+        "final_sha256": "011c9f808e0ccea7679f47532dbdc5e607b4a258f6ad76f17b56c3cf8745b1fa",
+        "original_checks": 8,
+        "final_checks": 8,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4c",
+          "A4d"
+        ],
+        "seed": 985207,
+        "slot": 1,
+        "tokens": 824,
+        "prompt": "A green pickup truck with an open cargo bed behind the cab and four wheels."
+      },
+      "hybrid": {
+        "id": "26",
+        "seed": 985207,
+        "slot": 1,
+        "tokens": 1536,
+        "prompt": "A green pickup truck with an open cargo bed behind the cab and four wheels.",
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 80,
+        "error": "NO_EOS"
+      },
+      "guided": {
+        "id": "26",
+        "source_sha256": "8e2a5821f8e455195a09154fe96e55b60228dcd177c03d6d226ce6a2b8ebf0e7",
+        "final_sha256": "8e2a5821f8e455195a09154fe96e55b60228dcd177c03d6d226ce6a2b8ebf0e7",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985207,
+        "slot": 1,
+        "tokens": 749,
+        "prompt": "A green pickup truck with an open cargo bed behind the cab and four wheels.",
+        "fixed": 9,
+        "proposed": 40,
+        "attached": 4,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "bed",
+            "label": "货斗",
+            "matched": true,
+            "requested": null,
+            "observed": null,
+            "ids": [
+              26,
+              28,
+              25,
+              24,
+              21,
+              20
+            ],
+            "note": "识别到带底板的四面围栏和中间开口"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.2882496565580368,
+          "min_view_score": 0.1439562439918518,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 green。",
+          "expected": "green",
+          "expected_share": 0.8860255375056454,
+          "observed": "green"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.1439562439918518,
+            "sha256": "33d543c97ae35af6b352663002e2d08576e046fd4620d7091adc24b2543baecb"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.3188785910606384,
+            "sha256": "6bada2c2dec1f2e59d4d16311b3cbaab42ca7ed9647f83bbcedc26b1053a9181"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.3073979914188385,
+            "sha256": "eae05cc0d03f93bb7ecb1cb89b102497f4e398f23268ed2a420b91a5ae5df5ff"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.3827657997608185,
+            "sha256": "3d24d1f19de470c62a2f7905471e14da46d999c29c8c1fbc6dd5355820c26265"
+          }
+        ]
+      }
+    },
+    {
+      "id": "27",
+      "prompt": "A green pickup truck with an open cargo bed behind the cab and four wheels.",
+      "seed": 985207,
+      "slot": 2,
+      "bricknet": {
+        "id": "27",
+        "source_sha256": "36392d09c66e39598bcd220d6f570438f615f4e47ece45bea3e45f57c2127508",
+        "final_sha256": "36392d09c66e39598bcd220d6f570438f615f4e47ece45bea3e45f57c2127508",
+        "original_checks": 3,
+        "final_checks": 3,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "wheel_count",
+          "alignment",
+          "mount",
+          "rotation",
+          "retention",
+          "sweep",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4d",
+          "B1"
+        ],
+        "seed": 985207,
+        "slot": 2,
+        "tokens": 347,
+        "prompt": "A green pickup truck with an open cargo bed behind the cab and four wheels."
+      },
+      "hybrid": {
+        "id": "27",
+        "source_sha256": "c6cb434d4f63aa084b0efecf0ac996a3dba49061eafe44119ce520af1cf845b6",
+        "final_sha256": "c6cb434d4f63aa084b0efecf0ac996a3dba49061eafe44119ce520af1cf845b6",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985207,
+        "slot": 2,
+        "tokens": 915,
+        "prompt": "A green pickup truck with an open cargo bed behind the cab and four wheels.",
+        "proposed": 39,
+        "attached": 17,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "bed",
+            "label": "货斗",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到带底板的四面围栏和中间开口"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.06330801174044609,
+          "min_view_score": 0.04147933050990105,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "FAIL",
+          "code": "BODY_COLOR_MISMATCH",
+          "reason": "要求 green，可见车身主色为 grey。",
+          "expected": "green",
+          "expected_share": 0.17932464686778574,
+          "observed": "grey"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.08066803961992264,
+            "sha256": "4922892d203b6b42190834dbfe3a5626b80ead74383aa10ead56f58300360de9"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.04147933050990105,
+            "sha256": "d6306a323656dac1fa59f724fa8d5c8f145eb2fd71cd7be76b752f6d5334e4c7"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.07449913769960403,
+            "sha256": "044c0003171b0488dc3b4bc13082d8528c724a67fd41fecdd1d0b02d9a4c296f"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.056585539132356644,
+            "sha256": "a4fde5e47f11833b48921f8b33632188642af2b3e7ae9d8a0161704a1c258fc0"
+          }
+        ]
+      },
+      "guided": {
+        "id": "27",
+        "seed": 985207,
+        "slot": 2,
+        "tokens": 176,
+        "prompt": "A green pickup truck with an open cargo bed behind the cab and four wheels.",
+        "fixed": 9,
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 80,
+        "error": "INVALID_SEQUENCE"
+      }
+    },
+    {
+      "id": "28",
+      "prompt": "A green pickup truck with an open cargo bed behind the cab and four wheels.",
+      "seed": 985207,
+      "slot": 3,
+      "bricknet": {
+        "id": "28",
+        "source_sha256": "dc1f2a0b989f90cb1c380804159b5c3065a7826e8a8b8102beb73c44f9f961d3",
+        "final_sha256": "58d07ef23d665c27706c552ec4c042513142e5679eb81373b78e510c0b1fa397",
+        "original_checks": 2,
+        "final_checks": 3,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 2,
+        "operations": [
+          "DEDUPLICATE"
+        ],
+        "reverts": 0,
+        "reports": 2,
+        "unresolved": [
+          "static_collision",
+          "wheel_count",
+          "alignment",
+          "mount",
+          "rotation",
+          "retention",
+          "sweep",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A3",
+          "A4d",
+          "B1"
+        ],
+        "seed": 985207,
+        "slot": 3,
+        "tokens": 890,
+        "prompt": "A green pickup truck with an open cargo bed behind the cab and four wheels."
+      },
+      "hybrid": {
+        "id": "28",
+        "source_sha256": "f4cad794adca753208df4a689fa1ddfbb642216c4db2cd3af3ca27029258a9b2",
+        "final_sha256": "f4cad794adca753208df4a689fa1ddfbb642216c4db2cd3af3ca27029258a9b2",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985207,
+        "slot": 3,
+        "tokens": 236,
+        "prompt": "A green pickup truck with an open cargo bed behind the cab and four wheels.",
+        "proposed": 13,
+        "attached": 7,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "bed",
+            "label": "货斗",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到带底板的四面围栏和中间开口"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.016452037962153554,
+          "min_view_score": 0.012047046795487404,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 green。",
+          "expected": "green",
+          "expected_share": 0.8602860080381344,
+          "observed": "green"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.022273141890764236,
+            "sha256": "3cb81828ddb6c3589dcc0e46fff8623e30cdc9ec0429ffedea4335cad54b699e"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.015000847168266773,
+            "sha256": "81710d4bcfc86be033f1e0d4a8613157bbb994eb6dde205e5a399567779c8f30"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.016487115994095802,
+            "sha256": "072441efe1a7764b74608ba7ab85b5b1274604af46d95f00110109dacbf61a93"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.012047046795487404,
+            "sha256": "5d0be9a50e164b14f3fd0d69f7aad563ccba972938f6f11e5362f5b527271279"
+          }
+        ]
+      },
+      "guided": {
+        "id": "28",
+        "seed": 985207,
+        "slot": 3,
+        "tokens": 501,
+        "prompt": "A green pickup truck with an open cargo bed behind the cab and four wheels.",
+        "fixed": 9,
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 80,
+        "error": "INVALID_SEQUENCE"
+      }
+    },
+    {
+      "id": "29",
+      "prompt": "A blue single-seat go-kart with a steering wheel in front of the seat and four wheels.",
+      "seed": 985208,
+      "slot": 0,
+      "bricknet": {
+        "id": "29",
+        "source_sha256": "cf9a0b93412636f019254ecb7007b5ba129525b91f253d88ca5f68aaf801c575",
+        "final_sha256": "cf9a0b93412636f019254ecb7007b5ba129525b91f253d88ca5f68aaf801c575",
+        "original_checks": 3,
+        "final_checks": 3,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "wheel_count",
+          "alignment",
+          "mount",
+          "rotation",
+          "retention",
+          "sweep",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4d",
+          "B1"
+        ],
+        "seed": 985208,
+        "slot": 0,
+        "tokens": 262,
+        "prompt": "A blue single-seat go-kart with a steering wheel in front of the seat and four wheels."
+      },
+      "hybrid": {
+        "id": "29",
+        "seed": 985208,
+        "slot": 0,
+        "tokens": 138,
+        "prompt": "A blue single-seat go-kart with a steering wheel in front of the seat and four wheels.",
+        "proposed": 6,
+        "attached": 0,
+        "wheelbase_ldu": 120,
+        "error": "INSUFFICIENT_BODY"
+      },
+      "guided": {
+        "id": "29",
+        "seed": 985208,
+        "slot": 0,
+        "tokens": 250,
+        "prompt": "A blue single-seat go-kart with a steering wheel in front of the seat and four wheels.",
+        "fixed": 2,
+        "proposed": 11,
+        "attached": 3,
+        "wheelbase_ldu": 120,
+        "error": "INSUFFICIENT_BODY"
+      }
+    },
+    {
+      "id": "30",
+      "prompt": "A blue single-seat go-kart with a steering wheel in front of the seat and four wheels.",
+      "seed": 985208,
+      "slot": 1,
+      "bricknet": {
+        "id": "30",
+        "source_sha256": "620ba7aaac296f104119ca14a37126cc7c0016469f0be5c406e41550d9d96407",
+        "final_sha256": "620ba7aaac296f104119ca14a37126cc7c0016469f0be5c406e41550d9d96407",
+        "original_checks": 8,
+        "final_checks": 8,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4c",
+          "A4d"
+        ],
+        "seed": 985208,
+        "slot": 1,
+        "tokens": 919,
+        "prompt": "A blue single-seat go-kart with a steering wheel in front of the seat and four wheels."
+      },
+      "hybrid": {
+        "id": "30",
+        "source_sha256": "b96d06778421230181661a8c8d1b58ff2b7ba6d62678adb5fe636941519844bc",
+        "final_sha256": "b96d06778421230181661a8c8d1b58ff2b7ba6d62678adb5fe636941519844bc",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985208,
+        "slot": 1,
+        "tokens": 361,
+        "prompt": "A blue single-seat go-kart with a steering wheel in front of the seat and four wheels.",
+        "proposed": 14,
+        "attached": 4,
+        "wheelbase_ldu": 120,
+        "details": [
+          {
+            "key": "steering",
+            "label": "方向盘",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到方向盘件或方向盘总成"
+          },
+          {
+            "key": "seat",
+            "label": "座位",
+            "matched": true,
+            "requested": 1,
+            "observed": 1,
+            "ids": [
+              20
+            ],
+            "note": "要求 1 个，识别到 1 个独立座椅件"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.30000973120331764,
+          "min_view_score": 0.22112050652503967,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 blue。",
+          "expected": "blue",
+          "expected_share": 0.9053719609841316,
+          "observed": "blue"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.22112050652503967,
+            "sha256": "26b347b989092b3be2221d5b7ce11c8aa68c9e69ab15bdc9c636b2ba7396e876"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.23361311852931976,
+            "sha256": "ecdef22d5bfcf6bf6ea70a34cb19cb1a5ee4d1c3217cced31282dca67a3e0039"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.32151615619659424,
+            "sha256": "bad74812adbffaea7b7876e48a544caeb8d845adffafee00515be3dcaaa333cc"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.4237891435623169,
+            "sha256": "b4d74865f7bf7de1449e3983c8f0e3e485c48e73337a1fa28ee6cc882517cb72"
+          }
+        ]
+      },
+      "guided": {
+        "id": "30",
+        "seed": 985208,
+        "slot": 1,
+        "tokens": 127,
+        "prompt": "A blue single-seat go-kart with a steering wheel in front of the seat and four wheels.",
+        "fixed": 2,
+        "proposed": 6,
+        "attached": 0,
+        "wheelbase_ldu": 120,
+        "error": "INSUFFICIENT_BODY"
+      }
+    },
+    {
+      "id": "31",
+      "prompt": "A blue single-seat go-kart with a steering wheel in front of the seat and four wheels.",
+      "seed": 985208,
+      "slot": 2,
+      "bricknet": {
+        "id": "31",
+        "source_sha256": "7e4fdba8f5b415a2129e754aefc763cc3ab7eb75d342382bfd37092c5702250d",
+        "final_sha256": "7e4fdba8f5b415a2129e754aefc763cc3ab7eb75d342382bfd37092c5702250d",
+        "original_checks": 9,
+        "final_checks": 9,
+        "original": "INCOMPLETE",
+        "final": "INCOMPLETE",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [],
+        "seed": 985208,
+        "slot": 2,
+        "tokens": 595,
+        "prompt": "A blue single-seat go-kart with a steering wheel in front of the seat and four wheels."
+      },
+      "hybrid": {
+        "id": "31",
+        "seed": 985208,
+        "slot": 2,
+        "tokens": 183,
+        "prompt": "A blue single-seat go-kart with a steering wheel in front of the seat and four wheels.",
+        "proposed": 8,
+        "attached": 0,
+        "wheelbase_ldu": 120,
+        "error": "INSUFFICIENT_BODY"
+      },
+      "guided": {
+        "id": "31",
+        "seed": 985208,
+        "slot": 2,
+        "tokens": 171,
+        "prompt": "A blue single-seat go-kart with a steering wheel in front of the seat and four wheels.",
+        "fixed": 2,
+        "proposed": 8,
+        "attached": 0,
+        "wheelbase_ldu": 120,
+        "error": "INSUFFICIENT_BODY"
+      }
+    },
+    {
+      "id": "32",
+      "prompt": "A blue single-seat go-kart with a steering wheel in front of the seat and four wheels.",
+      "seed": 985208,
+      "slot": 3,
+      "bricknet": {
+        "id": "32",
+        "source_sha256": "6205e289d649b7c7a55ae5467cdf10740298c181b073c5d278716027375660e5",
+        "final_sha256": "6205e289d649b7c7a55ae5467cdf10740298c181b073c5d278716027375660e5",
+        "original_checks": 7,
+        "final_checks": 7,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "sweep",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4d",
+          "A4f"
+        ],
+        "seed": 985208,
+        "slot": 3,
+        "tokens": 642,
+        "prompt": "A blue single-seat go-kart with a steering wheel in front of the seat and four wheels."
+      },
+      "hybrid": {
+        "id": "32",
+        "source_sha256": "3fc58441b413c2ffd500a4e725474ec4e6e07d856b07e024d65f18458e4b872e",
+        "final_sha256": "3fc58441b413c2ffd500a4e725474ec4e6e07d856b07e024d65f18458e4b872e",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985208,
+        "slot": 3,
+        "tokens": 196,
+        "prompt": "A blue single-seat go-kart with a steering wheel in front of the seat and four wheels.",
+        "proposed": 10,
+        "attached": 4,
+        "wheelbase_ldu": 120,
+        "details": [
+          {
+            "key": "steering",
+            "label": "方向盘",
+            "matched": true,
+            "requested": null,
+            "observed": null,
+            "ids": [
+              20
+            ],
+            "note": "识别到方向盘件或方向盘总成"
+          },
+          {
+            "key": "seat",
+            "label": "座位",
+            "matched": false,
+            "requested": 1,
+            "observed": 3,
+            "ids": [
+              21,
+              22,
+              23
+            ],
+            "note": "要求 1 个，识别到 3 个独立座椅件"
+          }
+        ],
+        "appearance": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "各视角的图文匹配分均达到指定阈值。",
+          "score": 0.7345579266548157,
+          "min_view_score": 0.5301713943481445,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 blue。",
+          "expected": "blue",
+          "expected_share": 0.8858118361153262,
+          "observed": "blue"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.7466816306114197,
+            "sha256": "77fdead1303bce56d578b388843cb424f9a05c7388ff6f612cedc0fc331b52aa"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.5301713943481445,
+            "sha256": "8d69257641f78307eb03c6c25e7ad61a4c71d7169d568c34a646c0297c533ddd"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.8413577675819397,
+            "sha256": "ba3eca3e4db484df2972d2015e50fe2a637ae01e43b979f13baa7d998e84cf35"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.8200209140777588,
+            "sha256": "b7bea13d71fad255817d17a51469ecef28a6cce322e1d4fa6a68f4ff5598f129"
+          }
+        ]
+      },
+      "guided": {
+        "id": "32",
+        "seed": 985208,
+        "slot": 3,
+        "tokens": 152,
+        "prompt": "A blue single-seat go-kart with a steering wheel in front of the seat and four wheels.",
+        "fixed": 2,
+        "proposed": 8,
+        "attached": 1,
+        "wheelbase_ldu": 120,
+        "error": "INSUFFICIENT_BODY"
+      }
+    },
+    {
+      "id": "33",
+      "prompt": "A white police car with a light bar on top and four black tires.",
+      "seed": 985209,
+      "slot": 0,
+      "bricknet": {
+        "id": "33",
+        "source_sha256": "5d36cf3299220cfeeb5d836e4e3e3acd9add04a40cf795b5fe5d30f376c6d2d5",
+        "final_sha256": "5d36cf3299220cfeeb5d836e4e3e3acd9add04a40cf795b5fe5d30f376c6d2d5",
+        "original_checks": 8,
+        "final_checks": 8,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4d"
+        ],
+        "seed": 985209,
+        "slot": 0,
+        "tokens": 708,
+        "prompt": "A white police car with a light bar on top and four black tires."
+      },
+      "hybrid": {
+        "id": "33",
+        "source_sha256": "007a40d5de150cce26ccfce41c4c95db8ce27321bc94a3c2b5c952dd04a2328b",
+        "final_sha256": "007a40d5de150cce26ccfce41c4c95db8ce27321bc94a3c2b5c952dd04a2328b",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985209,
+        "slot": 0,
+        "tokens": 932,
+        "prompt": "A white police car with a light bar on top and four black tires.",
+        "proposed": 44,
+        "attached": 33,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "lightbar",
+            "label": "警灯",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到并列的红蓝灯组"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.019220063230022788,
+          "min_view_score": 0.00836243387311697,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 white。",
+          "expected": "white",
+          "expected_share": 0.9863523741182524,
+          "observed": "white"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.00836243387311697,
+            "sha256": "a38db8c9792983b7a6c73d8f7ff40364133bf1725936db4d8ed6b951bed10903"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.02190769463777542,
+            "sha256": "f5be144c64cc9f307674aeda56b0b90cd5fb042ccbdc815091592e4af856ebf6"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.022883592173457146,
+            "sha256": "976b7e89bb0d3876203fcd2802585f3810990d96d014a7e66fbbcabb323a5cd9"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.023726532235741615,
+            "sha256": "592a336132807c70fe225d8cd177426739da687c83d34e68c1981253f6287b25"
+          }
+        ]
+      },
+      "guided": {
+        "id": "33",
+        "source_sha256": "aab24b51854e63ab4e4b54ee60fa2630afba7247e59be07921121fa6d3bbe920",
+        "final_sha256": "aab24b51854e63ab4e4b54ee60fa2630afba7247e59be07921121fa6d3bbe920",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985209,
+        "slot": 0,
+        "tokens": 1322,
+        "prompt": "A white police car with a light bar on top and four black tires.",
+        "fixed": 12,
+        "proposed": 64,
+        "attached": 8,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "lightbar",
+            "label": "警灯",
+            "matched": true,
+            "requested": null,
+            "observed": null,
+            "ids": [
+              28,
+              30,
+              29,
+              31
+            ],
+            "note": "识别到并列的红蓝灯组"
+          }
+        ],
+        "appearance": {
+          "status": "UNKNOWN",
+          "code": "UNKNOWN_MATERIAL",
+          "reason": "预览图中存在未映射的材质。",
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 white。",
+          "expected": "white",
+          "expected_share": 0.5440276477788177,
+          "observed": "white"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": null,
+            "sha256": "43b3db98f7c879aad02be4ee39997bd2cf9a6df754e927169753401aa5e0ae57"
+          },
+          {
+            "view": "xm_zp",
+            "score": null,
+            "sha256": "2078fb3c9cc182c29e2aeb1f4255a5b1126843db4ae3976e7b4bd98ec264149f"
+          },
+          {
+            "view": "xm_zm",
+            "score": null,
+            "sha256": "bd8cb2b62966f8a0b0dfa53ea107bd94ba955eefd6354ea922a9ef74ac98aac2"
+          },
+          {
+            "view": "xp_zm",
+            "score": null,
+            "sha256": "5a6b3d00eb4da38e3b057958f9186b0c417b7c1ac1b2f333db978804b83f01c7"
+          }
+        ]
+      }
+    },
+    {
+      "id": "34",
+      "prompt": "A white police car with a light bar on top and four black tires.",
+      "seed": 985209,
+      "slot": 1,
+      "bricknet": {
+        "id": "34",
+        "seed": 985209,
+        "slot": 1,
+        "tokens": 1345,
+        "prompt": "A white police car with a light bar on top and four black tires.",
+        "error": "INVALID_SEQUENCE"
+      },
+      "hybrid": {
+        "id": "34",
+        "source_sha256": "096b5caabd94f74c8e160516c48fe247543ef6387b3bc71158f9ac91b6e106e6",
+        "final_sha256": "096b5caabd94f74c8e160516c48fe247543ef6387b3bc71158f9ac91b6e106e6",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985209,
+        "slot": 1,
+        "tokens": 688,
+        "prompt": "A white police car with a light bar on top and four black tires.",
+        "proposed": 31,
+        "attached": 4,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "lightbar",
+            "label": "警灯",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到并列的红蓝灯组"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.0035254372342024,
+          "min_view_score": 0.0017818197375163436,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 white。",
+          "expected": "white",
+          "expected_share": 0.9667982915625756,
+          "observed": "white"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.005134887993335724,
+            "sha256": "b1c4714dbc5943dc109867aea0f6adb82aac97d820a6d5cb1a156538392600ce"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.004424206912517548,
+            "sha256": "85be64a5be900f6685942796f09be42e3ba06aa56aa3cd7b03d8055bfdc5251f"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.0027608342934399843,
+            "sha256": "425589ff482140849e0c4af27d8ba5f10f22e418f0230d23047d0f8998ea8468"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.0017818197375163436,
+            "sha256": "bc1b5d393ea2eff07abd8ea091747f19f9f33bb7282318d34b85480abc7c2d6a"
+          }
+        ]
+      },
+      "guided": {
+        "id": "34",
+        "seed": 985209,
+        "slot": 1,
+        "tokens": 549,
+        "prompt": "A white police car with a light bar on top and four black tires.",
+        "fixed": 12,
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 80,
+        "error": "INVALID_SEQUENCE"
+      }
+    },
+    {
+      "id": "35",
+      "prompt": "A white police car with a light bar on top and four black tires.",
+      "seed": 985209,
+      "slot": 2,
+      "bricknet": {
+        "id": "35",
+        "source_sha256": "48ca569f2a7fa4be676e75855784308a38c51fa615714f79ce82d193f1fa1d1d",
+        "final_sha256": "48ca569f2a7fa4be676e75855784308a38c51fa615714f79ce82d193f1fa1d1d",
+        "original_checks": 4,
+        "final_checks": 4,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "wheel_count",
+          "stability",
+          "alignment",
+          "mount",
+          "rotation",
+          "retention",
+          "sweep",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "B1",
+          "D1a"
+        ],
+        "seed": 985209,
+        "slot": 2,
+        "tokens": 1795,
+        "prompt": "A white police car with a light bar on top and four black tires."
+      },
+      "hybrid": {
+        "id": "35",
+        "source_sha256": "31b39907fec26e887ab5b520276123c1bcfac698d0e58cc09a09b52e75da5db0",
+        "final_sha256": "31b39907fec26e887ab5b520276123c1bcfac698d0e58cc09a09b52e75da5db0",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985209,
+        "slot": 2,
+        "tokens": 322,
+        "prompt": "A white police car with a light bar on top and four black tires.",
+        "proposed": 16,
+        "attached": 11,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "lightbar",
+            "label": "警灯",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到并列的红蓝灯组"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.05159857776015997,
+          "min_view_score": 0.01876271702349186,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 white。",
+          "expected": "white",
+          "expected_share": 0.9061979004451935,
+          "observed": "white"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.01876271702349186,
+            "sha256": "68d7ebba101dfa667585b239e66c7d304b709e6d675336109870aac481d980fe"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.07290471345186234,
+            "sha256": "5a58076c368737c7c8cdfe5ebc00def1fcc2b8be9cb383255893b9a4ef6e55f8"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.09361227601766586,
+            "sha256": "2a8e7a78ec8bae7907afd13df099dba38d55141d661e3dcd597a9890b361ae0f"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.02111460454761982,
+            "sha256": "1d4999a0f53cf2a269b5fcdae7a612e4eb1306906d270bc05ee859ec17607e02"
+          }
+        ]
+      },
+      "guided": {
+        "id": "35",
+        "source_sha256": "8947a989ebf4d91bc7dbd080e204c67501534a58b35c7e8a30ee334db38ec30a",
+        "final_sha256": "8947a989ebf4d91bc7dbd080e204c67501534a58b35c7e8a30ee334db38ec30a",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985209,
+        "slot": 2,
+        "tokens": 706,
+        "prompt": "A white police car with a light bar on top and four black tires.",
+        "fixed": 12,
+        "proposed": 37,
+        "attached": 9,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "lightbar",
+            "label": "警灯",
+            "matched": true,
+            "requested": null,
+            "observed": null,
+            "ids": [
+              28,
+              30,
+              29,
+              31
+            ],
+            "note": "识别到并列的红蓝灯组"
+          }
+        ],
+        "appearance": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "各视角的图文匹配分均达到指定阈值。",
+          "score": 0.9013132452964783,
+          "min_view_score": 0.8735234141349792,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 white。",
+          "expected": "white",
+          "expected_share": 0.6083120360228794,
+          "observed": "white"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.9202651381492615,
+            "sha256": "a2582fbf6c5310dac01cad94905ca3451f05aa0ca7236414b985d813a7b09467"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.8976898193359375,
+            "sha256": "88f9f5ec06c5c22e74ab088e4d0fece9796ff660a097d6d3beaf44d683884216"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.8735234141349792,
+            "sha256": "32dfc496eca006b82591f4bd3cb9bf8aa6abd048efcfb0177180a5d021f18b14"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.9137746095657349,
+            "sha256": "dc4ddf4f08cbc5eac8afb33c3671bdb7e0d37dc0bfa795e728d04bcc4d08e4ad"
+          }
+        ]
+      }
+    },
+    {
+      "id": "36",
+      "prompt": "A white police car with a light bar on top and four black tires.",
+      "seed": 985209,
+      "slot": 3,
+      "bricknet": {
+        "id": "36",
+        "source_sha256": "e97f1f3327499421e5ecde62952c66f2b6ce21ecfb322e4933548ac8f05a9903",
+        "final_sha256": "e97f1f3327499421e5ecde62952c66f2b6ce21ecfb322e4933548ac8f05a9903",
+        "original_checks": 6,
+        "final_checks": 6,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "wheel_count",
+          "sweep",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4a",
+          "A4d",
+          "A4f",
+          "B1"
+        ],
+        "seed": 985209,
+        "slot": 3,
+        "tokens": 749,
+        "prompt": "A white police car with a light bar on top and four black tires."
+      },
+      "hybrid": {
+        "id": "36",
+        "source_sha256": "a1347cdaa5ae31670fbb578b32eb6e34594e515171e6cb5bc2ad7d357711e2e2",
+        "final_sha256": "a1347cdaa5ae31670fbb578b32eb6e34594e515171e6cb5bc2ad7d357711e2e2",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985209,
+        "slot": 3,
+        "tokens": 729,
+        "prompt": "A white police car with a light bar on top and four black tires.",
+        "proposed": 29,
+        "attached": 9,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "lightbar",
+            "label": "警灯",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到并列的红蓝灯组"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.014862989075481892,
+          "min_view_score": 0.008165557868778706,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 white。",
+          "expected": "white",
+          "expected_share": 0.980287283848618,
+          "observed": "white"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.008165557868778706,
+            "sha256": "dec41c1e578a22f464d90eb17e589e7eb62844d038fa4628539077b9dd5f50a2"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.009459584020078182,
+            "sha256": "75a7cdcf0b4d229f902b0fb8c3097944a08c536db1848db9b7ae5102de62c9b9"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.015485456213355064,
+            "sha256": "d47fecd7e777ab260d472af6992e77a2e9c8fa91f118d3d508dec6e2270754b0"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.026341358199715614,
+            "sha256": "da3f4a354b878f9276a1d8f9e90ee943e87f11a5c10d1913c9a27b05893a8ef1"
+          }
+        ]
+      },
+      "guided": {
+        "id": "36",
+        "seed": 985209,
+        "slot": 3,
+        "tokens": 256,
+        "prompt": "A white police car with a light bar on top and four black tires.",
+        "fixed": 12,
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 80,
+        "error": "INVALID_SEQUENCE"
+      }
+    },
+    {
+      "id": "37",
+      "prompt": "A red sports car with a black rear spoiler and four wheels.",
+      "seed": 985210,
+      "slot": 0,
+      "bricknet": {
+        "id": "37",
+        "source_sha256": "6c60b5e429fd310c664cc8f72058165f4ae276e0e53d3bbcd2b70c46b6bb02f7",
+        "final_sha256": "6c60b5e429fd310c664cc8f72058165f4ae276e0e53d3bbcd2b70c46b6bb02f7",
+        "original_checks": 7,
+        "final_checks": 7,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "sweep",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4b",
+          "A4c",
+          "A4d",
+          "A4f"
+        ],
+        "seed": 985210,
+        "slot": 0,
+        "tokens": 1346,
+        "prompt": "A red sports car with a black rear spoiler and four wheels."
+      },
+      "hybrid": {
+        "id": "37",
+        "source_sha256": "6050831c1801c684a1ce5cc50a0033df5323b04275f6304efc91cedaaa48cfa9",
+        "final_sha256": "6050831c1801c684a1ce5cc50a0033df5323b04275f6304efc91cedaaa48cfa9",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985210,
+        "slot": 0,
+        "tokens": 299,
+        "prompt": "A red sports car with a black rear spoiler and four wheels.",
+        "proposed": 14,
+        "attached": 6,
+        "wheelbase_ldu": 120,
+        "details": [
+          {
+            "key": "spoiler",
+            "label": "尾翼",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到双支座与架高横板"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.3111366182565689,
+          "min_view_score": 0.22534218430519104,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "UNKNOWN",
+          "code": "COLOR_UNCERTAIN",
+          "reason": "混色、透明件或未知材质使主色证据不足。",
+          "expected": "red",
+          "expected_share": 0.35781299904183966
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.4061487317085266,
+            "sha256": "f34255408fc61767ba037c7d5248dbe4f3feb0afe2a73d810e729f8606b2ccba"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.27214109897613525,
+            "sha256": "fbd60b28753f5d85a804fe5e8cb2ad1a8a45d48ba2eb774dd6354e76c8098ea2"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.22534218430519104,
+            "sha256": "602d029003076cfc5d6a119aeac5d45874569f291d43179ca6fb9d20385eb67d"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.34091445803642273,
+            "sha256": "da0ce45d9cda4248d3d2e6c1d958fcd5d74a8e4a87c8360710a78fdfd79ce306"
+          }
+        ]
+      },
+      "guided": {
+        "id": "37",
+        "source_sha256": "4a1fb54596242e9148a5edea36e7c7fab15167a4d7fb8ae9dfd674e05ed53a95",
+        "final_sha256": "4a1fb54596242e9148a5edea36e7c7fab15167a4d7fb8ae9dfd674e05ed53a95",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985210,
+        "slot": 0,
+        "tokens": 1012,
+        "prompt": "A red sports car with a black rear spoiler and four wheels.",
+        "fixed": 5,
+        "proposed": 54,
+        "attached": 4,
+        "wheelbase_ldu": 120,
+        "details": [
+          {
+            "key": "spoiler",
+            "label": "尾翼",
+            "matched": true,
+            "requested": null,
+            "observed": null,
+            "ids": [
+              23,
+              24,
+              21,
+              22,
+              20
+            ],
+            "note": "识别到双支座与架高横板"
+          }
+        ],
+        "appearance": {
+          "status": "UNKNOWN",
+          "code": "APPEARANCE_VIEW_CONFLICT",
+          "reason": "不同视角的图文匹配分跨越指定阈值。",
+          "score": 0.44314661622047424,
+          "min_view_score": 0.22670555114746094,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 red。",
+          "expected": "red",
+          "expected_share": 0.6067690812588772,
+          "observed": "red"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.5720565915107727,
+            "sha256": "796b6f1de532536cd28a6dad262097e9c3722b3f7fd695a79183c3b86aa240ac"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.2888091802597046,
+            "sha256": "c00af301ae1a466572642aff15c9d7f2a475393d846843bae61f617a01e8fabb"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.22670555114746094,
+            "sha256": "639300196bd5972ac7f9992ec427b7cb94be710c09edf3931cac1cd830e1e154"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.6850151419639587,
+            "sha256": "7ba086f8df30e50dbef49131f97ee8cb3ef6b9032e2b68520a422fca8271cf0e"
+          }
+        ]
+      }
+    },
+    {
+      "id": "38",
+      "prompt": "A red sports car with a black rear spoiler and four wheels.",
+      "seed": 985210,
+      "slot": 1,
+      "bricknet": {
+        "id": "38",
+        "source_sha256": "f93c42df4c0792399942a6cd3b5fa81b0c486499814c5cb8eb8ee93d50326944",
+        "final_sha256": "f93c42df4c0792399942a6cd3b5fa81b0c486499814c5cb8eb8ee93d50326944",
+        "original_checks": 7,
+        "final_checks": 7,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "sweep",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4d",
+          "A4f"
+        ],
+        "seed": 985210,
+        "slot": 1,
+        "tokens": 1653,
+        "prompt": "A red sports car with a black rear spoiler and four wheels."
+      },
+      "hybrid": {
+        "id": "38",
+        "source_sha256": "d83245e5140cc0a1269d7aaf417851d0e7a470fea72ba2d7777b7110cbf7e741",
+        "final_sha256": "d83245e5140cc0a1269d7aaf417851d0e7a470fea72ba2d7777b7110cbf7e741",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985210,
+        "slot": 1,
+        "tokens": 614,
+        "prompt": "A red sports car with a black rear spoiler and four wheels.",
+        "proposed": 31,
+        "attached": 12,
+        "wheelbase_ldu": 120,
+        "details": [
+          {
+            "key": "spoiler",
+            "label": "尾翼",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到双支座与架高横板"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.12752238381654024,
+          "min_view_score": 0.04543701186776161,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 red。",
+          "expected": "red",
+          "expected_share": 0.9739423076923077,
+          "observed": "red"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.11572511494159698,
+            "sha256": "13a91d2a6a04eab60e6c8a2a769c8c779b80ec4f48e63214d7bf91dd5bedadb0"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.04543701186776161,
+            "sha256": "25c858a82d13f73cb307741808f08fa97e2d8e3b824b48d7cbe019f00e844d91"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.2150978446006775,
+            "sha256": "1e0d08446dbce20cd25fffb587e4acfbca41fd79e806d8091c455ad9408f9b5e"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.13382956385612488,
+            "sha256": "057bfad14ad13a70b0bf2548a8f024f2c9628b164394ecc92b0c5a8ca9bd3992"
+          }
+        ]
+      },
+      "guided": {
+        "id": "38",
+        "source_sha256": "bc0fd0463a1d1b27920e42a8985a002a47fd09fcab5e905efa6e68b3d81fe55e",
+        "final_sha256": "bc0fd0463a1d1b27920e42a8985a002a47fd09fcab5e905efa6e68b3d81fe55e",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985210,
+        "slot": 1,
+        "tokens": 1470,
+        "prompt": "A red sports car with a black rear spoiler and four wheels.",
+        "fixed": 5,
+        "proposed": 68,
+        "attached": 8,
+        "wheelbase_ldu": 120,
+        "details": [
+          {
+            "key": "spoiler",
+            "label": "尾翼",
+            "matched": true,
+            "requested": null,
+            "observed": null,
+            "ids": [
+              23,
+              24,
+              21,
+              22,
+              20
+            ],
+            "note": "识别到双支座与架高横板"
+          }
+        ],
+        "appearance": {
+          "status": "UNKNOWN",
+          "code": "APPEARANCE_VIEW_CONFLICT",
+          "reason": "不同视角的图文匹配分跨越指定阈值。",
+          "score": 0.6308639273047447,
+          "min_view_score": 0.4083113372325897,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "FAIL",
+          "code": "BODY_COLOR_MISMATCH",
+          "reason": "要求 red，可见车身主色为 black。",
+          "expected": "red",
+          "expected_share": 0.4476449699875624,
+          "observed": "black"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.6893142461776733,
+            "sha256": "12176566475406dd348b9e68d24cdf0634508c138563fdf2a54d6f38acc4a895"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.4083113372325897,
+            "sha256": "5d7f088d9c6f605f98d59b147aa10bff93a0e8b4db3c3024ae0048b1b3d7e6df"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.6232295632362366,
+            "sha256": "7cc93e58734beca0576ad733ce52a43816461048bfb8979fb19d9a75650cc27e"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.8026005625724792,
+            "sha256": "8c1208926df6458098fe320f7b94f3fa0faf2d24805a00bd1836e80ceadad52c"
+          }
+        ]
+      }
+    },
+    {
+      "id": "39",
+      "prompt": "A red sports car with a black rear spoiler and four wheels.",
+      "seed": 985210,
+      "slot": 2,
+      "bricknet": {
+        "id": "39",
+        "source_sha256": "8127e5323c15d632bab5434493e11c348e4685bd3ee6ca130bca165551f1af0b",
+        "final_sha256": "8127e5323c15d632bab5434493e11c348e4685bd3ee6ca130bca165551f1af0b",
+        "original_checks": 7,
+        "final_checks": 7,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "sweep",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4b",
+          "A4c",
+          "A4d",
+          "A4f"
+        ],
+        "seed": 985210,
+        "slot": 2,
+        "tokens": 1373,
+        "prompt": "A red sports car with a black rear spoiler and four wheels."
+      },
+      "hybrid": {
+        "id": "39",
+        "source_sha256": "b546b30322e8b76c4666e4075eb07db5492dc7346bdcd1fddd874987c7033503",
+        "final_sha256": "b546b30322e8b76c4666e4075eb07db5492dc7346bdcd1fddd874987c7033503",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985210,
+        "slot": 2,
+        "tokens": 395,
+        "prompt": "A red sports car with a black rear spoiler and four wheels.",
+        "proposed": 19,
+        "attached": 5,
+        "wheelbase_ldu": 120,
+        "details": [
+          {
+            "key": "spoiler",
+            "label": "尾翼",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到双支座与架高横板"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.05777683947235346,
+          "min_view_score": 0.046496111899614334,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 red。",
+          "expected": "red",
+          "expected_share": 0.5856079890346583,
+          "observed": "red"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.0753261148929596,
+            "sha256": "d52c6508e717994d072b2df06a888390ed84a2a2eb5aba651fe298c4d28c39c5"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.046496111899614334,
+            "sha256": "06692aa3ce5c846da54b28e11753e7ae0295fc93a3e6de36105d1a221ccaf231"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.056146521121263504,
+            "sha256": "6a073a61bf47dbda18eb46dd52700b04b45617c602dcff2b89f10a84978a9b01"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.0531386099755764,
+            "sha256": "43d2910dc5e156e0cd8ef4e803ae65dc0fa31d2a2fc62d29e32686addf907c06"
+          }
+        ]
+      },
+      "guided": {
+        "id": "39",
+        "source_sha256": "e8c83ffbd8b709d7cdd1e51028d90aca6b7ff962f1dfe6bfceda08dda1ec4afc",
+        "final_sha256": "e8c83ffbd8b709d7cdd1e51028d90aca6b7ff962f1dfe6bfceda08dda1ec4afc",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985210,
+        "slot": 2,
+        "tokens": 600,
+        "prompt": "A red sports car with a black rear spoiler and four wheels.",
+        "fixed": 5,
+        "proposed": 27,
+        "attached": 17,
+        "wheelbase_ldu": 120,
+        "details": [
+          {
+            "key": "spoiler",
+            "label": "尾翼",
+            "matched": true,
+            "requested": null,
+            "observed": null,
+            "ids": [
+              23,
+              24,
+              21,
+              22,
+              20
+            ],
+            "note": "识别到双支座与架高横板"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.27237969264388084,
+          "min_view_score": 0.15375776588916779,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 red。",
+          "expected": "red",
+          "expected_share": 0.5511689333483196,
+          "observed": "red"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.15375776588916779,
+            "sha256": "7479178692e991bf5cd4bb9703a7f5ff4b77cfe8b9dea397f51a1ca407c1df36"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.3440636694431305,
+            "sha256": "e7f17740a9fc9290600c27976ce4ffb3d9436e1a862999a112699e7c80914b9c"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.25227484107017517,
+            "sha256": "4690de49880b91a1cd6babe488a1edc13c43eab023b373686bfc3a71916d30c4"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.3394224941730499,
+            "sha256": "02799b8910ff7e0eaa740e2f12463031ec9bb41183670c5b3fc2dc2341566f7b"
+          }
+        ]
+      }
+    },
+    {
+      "id": "40",
+      "prompt": "A red sports car with a black rear spoiler and four wheels.",
+      "seed": 985210,
+      "slot": 3,
+      "bricknet": {
+        "id": "40",
+        "source_sha256": "6ee4cc2089c3f2b9efb9c65602c2aa5b1fca716d84c7a68c26de29b8b0ce2d94",
+        "final_sha256": "6ee4cc2089c3f2b9efb9c65602c2aa5b1fca716d84c7a68c26de29b8b0ce2d94",
+        "original_checks": 7,
+        "final_checks": 7,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "wheel_count",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4c",
+          "A4d",
+          "B1"
+        ],
+        "seed": 985210,
+        "slot": 3,
+        "tokens": 845,
+        "prompt": "A red sports car with a black rear spoiler and four wheels."
+      },
+      "hybrid": {
+        "id": "40",
+        "source_sha256": "c806411c13db2c73a838b4ce08c8fe2ad7765879439ad0512d37d197ec1ff74c",
+        "final_sha256": "c806411c13db2c73a838b4ce08c8fe2ad7765879439ad0512d37d197ec1ff74c",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985210,
+        "slot": 3,
+        "tokens": 612,
+        "prompt": "A red sports car with a black rear spoiler and four wheels.",
+        "proposed": 30,
+        "attached": 5,
+        "wheelbase_ldu": 120,
+        "details": [
+          {
+            "key": "spoiler",
+            "label": "尾翼",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到双支座与架高横板"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.24355099722743034,
+          "min_view_score": 0.20572316646575928,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 red。",
+          "expected": "red",
+          "expected_share": 0.9555071689741588,
+          "observed": "red"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.24287980794906616,
+            "sha256": "ac84f507de6ef2455b5914f04baba08037b868731ceb8ef97aa44393d87af038"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.20572316646575928,
+            "sha256": "34fd93e47b9951972abad0e876b32a2817739298d41b79d85e084f622c239d8d"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.31082388758659363,
+            "sha256": "b8b03439a72f0ebc8b6a898c3310e6549210e59e1cf13c23e2ff16e22860bf80"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.2147771269083023,
+            "sha256": "98bde4b59f638549a96c23d5911ad6dc423f1e769ee1f3193347f1a62969f8e6"
+          }
+        ]
+      },
+      "guided": {
+        "id": "40",
+        "source_sha256": "d99d527d62a855918765ebfc9f1fc67d8a1c7387efeae9d4ad00f3420365f102",
+        "final_sha256": "d99d527d62a855918765ebfc9f1fc67d8a1c7387efeae9d4ad00f3420365f102",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 985210,
+        "slot": 3,
+        "tokens": 640,
+        "prompt": "A red sports car with a black rear spoiler and four wheels.",
+        "fixed": 5,
+        "proposed": 31,
+        "attached": 22,
+        "wheelbase_ldu": 120,
+        "details": [
+          {
+            "key": "spoiler",
+            "label": "尾翼",
+            "matched": true,
+            "requested": null,
+            "observed": null,
+            "ids": [
+              23,
+              24,
+              21,
+              22,
+              20
+            ],
+            "note": "识别到双支座与架高横板"
+          }
+        ],
+        "appearance": {
+          "status": "UNKNOWN",
+          "code": "APPEARANCE_VIEW_CONFLICT",
+          "reason": "不同视角的图文匹配分跨越指定阈值。",
+          "score": 0.5622722879052162,
+          "min_view_score": 0.4175715744495392,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "FAIL",
+          "code": "BODY_COLOR_MISMATCH",
+          "reason": "要求 red，可见车身主色为 black。",
+          "expected": "red",
+          "expected_share": 0.34371213093252356,
+          "observed": "black"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.4175715744495392,
+            "sha256": "f0fbdb885a8254fdd33ca7fbc1e013d3e19533835853dd6da199c1fe76f0835f"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.5743668079376221,
+            "sha256": "5ae38acba8800ac37fb8abbf6e5f72113eaaee88da293fadaf90303df3f29aa2"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.5358812808990479,
+            "sha256": "262edea07bbf263ad13561f65926283974a4eb5b244c5abf199e93409e51bf74"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.7212694883346558,
+            "sha256": "9fcfaa318e9b6fde20105bade807030dbe3d65aef208d8622cc635c2a2f3815f"
+          }
+        ]
+      }
+    }
+  ]
+}
