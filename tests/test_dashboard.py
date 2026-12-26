@@ -14,6 +14,41 @@ MODELS = Path(__file__).parent / "models"
 
 
 class Dashboard(unittest.TestCase):
+    def test_highlight_actual_neural_parts_only_for_unedited_matching_generation(self):
+        from pipeline.dashboard import _origin_groups
+        from generators.builder import Vehicle
+
+        v = Vehicle("kart", "red", 7201)
+        v.deck()
+        deck = len(v.parts)
+        model = dict(cid="C01", version=1, parts=deck + 3 + 5)
+        draw = dict(child_id="C01", version=1, seed=7201, action="GENERATE", format="ldr",
+                    design=dict(color="red", kind="kart", fixed=3, attached=5, proposed=12),
+                    body=dict(placed=[5, 6, 7, 11, 12]))
+        assembly = "\n".join(v.parts + [v.parts[0]] * 8) + "\n"
+        result = dict(generator=dict(name="guided"), generations=[draw])
+        info = _origin_groups(result, model, assembly)
+        self.assertEqual(info["base"], list(range(deck)))
+        self.assertEqual(info["fixture"], list(range(deck, deck + 3)))
+        self.assertEqual(info["neural"], list(range(deck + 3, deck + 8)))
+        self.assertEqual(info["proposed"], 12)
+        self.assertEqual(info["steps"], [5, 6, 7, 11, 12])
+        self.assertIsNone(_origin_groups(result, model | dict(version=2), assembly))
+        self.assertIsNone(_origin_groups(result, model | dict(cid="C02"), assembly))
+        self.assertIsNone(_origin_groups(result, model, assembly.replace("3795.dat", "3001.dat", 1)))
+        self.assertIsNone(_origin_groups({}, model, assembly))
+        self.assertIsNone(_origin_groups(result | dict(generator=dict(name="bricknet")), model, assembly))
+        for invalid in [dict(attached=0), dict(attached=99), dict(proposed=2), dict(fixed=-1)]:
+            alt = dict(draw, design=draw["design"] | invalid)
+            self.assertIsNone(_origin_groups(dict(result, generations=[alt]), model, assembly))
+        for ids in [[5, 5, 6, 7, 8], [1, 6, 7, 8, 9], [5, 6, 7, 8, 100], [5, 6], None]:
+            alt = dict(draw, body=dict(placed=ids))
+            self.assertIsNone(_origin_groups(dict(result, generations=[alt]), model, assembly))
+        bare = dict(draw, design=dict(color="red", kind="kart", proposed=8, attached=8),
+                    body=dict(placed=list(range(1, 9))))
+        hybrid = dict(generator=dict(name="hybrid"), generations=[bare])
+        self.assertEqual(_origin_groups(hybrid, model, assembly)["fixture"], [])
+
     def test_next_step_distinguishes_failed_sampling_and_unfinished_reports(self):
         from pipeline.summary import next_step
 

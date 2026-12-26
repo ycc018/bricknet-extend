@@ -54,6 +54,10 @@ small,.muted{color:var(--muted);font-size:13px}
 #inspect select{min-width:0;max-width:100%;flex:1;font-size:14px}
 #detail{font-size:13px;line-height:1.8;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}
 #detail b{margin-right:12px;display:inline-block}
+#sourceTools{display:flex;align-items:center;flex-wrap:wrap;gap:7px;font-size:13px;padding:10px 18px 0}
+#sourceTools strong{margin-right:5px}#sourceTools button{padding:4px 10px}
+#sourceTools button:before{content:'';display:inline-block;background:var(--swatch);width:9px;height:9px;border-radius:2px;margin-right:5px}
+#sourceTools button:first-of-type:before{display:none}
 #viewScore{padding:9px 18px;background:#f2f6fc;color:#435a71;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
 .partLink{padding:3px 8px;color:var(--accent);font-size:13px}
 #numbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px 12px;margin-top:8px}
@@ -118,6 +122,7 @@ footer{padding:22px 0 36px;color:#5d7084;font-size:13px}
 <div id="photoTools" class="tools" hidden></div>
 <div id="player" class="tools" hidden><button id="play">播放</button><input id="time" type="range" min="0" max="1000" value="0" aria-label="仿真进度"><output id="elapsed">0.00 秒</output><button id="rate" title="切换播放速度">0.25×</button></div>
 </div>
+<div id="sourceTools" role="group" aria-label="零件来源" hidden></div>
 <div id="inspect" hidden>
 <div class="bar"><label for="focusParts"><strong>零件定位</strong></label><select id="focusParts"></select></div>
 <div id="detail" aria-live="polite"></div>
@@ -313,7 +318,8 @@ function stage(model,selected){
   }
   c.hidden=mode!=='3d'&&mode!=='roll';byId('threeTools').hidden=mode!=='3d';byId('missing').hidden=!!mode;
   byId('player').hidden=mode!=='roll';
-  const inspect=byId('inspect');inspect.hidden=mode!=='3d'||!model.groups.length;
+  const inspect=byId('inspect');inspect.hidden=mode!=='3d'||!(model.groups.length||model.origin);
+  byId('sourceTools').hidden=mode!=='3d'||!model.origin;
   pic.hidden=mode!=='photo'&&mode!=='views';bar.hidden=mode!=='views';
   if(!c.hidden){viewer.load(model.data,mode==='roll');viewer.schedule()}
   if(mode==='3d')prepareInspector(model);
@@ -338,6 +344,23 @@ function stage(model,selected){
 function prepareInspector(model){
   const select=byId('focusParts'),detail=byId('detail');
   select.replaceChildren(new Option('整车 · 原始配色',''));
+  const sources=byId('sourceTools'),origin=model.origin;
+  sources.replaceChildren();
+  const sourceNames={base:'固定底盘',fixture:'预装部件',neural:'模型续写'};
+  const sourceColors={base:[.18,.42,.92],fixture:[.98,.45,.07],neural:[.01,.67,.52]};
+  if(origin){
+    sources.append(node('strong','零件来源'));
+    for(const [key,label] of Object.entries({all:'全部标色',...sourceNames})){
+      if(key!=='all'&&!origin[key].length)continue;
+      const option='origin-'+key;
+      const title=label+(key==='all'?'':' '+origin[key].length+' 件');
+      select.append(new Option('来源 · '+title,option));
+      const b=button(title,()=>{select.value=select.value===option?'':option;select.onchange()});
+      b.dataset.key=option;
+      if(sourceColors[key])b.style.setProperty('--swatch','rgb('+sourceColors[key].map(x=>Math.round(255*x)).join(',')+')');
+      sources.append(b);
+    }
+  }
   const parts=new Map();
   for(const row of model.bill)for(const id of row.ids)parts.set(id,row.part);
   let axes=0,clashes=0;
@@ -348,6 +371,7 @@ function prepareInspector(model){
   });
   select.onchange=()=>{
     detail.replaceChildren();
+    for(const b of sources.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.key===select.value);
     if(!select.value){viewer.focus(null);return}
     const colors=new Map();
     function mark(name,ids,rgb){
@@ -357,7 +381,12 @@ function prepareInspector(model){
       detail.append(item);for(let id of ids)colors.set(id,rgb);
     }
     let desc='';
-    if(select.value==='part'){
+    if(select.value.startsWith('origin-')){
+      const key=select.value.slice(7);
+      for(const k of Object.keys(sourceNames))if(key==='all'||k===key)mark(sourceNames[k],origin[k],sourceColors[k]);
+      desc='模型提出 '+origin.proposed+' 件，装入 '+origin.neural.length+' 件。';
+      if(key==='neural')desc+='对应续写第 '+origin.steps.map(i=>i-origin.fixture.length).join('、')+' 件。';
+    }else if(select.value==='part'){
       mark('选中零件',JSON.parse(select.selectedOptions[0].dataset.ids),[.08,.43,.98]);
     }else{
       const g=model.groups[+select.value];

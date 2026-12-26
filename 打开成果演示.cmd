@@ -1,6 +1,11 @@
 @echo off
 setlocal DisableDelayedExpansion
 pushd "%~dp0" || exit /b 1
+if exist "output\overview\index.html" (
+    start "" "%~dp0output\overview\index.html"
+    popd
+    exit /b 0
+)
 if exist "output\collection\index.html" (
     start "" "%~dp0output\collection\index.html"
     popd

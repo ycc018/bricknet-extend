@@ -188,6 +188,43 @@ def _display(folder, engine, accepted):
     return ready
 
 
+def _origin_groups(result, row, source):
+    """Explain only the original ordered assembly emitted by the two constrained generators."""
+    from generators.builder import Vehicle
+
+    mode = (result.get("generator") or {}).get("name")
+    if mode not in ("hybrid", "guided") or row["version"] != 1:
+        return None
+    matching = [g for g in result.get("generations", [])
+                if g.get("child_id") == row["cid"] and g.get("version") == row["version"]
+                and g.get("format") == "ldr" and g.get("action") in ("GENERATE", "RESAMPLE")]
+    if len(matching) != 1:
+        return None
+    draw = matching[0]
+    try:
+        design = draw["design"]
+        fixed, count, total = design.get("fixed", 0), design["attached"], design["proposed"]
+        steps = draw["body"]["placed"]
+        if not (
+            all(type(i) is int for i in (fixed, count, total))
+            and fixed >= 0 and (fixed > 0) == (mode == "guided")
+            and 4 <= count <= total and isinstance(steps, list) and len(steps) == count
+            and all(type(i) is int and fixed < i <= fixed + total for i in steps)
+            and steps == sorted(set(steps))
+        ):
+            return None
+        vehicle = Vehicle(design["kind"], design["color"], draw["seed"])
+        vehicle.deck()
+    except (KeyError, ValueError, AttributeError, TypeError):
+        return None
+    lines = [line for line in source.splitlines() if line.strip()]
+    deck = len(vehicle.parts)
+    if lines[:deck] != vehicle.parts or len(lines) != row["parts"] or deck + fixed + count != len(lines):
+        return None
+    return dict(base=list(range(deck)), fixture=list(range(deck, deck + fixed)),
+                neural=list(range(deck + fixed, len(lines))), proposed=total, steps=steps)
+
+
 def _record(folder, model, result, cid, active):
     rid, v = model["active_request_id"], model["version"]
     source = model["ldr"]
@@ -257,6 +294,9 @@ def _page(folder, engine):
             if not current and not model["active_request_id"]:
                 continue
             row = _record(folder, model, result, cid, current)
+            origin = _origin_groups(result, row, model["ldr"])
+            if origin:
+                row["origin"] = origin
             row["accepted"] = (cid, row["version"]) in chosen
             if row["accepted"]:
                 row["ldr"] = f"accepted/{cid}-v{row['version']}.ldr"
