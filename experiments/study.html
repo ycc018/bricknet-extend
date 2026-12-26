@@ -25,7 +25,7 @@ meter{{width:4.3em;vertical-align:middle}}
 <section>
 <strong>原车通过 {original_pass}/{total}　→　修复后通过 {final_pass}/{total}</strong>
 <p>在 {n} 份可解析装配中，原车共通过 {original_passed_items} 项必检，改装后共通过 {final_passed_items} 项。每辆车都要独立通过全部 13 项才计为整车合格。</p>
-<p>共 {total} 个样本，其中 {skipped} 个未解码，{attempted} 辆尝试改装。必检通过项增加 {improved} 辆，减少 {regressed} 辆。共 {reports} 份综合报告，撤回 {reverts} 次。</p>
+<p>共 {total} 个样本，其中 {skipped} 个未形成可送验的装配，{attempted} 辆尝试改装。必检通过项增加 {improved} 辆，减少 {regressed} 辆。共 {reports} 份综合报告，撤回 {reverts} 次。</p>
 <p>点击编号查看原车、每次改装和复验结果。　<a href="results.csv">下载表格</a>　<a href="results.json">查看实验数据</a></p>
 <table><thead><tr><th>样本</th><th>原车</th><th>最终</th><th>尝试的改装</th><th>结果或未通过项</th></tr></thead><tbody>{rows}</tbody></table>
 </section></main></html>

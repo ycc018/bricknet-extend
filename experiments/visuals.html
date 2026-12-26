@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BrickNet · 四轮车生成对照实验</title>
+<style>
+:root{color-scheme:light;--ink:#15273d;--muted:#516478;--edge:#dce5eb;--paper:#f4f7f9;--free:#325cc2;--mixed:#087363;--good:#006955;--amber:#98500b}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1140px;padding:36px clamp(12px,3vw,48px) 60px;margin:auto}
+h1,h2,p{margin:0}h1{font-size:clamp(26px,3.5vw,39px);line-height:1.25;letter-spacing:-.035em;margin:10px 0}
+h2{font-size:21px;line-height:1.5}.eyebrow{font-weight:700;color:var(--free);letter-spacing:.12em;font-size:13px}.sub{color:var(--muted);max-width:62em}
+section{margin:24px 0}details{border-top:1px solid var(--edge);padding-top:14px;margin-top:18px}summary{font-weight:650;cursor:pointer}details p{margin:7px 0 0;max-width:70em;color:var(--muted)}
+.panel{background:white;border:1px solid var(--edge);border-radius:16px;padding:clamp(14px,2.6vw,28px)}
+table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{text-align:left;padding:11px 0;vertical-align:middle}tr+tr,tbody{border-top:1px solid #e9eff2}
+th{font-weight:600}thead th:not(:first-child){padding-left:12px}th:first-child{width:25%}td{padding-left:12px}
+.bar{display:grid;grid-template-columns:66px 1fr;gap:10px;align-items:center}.track{background:#edf1f5;height:9px;border-radius:3px;overflow:hidden}.track div{height:100%;background:currentColor}
+.bricknet{color:var(--free)}.hybrid{color:var(--mixed)}.legend{display:inline-flex;gap:7px;align-items:center;font-size:15px;font-weight:650}.legend::before{content:"";width:9px;height:9px;background:currentColor;border-radius:2px}
+.controls{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin:16px 0 4px}select,button{font:inherit;color:inherit;background:white;border:1px solid #c6d5df;border-radius:8px;padding:7px 12px;cursor:pointer}select{margin-left:8px}
+select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #2688ca;outline-offset:2px}button:hover{border-color:var(--free)}#count{margin-left:auto;color:var(--muted)}
+article{background:white;border:1px solid var(--edge);border-radius:14px;overflow:hidden;margin-top:16px;break-inside:avoid}
+article header{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:15px 20px;border-bottom:1px solid var(--edge)}
+.id{font-size:17px;font-weight:700;color:#506279}.tiny{font-size:13px;color:var(--muted)}.prompt{font-weight:600;line-height:1.5}
+.cols{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.cell{min-width:0;padding:16px 18px}.cell+.cell{border-left:1px solid var(--edge)}
+.guided{color:#7a429f}.hints{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:13px;margin-top:7px}.three main{max-width:1260px}
+.row{display:flex;gap:5px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.outcome{font-weight:650}.ok{color:var(--good)}.unsure{color:var(--amber)}.off{color:var(--muted)}
+.reading{margin-top:9px;color:#394e62;font-size:14px}.scores{display:flex;gap:5px 16px;flex-wrap:wrap;margin-top:9px;font-size:14px}
+.views{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px}.views button{display:grid;grid-template-rows:auto auto;gap:3px;padding:2px 2px 5px;font-size:13px;border-color:#e4eaed;overflow:hidden}.views img{width:100%;aspect-ratio:1;object-fit:contain}.views button:hover{border-color:var(--free)}
+.note{font-size:14px;color:var(--muted);margin-top:12px}.top{display:block;margin:18px auto;color:var(--free);text-align:center}
+dialog{width:min(450px,94%);border:0;box-shadow:0 18px 72px #11223840;border-radius:18px;color:inherit;padding:18px}dialog::backdrop{background:#0c2138ae}dialog img{display:block;max-width:100%;width:320px;margin:auto}dialog .row{justify-content:center}
+[hidden]{display:none!important}
+@media(max-width:700px){main{padding-top:20px}.bar{display:block}.track{margin-top:5px}thead th:not(:first-child),td{padding-left:10px}th:first-child{width:34%}th,td{font-size:14px}.legend{font-size:14px}.cols{display:block}.cell+.cell{border-left:none;border-top:1px solid var(--edge)}.cell{padding:12px 15px}article header{grid-template-columns:auto 1fr;padding:13px 15px;gap:4px 10px}article header .tiny{grid-column:2}.controls{gap:8px}.controls label{font-size:14px}select{margin-left:5px;padding:7px}#count{margin-left:0;font-size:14px}.prompt{font-size:14px}}
+@media print{body{background:white}main{max-width:none;padding:0}.controls,.top,dialog{display:none}.panel,article{border-radius:0}details{break-inside:avoid}}
+@media(max-width:920px){.three .bar{display:block}.three .track{margin-top:5px}.three .cols{display:block}.three .cell+.cell{border-left:none;border-top:1px solid var(--edge)}}
+@media(max-width:540px){.three th:first-child{width:29%}.three .legend{font-size:12px;gap:3px;white-space:nowrap}.three .legend::before{display:none}.three th,.three td{font-size:13px}.three td,.three thead th:not(:first-child){padding-left:6px}h1{text-wrap:balance}}
+</style>
+</head>
+<body><main id="top">
+<header><div class="eyebrow">BRICKNET　 /　 四轮车生成实验</div>
+<h1>固定底盘后，生成的小车表现如何？</h1>
+<p class="sub">自由生成让 BrickNet 从头搭整辆车。混合生成先固定底盘和四轮，再让模型续写车身。<span id="guided" hidden>预装部件还会提前装入座椅、尾翼等车型部件。</span>各组使用相同的原始需求、采样参数、机械检查和修复预算。</p></header>
+<section class="panel" aria-label="各阶段通过数量">
+<table>
+<thead><tr><th scope="col">同一批需求</th><th scope="col"><span class="legend bricknet">自由生成</span></th><th scope="col"><span class="legend hybrid">混合生成</span></th></tr></thead>
+<tbody id="counts"></tbody></table>
+<p class="note" id="note"></p>
+<details><summary>怎样理解机械合格和外观符合？</summary>
+<p>五条英文提示词各跑两批，每批四次。使用 Qwen3-0.6B 和 BrickNet PT、SFT 权重。温度 0.8，top-k 20，top-p 0.95。每次自由生成最多 4,096 个新词元，固定四轮底盘的模式最多 1,536 个。固定底盘后会筛除不能装上的分支，装上的车身件少于四个时保留失败记录。</p>
+<p>每车最多尝试五次机械修改。没有补采样、回滚续写或重新上色。机械合格要求同一版本通过 13 项必检，包含仿真推行。未形成装配、必检失败和证据不足均计入分母。</p>
+<p>只对机械合格版本补做外观评估。车身主色按可见像素判断。四张图来自 PyBullet，图文分数由 SigLIP 2 计算。四面均达到 0.5 才算图文通过，四面都低于 0.5 记为未通过，其余记为视角分歧。分数未经人工标注校准，不当作真实概率。</p>
+<p>固定底盘的两种模式都要求模型至少新装入四个车身件。预装件在模型续写前就已指定，不计入这个数量。零件证据单独列出，只覆盖已知型号与组合，不参与上表计数。</p>
+<p>各组的生成条件、输出长度和结构约束不同，序号仅用于对齐需求和采样位置。预装方案参考了前两组的失败例子，属于开发复测。这些结果限于本次小样本，不能推断任意车型的通过率，也没有验证实物性能。</p>
+</details>
+</section>
+<section><h2>逐车对照</h2>
+<p class="sub">点选视图可放大查看。缩略图下的数字是对应方向的图文分数。</p>
+<div class="controls">
+<label>需求<select id="kind"><option value="">全部车型</option></select></label>
+<label>结果<select id="filter"><option value="all">全部尝试</option><option value="mechanical">至少一组合格</option><option value="both">机械及两项外观通过</option><option value="failed">各组均未合格</option></select></label>
+<span id="count" aria-live="polite"></span>
+</div>
+<div id="list"></div>
+<a class="top" href="#top">回到统计表 ↑</a>
+</section></main>
+<dialog id="detail" aria-labelledby="caption">
+<div class="row"><strong id="caption"></strong><button id="close" type="button">关闭</button></div>
+<img alt="所选模型的验证视图" id="photo">
+<div class="row"><button id="back" type="button">上一张</button><span id="position"></span><button id="next" type="button">下一张</button></div>
+</dialog>
+<script>
+"use strict";
+const data=__VEHICLE_DATA__;
+const $=id=>document.getElementById(id),modes=['bricknet','hybrid','guided'].filter(mode=>mode in data.manifests),names={bricknet:'自由生成',hybrid:'混合生成',guided:'预装部件'};
+const fields=[['assembled','形成装配'],['first','首次机械合格'],['mechanical','修复后机械合格'],['color','机械与主色通过'],['appearance','机械与图文通过'],['both','三项都通过']];
+const dict={INSUFFICIENT_BODY:'装上的车身件不足四个',INVALID_SEQUENCE:'序列未能解码成装配',NO_EOS:'达到生成上限，序列未结束'};
+const actions={DEDUPLICATE:'去除重复件',REFIT_AXLES:'改装双轴',ADD_TYRE:'补胎',RESEAT_PANELS:'调整面板',REPLACE_BEARING:'更换轴承',ADD_WHEEL:'补轮组'};
+const types=['蓝色小车','黄色皮卡','红色卡丁车','绿色四轮车','橙色赛车'];
+function node(parent,tag,txt,cls){
+ const el=document.createElement(tag); if(txt!=null)el.textContent=txt; if(cls)el.className=cls;parent.appendChild(el);return el;
+}
+function metric(x,k){
+ const pass=x.status==='DELIVERED',color=x.body_color?.status==='PASS',image=x.appearance?.status==='PASS';
+ return {assembled:!x.error,first:x.original_checks===13,mechanical:pass,color:pass&&color,appearance:pass&&image,both:pass&&image&&color}[k];
+}
+if(modes.includes('guided')){
+ document.body.classList.add('three');$('guided').hidden=false;
+ const th=node(document.querySelector('thead tr'),'th');th.scope='col';node(th,'span',names.guided,'legend guided');
+}
+for(const [i,prompt] of data.manifests.bricknet.prompts.entries()) node($('kind'),'option',types[i]).value=prompt;
+function counts(rows){
+ $('counts').replaceChildren();
+ for(const [field,label] of fields){
+  const tr=node($('counts'),'tr');node(tr,'th',label).scope='row';
+  for(const m of modes){
+   const n=rows.filter(p=>metric(p[m],field)).length;
+   const cell=node(node(tr,'td'),'div',null,'bar '+m);
+   node(cell,'b',n+' / '+rows.length);const track=node(cell,'div',null,'track');
+   node(track,'div').style.width=(rows.length?100*n/rows.length:0)+'%';
+  }
+ }
+ const token=m=>rows.reduce((n,p)=>n+p[m].tokens,0).toLocaleString('en-US');
+ $('note').textContent='每列都以所选车型的全部尝试为分母。各组分别生成 '+modes.map(token).join('、')+' 个新词元。下方结果筛选只影响列表。';
+}
+function source(view){return 'data:image/png;base64,'+data.images[view.sha256]}
+function score(view){return view.score==null?'未评分':view.score.toFixed(3)}
+let current=[],at=0,caption='';
+function show(index){
+ at=(index+current.length)%current.length;const v=current[at];$('caption').textContent=caption+' · '+v.view;
+ $('photo').src=source(v);$('position').textContent=(at+1)+' / '+current.length+'　'+score(v);
+}
+$('close').onclick=()=>$('detail').close();$('next').onclick=()=>show(at+1);$('back').onclick=()=>show(at-1);
+$('detail').onkeydown=e=>{if(e.key==='ArrowRight')show(at+1);if(e.key==='ArrowLeft')show(at-1)};
+function describe(item){
+ if(item.status==='PASS')return '通过';
+ if(item.status==='FAIL')return '未通过';
+ if(item.code.endsWith('VIEW_CONFLICT'))return '视角分歧';
+ return '证据不足';
+}
+function paint(parent,x,m){
+ const c=node(parent,'div',null,'cell'),head=node(c,'div',null,'row');
+ node(head,'span',names[m],'legend '+m);
+ const passed=metric(x,'mechanical');
+ const msg=x.error?'未形成装配':passed?'机械合格':'机械未通过';
+ node(head,'span',msg,'outcome '+(passed?'ok':'off'));
+ const body=(x.fixed?'　预装 '+x.fixed+' 件':'')+(x.proposed!=null?'　模型新增 '+x.attached+' / '+x.proposed+' 件':'');
+ if(x.error)node(c,'div',dict[x.error]||x.error,'reading');
+ else{
+  const acts=x.operations.map(k=>actions[k]||k);
+  const line=x.original_checks===x.final_checks?'必检 '+x.final_checks+' / 13':'必检 '+x.original_checks+' → '+x.final_checks+' / 13';
+  node(c,'div',line+'　'+(acts.length?'尝试'+acts.join('、'):'未改装')+(x.reverts?'，撤回 '+x.reverts+' 次':''),'reading');
+ }
+ node(c,'div',x.tokens+' 个新词元'+body,'tiny');
+ if(!passed)return;
+ const scores=node(c,'div',null,'scores');
+ for(const [item,label] of [[x.body_color,'主色'],[x.appearance,'图文']]){
+  const n=node(scores,'span',label+' '+describe(item),item.status==='PASS'?'ok':'unsure');n.title=item.reason;
+ }
+ if(x.details?.length){
+  const hints=node(c,'div',null,'hints');
+  for(const d of x.details)node(hints,'span',d.label+' '+(d.matched?'有证据':'待确认'),d.matched?'ok':'unsure').title=d.note;
+ }
+ const grid=node(c,'div',null,'views');
+ x.views.forEach((v,i)=>{
+  const b=node(grid,'button'); b.title=v.view+'　放大查看'; b.setAttribute('aria-label',x.id+' '+names[m]+' 视角 '+(i+1)+' 图文分 '+score(v));
+  const img=node(b,'img');img.alt='视角 '+(i+1);img.loading='lazy';img.src=source(v);
+  node(b,'span',score(v),v.score==null?'off':v.score>=0.5?'ok':'unsure');
+  b.onclick=()=>{caption='#'+x.id+' '+names[m]; current=x.views;show(i);$('detail').showModal()};
+ });
+}
+function render(){
+ const rows=data.pairs.filter(p=>!$('kind').value||p.prompt===$('kind').value);
+ counts(rows);const filter=$('filter').value;
+ const displayed=rows.filter(p=>filter==='all'||(filter==='failed'?modes.every(m=>!metric(p[m],'mechanical')):modes.some(m=>metric(p[m],filter))));
+ $('count').textContent='显示 '+displayed.length+' / '+rows.length+' 组';$('list').replaceChildren();
+ if(!displayed.length)node($('list'),'p','所选需求下没有符合该条件的结果。','note');
+ for(const p of displayed){
+  const article=node($('list'),'article'),header=node(article,'header');
+  node(header,'div','#'+p.id,'id');node(header,'div',p.prompt,'prompt');node(header,'div','种子 '+p.seed+' · 第 '+(p.slot+1)+' 个','tiny');
+  const cols=node(article,'div',null,'cols');for(const m of modes)paint(cols,p[m],m);
+ }
+}
+$('kind').onchange=render;$('filter').onchange=render;render();
+</script>
+</body>
+</html>

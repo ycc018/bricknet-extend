@@ -1,0 +1,4715 @@
+{
+  "manifests": {
+    "bricknet": {
+      "version": 1,
+      "generated": 40,
+      "batch_size": 4,
+      "params": {
+        "temperature": 0.8,
+        "top_k": 20,
+        "top_p": 0.95
+      },
+      "trials": 5,
+      "prompts": [
+        "A compact blue car with a flat hood and a white roof on four black tires.",
+        "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
+        "A red two-seat go-kart with a steering wheel and four rubber tires.",
+        "A simple green four-wheeled vehicle with two axles and a sloped windshield.",
+        "A low orange racing car with a small rear wing and four black wheels."
+      ],
+      "seeds": [
+        971001,
+        971002,
+        971003,
+        971004,
+        971005,
+        971006,
+        971007,
+        971008,
+        971009,
+        971010
+      ],
+      "generator": "bricknet",
+      "cap": 4096,
+      "new_tokens": 35294,
+      "weights": "89ecb22f510817aa2acdaea0aac48c29f81fe2b7c5c8192c2b69fbe70ecea72c",
+      "archive_sha256": "1b3421938775f19ff786d11cc602ba8fa331e09e7902c122c302a1e4fc7cd4a5",
+      "code": "b68c748e6c4d5cdb75cc773ed7635450a8d2abe3363c8262a4103efd5f9890f0",
+      "evaluation": "a421edc5fe0ee992aa300c27794efddf66e8ab2f310890d59f563b52f467733c"
+    },
+    "hybrid": {
+      "version": 1,
+      "generated": 40,
+      "batch_size": 4,
+      "params": {
+        "temperature": 0.8,
+        "top_k": 20,
+        "top_p": 0.95
+      },
+      "trials": 5,
+      "prompts": [
+        "A compact blue car with a flat hood and a white roof on four black tires.",
+        "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
+        "A red two-seat go-kart with a steering wheel and four rubber tires.",
+        "A simple green four-wheeled vehicle with two axles and a sloped windshield.",
+        "A low orange racing car with a small rear wing and four black wheels."
+      ],
+      "seeds": [
+        971001,
+        971002,
+        971003,
+        971004,
+        971005,
+        971006,
+        971007,
+        971008,
+        971009,
+        971010
+      ],
+      "generator": "hybrid",
+      "cap": 1536,
+      "new_tokens": 17371,
+      "weights": "89ecb22f510817aa2acdaea0aac48c29f81fe2b7c5c8192c2b69fbe70ecea72c",
+      "archive_sha256": "9d6194d54c78e9a063b7ba3832740e3c897b12a42734baf309bf874cb81d7390",
+      "code": "b68c748e6c4d5cdb75cc773ed7635450a8d2abe3363c8262a4103efd5f9890f0",
+      "evaluation": "a421edc5fe0ee992aa300c27794efddf66e8ab2f310890d59f563b52f467733c"
+    },
+    "guided": {
+      "version": 1,
+      "generated": 40,
+      "batch_size": 4,
+      "params": {
+        "temperature": 0.8,
+        "top_k": 20,
+        "top_p": 0.95
+      },
+      "trials": 5,
+      "prompts": [
+        "A compact blue car with a flat hood and a white roof on four black tires.",
+        "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
+        "A red two-seat go-kart with a steering wheel and four rubber tires.",
+        "A simple green four-wheeled vehicle with two axles and a sloped windshield.",
+        "A low orange racing car with a small rear wing and four black wheels."
+      ],
+      "seeds": [
+        971001,
+        971002,
+        971003,
+        971004,
+        971005,
+        971006,
+        971007,
+        971008,
+        971009,
+        971010
+      ],
+      "generator": "guided",
+      "cap": 1536,
+      "new_tokens": 20053,
+      "weights": "89ecb22f510817aa2acdaea0aac48c29f81fe2b7c5c8192c2b69fbe70ecea72c",
+      "archive_sha256": "6637ce12d1230de8d33376a9bf1fbfe7cfc5d12ff4425ec3bce06a36cfb7aae6",
+      "code": "b68c748e6c4d5cdb75cc773ed7635450a8d2abe3363c8262a4103efd5f9890f0",
+      "evaluation": "a421edc5fe0ee992aa300c27794efddf66e8ab2f310890d59f563b52f467733c"
+    }
+  },
+  "summary": {
+    "bricknet": {
+      "attempts": 40,
+      "assembled": 37,
+      "first": 0,
+      "mechanical": 2,
+      "tokens": 35294,
+      "color": 1,
+      "appearance": 0,
+      "both": 0,
+      "requested": 2,
+      "matched": 0
+    },
+    "hybrid": {
+      "attempts": 40,
+      "assembled": 19,
+      "first": 19,
+      "mechanical": 19,
+      "tokens": 17371,
+      "color": 16,
+      "appearance": 9,
+      "both": 8,
+      "requested": 19,
+      "matched": 0
+    },
+    "guided": {
+      "attempts": 40,
+      "assembled": 13,
+      "first": 13,
+      "mechanical": 13,
+      "tokens": 20053,
+      "color": 6,
+      "appearance": 7,
+      "both": 3,
+      "requested": 13,
+      "matched": 8
+    }
+  },
+  "pairs": [
+    {
+      "id": "01",
+      "prompt": "A compact blue car with a flat hood and a white roof on four black tires.",
+      "seed": 971001,
+      "slot": 0,
+      "bricknet": {
+        "id": "01",
+        "source_sha256": "b8cd8a5e3d8c1fe6f731131df11ad8e3f4cd4fadd1569909a64b7375314df0ae",
+        "final_sha256": "80142b836e61afb610cfdc6d4900c4285a57681dfc292a0ee1174a235aee63a2",
+        "original_checks": 5,
+        "final_checks": 6,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 2,
+        "operations": [
+          "DEDUPLICATE"
+        ],
+        "reverts": 0,
+        "reports": 2,
+        "unresolved": [
+          "static_collision",
+          "wheel_count",
+          "sweep",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A3",
+          "A4d",
+          "A4f",
+          "B1"
+        ],
+        "seed": 971001,
+        "slot": 0,
+        "tokens": 414,
+        "prompt": "A compact blue car with a flat hood and a white roof on four black tires."
+      },
+      "hybrid": {
+        "id": "01",
+        "seed": 971001,
+        "slot": 0,
+        "tokens": 137,
+        "prompt": "A compact blue car with a flat hood and a white roof on four black tires.",
+        "proposed": 7,
+        "attached": 3,
+        "wheelbase_ldu": 80,
+        "error": "INSUFFICIENT_BODY"
+      },
+      "guided": {
+        "id": "01",
+        "source_sha256": "31206fc72e95af4686245f8264288419a00edd6c72ebb3d05aefc8677c1c3a92",
+        "final_sha256": "31206fc72e95af4686245f8264288419a00edd6c72ebb3d05aefc8677c1c3a92",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 971001,
+        "slot": 0,
+        "tokens": 364,
+        "prompt": "A compact blue car with a flat hood and a white roof on four black tires.",
+        "fixed": 10,
+        "proposed": 19,
+        "attached": 7,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "roof",
+            "label": "车顶",
+            "matched": true,
+            "requested": null,
+            "observed": null,
+            "ids": [
+              28,
+              29
+            ],
+            "note": "识别到指定颜色的车顶板组合"
+          }
+        ],
+        "appearance": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "各视角的图文匹配分均达到指定阈值。",
+          "score": 0.9262890964746475,
+          "min_view_score": 0.9025148153305054,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 blue。",
+          "expected": "blue",
+          "expected_share": 0.5413778510660032,
+          "observed": "blue"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.9093357920646667,
+            "sha256": "cccc05b40866e6745b63f7a6185f66cbeb46ee8a93685d0e9560f10e8da83538"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.9025148153305054,
+            "sha256": "29190e4947eb9be4d11d5c03d4371a8ea8f67c8e9e1be49fc05c9b18355efb9f"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.9487699270248413,
+            "sha256": "82cde444710443520ace47f074054514f1fca9e68b07644a794610bf4cf450a2"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.9445358514785767,
+            "sha256": "aa4615c5e0c79305a1b557b8edafe4ebd4759f1c026c6b9d65bc98e9d1efaefc"
+          }
+        ]
+      }
+    },
+    {
+      "id": "02",
+      "prompt": "A compact blue car with a flat hood and a white roof on four black tires.",
+      "seed": 971001,
+      "slot": 1,
+      "bricknet": {
+        "id": "02",
+        "source_sha256": "d54e6006b949d54a6521994e28df4995c6c4c94c4a9ffb2abfcb8c9644b5f64c",
+        "final_sha256": "1b495420c8b718c06a5d70765740857e6911de39107e408ec4dcb5ad6de21b86",
+        "original_checks": 2,
+        "final_checks": 3,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 2,
+        "operations": [
+          "DEDUPLICATE"
+        ],
+        "reverts": 0,
+        "reports": 2,
+        "unresolved": [
+          "static_collision",
+          "wheel_count",
+          "alignment",
+          "mount",
+          "rotation",
+          "retention",
+          "sweep",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A3",
+          "A4d",
+          "B1"
+        ],
+        "seed": 971001,
+        "slot": 1,
+        "tokens": 1133,
+        "prompt": "A compact blue car with a flat hood and a white roof on four black tires."
+      },
+      "hybrid": {
+        "id": "02",
+        "seed": 971001,
+        "slot": 1,
+        "tokens": 360,
+        "prompt": "A compact blue car with a flat hood and a white roof on four black tires.",
+        "proposed": 16,
+        "attached": 0,
+        "wheelbase_ldu": 80,
+        "error": "INSUFFICIENT_BODY"
+      },
+      "guided": {
+        "id": "02",
+        "seed": 971001,
+        "slot": 1,
+        "tokens": 175,
+        "prompt": "A compact blue car with a flat hood and a white roof on four black tires.",
+        "fixed": 10,
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 80,
+        "error": "INVALID_SEQUENCE"
+      }
+    },
+    {
+      "id": "03",
+      "prompt": "A compact blue car with a flat hood and a white roof on four black tires.",
+      "seed": 971001,
+      "slot": 2,
+      "bricknet": {
+        "id": "03",
+        "source_sha256": "9d61468cb31b4a34aacba4ab6b79c3a88df13405c2edb3fd2884d9fc65669823",
+        "final_sha256": "c6b0f2e9515927faaf8345a853ddd8865662e5283df158c63be5555294a09dc3",
+        "original_checks": 6,
+        "final_checks": 7,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 2,
+        "operations": [
+          "DEDUPLICATE"
+        ],
+        "reverts": 0,
+        "reports": 2,
+        "unresolved": [
+          "static_collision",
+          "sweep",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A3",
+          "A4c",
+          "A4d",
+          "A4f"
+        ],
+        "seed": 971001,
+        "slot": 2,
+        "tokens": 1543,
+        "prompt": "A compact blue car with a flat hood and a white roof on four black tires."
+      },
+      "hybrid": {
+        "id": "03",
+        "seed": 971001,
+        "slot": 2,
+        "tokens": 281,
+        "prompt": "A compact blue car with a flat hood and a white roof on four black tires.",
+        "proposed": 14,
+        "attached": 0,
+        "wheelbase_ldu": 80,
+        "error": "INSUFFICIENT_BODY"
+      },
+      "guided": {
+        "id": "03",
+        "source_sha256": "043bc76a4a165d1391d6274729d52b208f3ff71808cdf4c4b920c98d104e7ead",
+        "final_sha256": "043bc76a4a165d1391d6274729d52b208f3ff71808cdf4c4b920c98d104e7ead",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 971001,
+        "slot": 2,
+        "tokens": 193,
+        "prompt": "A compact blue car with a flat hood and a white roof on four black tires.",
+        "fixed": 10,
+        "proposed": 9,
+        "attached": 5,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "roof",
+            "label": "车顶",
+            "matched": true,
+            "requested": null,
+            "observed": null,
+            "ids": [
+              28,
+              29
+            ],
+            "note": "识别到指定颜色的车顶板组合"
+          }
+        ],
+        "appearance": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "各视角的图文匹配分均达到指定阈值。",
+          "score": 0.9559115767478943,
+          "min_view_score": 0.9385946393013,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "UNKNOWN",
+          "code": "COLOR_UNCERTAIN",
+          "reason": "混色、透明件或未知材质使主色证据不足。",
+          "expected": "blue",
+          "expected_share": 0.41475597279894083
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.9385946393013,
+            "sha256": "0700dd35438461026df07fdbd09750c34319612f3d37fd93449d19a79730f05b"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.9772258400917053,
+            "sha256": "84794ebbb4f292a19a1f828232da310c595813c1a5c0a4076fb75d0aa9e3407b"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.9609507322311401,
+            "sha256": "e198ba61835614a06bd07c9b79852f0d50d3057a9ac19aa4754512931a844061"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.9468750953674316,
+            "sha256": "e9791701f9405b6ef9e551c9d2f80cceedc572ecc5459eb5b31b94e6f55d254c"
+          }
+        ]
+      }
+    },
+    {
+      "id": "04",
+      "prompt": "A compact blue car with a flat hood and a white roof on four black tires.",
+      "seed": 971001,
+      "slot": 3,
+      "bricknet": {
+        "id": "04",
+        "source_sha256": "b42303c4c4dfe11152aa63c740453f30dd0d630dc4c703355f2e5a0b8b8e8c0e",
+        "final_sha256": "1c6427ce3d4946d3bfc542c1177e6a231ad97b97d86281c71eeb90712f4c6008",
+        "original_checks": 6,
+        "final_checks": 7,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 2,
+        "operations": [
+          "DEDUPLICATE"
+        ],
+        "reverts": 0,
+        "reports": 2,
+        "unresolved": [
+          "static_collision",
+          "sweep",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A3",
+          "A4c",
+          "A4d",
+          "A4f"
+        ],
+        "seed": 971001,
+        "slot": 3,
+        "tokens": 1846,
+        "prompt": "A compact blue car with a flat hood and a white roof on four black tires."
+      },
+      "hybrid": {
+        "id": "04",
+        "source_sha256": "747ec27100029a1d96f3dcc3bf6a1901f0fe9ee141006c3692cc78b1f2ac924e",
+        "final_sha256": "747ec27100029a1d96f3dcc3bf6a1901f0fe9ee141006c3692cc78b1f2ac924e",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 971001,
+        "slot": 3,
+        "tokens": 353,
+        "prompt": "A compact blue car with a flat hood and a white roof on four black tires.",
+        "proposed": 16,
+        "attached": 15,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "roof",
+            "label": "车顶",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到指定颜色的车顶板组合"
+          }
+        ],
+        "appearance": {
+          "status": "UNKNOWN",
+          "code": "APPEARANCE_VIEW_CONFLICT",
+          "reason": "不同视角的图文匹配分跨越指定阈值。",
+          "score": 0.5110442861914635,
+          "min_view_score": 0.32680201530456543,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 blue。",
+          "expected": "blue",
+          "expected_share": 0.9213433338652766,
+          "observed": "blue"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.32680201530456543,
+            "sha256": "1f572e032e98c2a9c22abccf5b9ada5acccc7b83539451ca462c351a6874dad4"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.4979000389575958,
+            "sha256": "0ed26c1c6c93acb6fa7091bff4a2b62acc47c1e79acc795db9a82558d28ea938"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.6488054394721985,
+            "sha256": "cbc92833fe8e9837546dcc1f1268d59b31a4d1249c014dc53d1b2e97e5ac66f9"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.5706696510314941,
+            "sha256": "f2b834d066e926220e7976694a0b959ce18b831134e2652984118fe5328ca573"
+          }
+        ]
+      },
+      "guided": {
+        "id": "04",
+        "seed": 971001,
+        "slot": 3,
+        "tokens": 115,
+        "prompt": "A compact blue car with a flat hood and a white roof on four black tires.",
+        "fixed": 10,
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 80,
+        "error": "INVALID_SEQUENCE"
+      }
+    },
+    {
+      "id": "05",
+      "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
+      "seed": 971002,
+      "slot": 0,
+      "bricknet": {
+        "id": "05",
+        "source_sha256": "699079d21c0836791f998f5c13f39cfc7b44c401ebf3ae70e55d56d8d26b5330",
+        "final_sha256": "ba53786e30a66c1059232724ff71afc20781f171468b5108739b33d38da7b037",
+        "original_checks": 2,
+        "final_checks": 4,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 2,
+        "operations": [
+          "DEDUPLICATE"
+        ],
+        "reverts": 0,
+        "reports": 2,
+        "unresolved": [
+          "static_collision",
+          "alignment",
+          "mount",
+          "rotation",
+          "retention",
+          "sweep",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A3",
+          "A4a",
+          "A4c",
+          "A4d",
+          "B1"
+        ],
+        "seed": 971002,
+        "slot": 0,
+        "tokens": 914,
+        "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels."
+      },
+      "hybrid": {
+        "id": "05",
+        "source_sha256": "973dcc4beae8db5e17389fad535f4af3d3ff7d8bfe5b2c4241a1257eee07d485",
+        "final_sha256": "973dcc4beae8db5e17389fad535f4af3d3ff7d8bfe5b2c4241a1257eee07d485",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 971002,
+        "slot": 0,
+        "tokens": 772,
+        "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
+        "proposed": 36,
+        "attached": 19,
+        "wheelbase_ldu": 120,
+        "details": [
+          {
+            "key": "bed",
+            "label": "货斗",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到带底板的四面围栏和中间开口"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.22126098163425922,
+          "min_view_score": 0.11987220495939255,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 yellow。",
+          "expected": "yellow",
+          "expected_share": 0.9822339963779504,
+          "observed": "yellow"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.11987220495939255,
+            "sha256": "a251564fb6fc2e133258331554245987d04113e46c47f9a325754e49e36c16de"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.3141045868396759,
+            "sha256": "90ae9c45b15e800361aa95db30be4975c37ef52fb9bb325262fc34a8b2f35c47"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.265331894159317,
+            "sha256": "0ae085c945c0c5b9fb66a8f63a7127e845c6c8e51cb268ebfe36b02f6a8063bf"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.18573524057865143,
+            "sha256": "8301a20378eb98c957195ee572ab4ede66c0b3959378daa453f7c2114c5aeb7d"
+          }
+        ]
+      },
+      "guided": {
+        "id": "05",
+        "seed": 971002,
+        "slot": 0,
+        "tokens": 1536,
+        "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
+        "fixed": 9,
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 120,
+        "error": "NO_EOS"
+      }
+    },
+    {
+      "id": "06",
+      "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
+      "seed": 971002,
+      "slot": 1,
+      "bricknet": {
+        "id": "06",
+        "source_sha256": "0e3a9dadf711eccd06f151d06c9d22dcdd2e9442da7649533a43495c64975bb3",
+        "final_sha256": "0e3a9dadf711eccd06f151d06c9d22dcdd2e9442da7649533a43495c64975bb3",
+        "original_checks": 3,
+        "final_checks": 3,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "wheel_count",
+          "alignment",
+          "mount",
+          "rotation",
+          "retention",
+          "sweep",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4d",
+          "A4f",
+          "B1"
+        ],
+        "seed": 971002,
+        "slot": 1,
+        "tokens": 1025,
+        "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels."
+      },
+      "hybrid": {
+        "id": "06",
+        "seed": 971002,
+        "slot": 1,
+        "tokens": 324,
+        "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
+        "proposed": 17,
+        "attached": 1,
+        "wheelbase_ldu": 120,
+        "error": "INSUFFICIENT_BODY"
+      },
+      "guided": {
+        "id": "06",
+        "source_sha256": "36926b68fdc87f2b3ed7b34a29f7a58015331799dd5806ef8e0dab4d704a5168",
+        "final_sha256": "36926b68fdc87f2b3ed7b34a29f7a58015331799dd5806ef8e0dab4d704a5168",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 971002,
+        "slot": 1,
+        "tokens": 140,
+        "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
+        "fixed": 9,
+        "proposed": 7,
+        "attached": 4,
+        "wheelbase_ldu": 120,
+        "details": [
+          {
+            "key": "bed",
+            "label": "货斗",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到带底板的四面围栏和中间开口"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.22948138043284416,
+          "min_view_score": 0.14154982566833496,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 yellow。",
+          "expected": "yellow",
+          "expected_share": 0.6363830362350799,
+          "observed": "yellow"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.25092336535453796,
+            "sha256": "3e455ce95b191bf95d56d6b43fb3d44a8d8c75b316d47479a77c2051ad56acd4"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.24549122154712677,
+            "sha256": "5811235cda679955092da6d2f1c8657bede831339c24ec48110d6e22a2516e90"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.27996110916137695,
+            "sha256": "413ce35d7011822f5b218b1336e5abe8a79c2e245b680945c51d957bfd9f6118"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.14154982566833496,
+            "sha256": "a9964484fdcc374fb4e89775fdae8c759a670163bc66a41be9064f10a2245df0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "07",
+      "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
+      "seed": 971002,
+      "slot": 2,
+      "bricknet": {
+        "id": "07",
+        "source_sha256": "1f343e3995c6ef05486156aa9bf9434f6adc5323cf917fff45ee42798fc98ac2",
+        "final_sha256": "1f343e3995c6ef05486156aa9bf9434f6adc5323cf917fff45ee42798fc98ac2",
+        "original_checks": 3,
+        "final_checks": 3,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "wheel_count",
+          "alignment",
+          "mount",
+          "rotation",
+          "retention",
+          "sweep",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4d",
+          "A4f",
+          "B1"
+        ],
+        "seed": 971002,
+        "slot": 2,
+        "tokens": 611,
+        "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels."
+      },
+      "hybrid": {
+        "id": "07",
+        "source_sha256": "fe368a6628539ebb1508fdfadc5275268f040da5b2fa601d8b1c0a4ff923ffed",
+        "final_sha256": "fe368a6628539ebb1508fdfadc5275268f040da5b2fa601d8b1c0a4ff923ffed",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 971002,
+        "slot": 2,
+        "tokens": 412,
+        "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
+        "proposed": 20,
+        "attached": 12,
+        "wheelbase_ldu": 120,
+        "details": [
+          {
+            "key": "bed",
+            "label": "货斗",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到带底板的四面围栏和中间开口"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.05122593883424997,
+          "min_view_score": 0.03131026774644852,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 yellow。",
+          "expected": "yellow",
+          "expected_share": 0.9849220127677607,
+          "observed": "yellow"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.07727991789579391,
+            "sha256": "0b8ed16476635f5c15a370c7b9869ae847ed19b178b2f68e1924956b9044cba5"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.0391644723713398,
+            "sha256": "ebd0f8fbf96d2b2c01d61bbf5ef760bf65e654d94e755e29e73fff3e66e1ce76"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.057149097323417664,
+            "sha256": "9a4fd08b144084c56e99ae6871e92375f8e73f1a4792f6cb8e494ba31466fd47"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.03131026774644852,
+            "sha256": "4dfa2bf1b856ef61c2cefcee991682a8a7b001a7c7c4c684920a792ce3095a11"
+          }
+        ]
+      },
+      "guided": {
+        "id": "07",
+        "seed": 971002,
+        "slot": 2,
+        "tokens": 1536,
+        "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
+        "fixed": 9,
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 120,
+        "error": "NO_EOS"
+      }
+    },
+    {
+      "id": "08",
+      "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
+      "seed": 971002,
+      "slot": 3,
+      "bricknet": {
+        "id": "08",
+        "source_sha256": "ea9f037ffd7d993a7d6c9bafee1d194a0cb7e8bfcdc1d0adb501800f9bf6a948",
+        "final_sha256": "f14e0e42d108276f3c09e45b7723acec1409db94350073edcf40ecf9da17ca26",
+        "original_checks": 12,
+        "final_checks": 13,
+        "original": "INCOMPLETE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 2,
+        "operations": [
+          "REFIT_AXLES"
+        ],
+        "reverts": 0,
+        "reports": 2,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 971002,
+        "slot": 3,
+        "tokens": 663,
+        "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
+        "details": [
+          {
+            "key": "bed",
+            "label": "货斗",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到带底板的四面围栏和中间开口"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.007222961459774524,
+          "min_view_score": 0.0020315952133387327,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "UNKNOWN",
+          "code": "COLOR_UNCERTAIN",
+          "reason": "混色、透明件或未知材质使主色证据不足。",
+          "expected": "yellow",
+          "expected_share": 0.34070632270138584
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.00365889398381114,
+            "sha256": "611c1c1a80db0a33bd98c4e712ca7e58de11a174bb2080814e664601ea81e346"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.0020315952133387327,
+            "sha256": "91ea24f34062d28587069af8fec79883b014876dccc449883c3c59a6f4e20396"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.012564925476908684,
+            "sha256": "15b9b696bf8efdc728dffbe5fbb940b1c207ff12f853df7e2e0e361a0042c3c5"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.01063643116503954,
+            "sha256": "4c97c8e14bc460eb92f160e7712219700cecb80c65bf5ac45ba347ab386cd21a"
+          }
+        ]
+      },
+      "hybrid": {
+        "id": "08",
+        "seed": 971002,
+        "slot": 3,
+        "tokens": 1536,
+        "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 120,
+        "error": "NO_EOS"
+      },
+      "guided": {
+        "id": "08",
+        "seed": 971002,
+        "slot": 3,
+        "tokens": 1536,
+        "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
+        "fixed": 9,
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 120,
+        "error": "NO_EOS"
+      }
+    },
+    {
+      "id": "09",
+      "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires.",
+      "seed": 971003,
+      "slot": 0,
+      "bricknet": {
+        "id": "09",
+        "source_sha256": "467ebf323a024c275dffdfad4212994be47688ff6fada5db7d1ad4af248d8860",
+        "final_sha256": "467ebf323a024c275dffdfad4212994be47688ff6fada5db7d1ad4af248d8860",
+        "original_checks": 7,
+        "final_checks": 7,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "sweep",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4d",
+          "A4f"
+        ],
+        "seed": 971003,
+        "slot": 0,
+        "tokens": 685,
+        "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires."
+      },
+      "hybrid": {
+        "id": "09",
+        "seed": 971003,
+        "slot": 0,
+        "tokens": 210,
+        "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires.",
+        "proposed": 10,
+        "attached": 0,
+        "wheelbase_ldu": 80,
+        "error": "INSUFFICIENT_BODY"
+      },
+      "guided": {
+        "id": "09",
+        "source_sha256": "e1464e667eeba347672dcd420519b65d3de2c1288a3c003ff7d0393e901ec66a",
+        "final_sha256": "e1464e667eeba347672dcd420519b65d3de2c1288a3c003ff7d0393e901ec66a",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 971003,
+        "slot": 0,
+        "tokens": 228,
+        "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires.",
+        "fixed": 3,
+        "proposed": 11,
+        "attached": 5,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "steering",
+            "label": "方向盘",
+            "matched": true,
+            "requested": null,
+            "observed": null,
+            "ids": [
+              22,
+              27
+            ],
+            "note": "识别到方向盘件或方向盘总成"
+          },
+          {
+            "key": "seat",
+            "label": "座位",
+            "matched": false,
+            "requested": 2,
+            "observed": 4,
+            "ids": [
+              20,
+              21,
+              25,
+              26
+            ],
+            "note": "要求 2 个，识别到 4 个独立座椅件"
+          }
+        ],
+        "appearance": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "各视角的图文匹配分均达到指定阈值。",
+          "score": 0.8743132203817368,
+          "min_view_score": 0.7698556780815125,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "FAIL",
+          "code": "BODY_COLOR_MISMATCH",
+          "reason": "要求 red，可见车身主色为 black。",
+          "expected": "red",
+          "expected_share": 0.21931424076656297,
+          "observed": "black"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.8869478106498718,
+            "sha256": "269839d17c57daa47c7aca3c4baa02b6dc7ab6b86e0f60200a64d3ff5f5a0903"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.8697200417518616,
+            "sha256": "4c1f88f77cc17868563634f0f9a28668a11739fa113ac0caf7c1a179fc9b56b2"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.9707293510437012,
+            "sha256": "9a9b5634bf1d9cc5d7a7654779bed1d35b1f3274195df3e836b67925119f86a3"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.7698556780815125,
+            "sha256": "7ebb814d3871dd48ed1f8bca4d004363998e139b418f3c4c42edacbb5d7c047a"
+          }
+        ]
+      }
+    },
+    {
+      "id": "10",
+      "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires.",
+      "seed": 971003,
+      "slot": 1,
+      "bricknet": {
+        "id": "10",
+        "source_sha256": "16f06c6b2364167c877ab6c998a705669287ed2831ee5bb95092e19b79efd438",
+        "final_sha256": "16f06c6b2364167c877ab6c998a705669287ed2831ee5bb95092e19b79efd438",
+        "original_checks": 7,
+        "final_checks": 7,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "wheel_count",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4d",
+          "B1"
+        ],
+        "seed": 971003,
+        "slot": 1,
+        "tokens": 401,
+        "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires."
+      },
+      "hybrid": {
+        "id": "10",
+        "source_sha256": "10ed4e34d5b94570670672301301aca56f2b2b16045702fba935639f36b5f7bf",
+        "final_sha256": "10ed4e34d5b94570670672301301aca56f2b2b16045702fba935639f36b5f7bf",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 971003,
+        "slot": 1,
+        "tokens": 90,
+        "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires.",
+        "proposed": 4,
+        "attached": 4,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "steering",
+            "label": "方向盘",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到方向盘件或方向盘总成"
+          },
+          {
+            "key": "seat",
+            "label": "座位",
+            "matched": true,
+            "requested": 2,
+            "observed": 2,
+            "ids": [
+              22,
+              23
+            ],
+            "note": "要求 2 个，识别到 2 个独立座椅件"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.2344786310568452,
+          "min_view_score": 0.05489930137991905,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "UNKNOWN",
+          "code": "COLOR_UNCERTAIN",
+          "reason": "混色、透明件或未知材质使主色证据不足。",
+          "expected": "red",
+          "expected_share": 0.3794243048613803
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.05489930137991905,
+            "sha256": "1bfbf33d62cc27a4e8840567e88352400bf6a69027e0f7c62a2b4702bc55afe7"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.3423941433429718,
+            "sha256": "e04cafa0205572fe49c8341b6b861d6dbad3f130b11931cf26109e4d14fce6a1"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.4635803997516632,
+            "sha256": "e91567b22995f2018b306207961df63954fe050e5921f72e57c4364f7ce10780"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.07704067975282669,
+            "sha256": "22ab37e81900cfb4dc8c4786d0860a97beec3e18f2878fa58a40d71e868edf48"
+          }
+        ]
+      },
+      "guided": {
+        "id": "10",
+        "source_sha256": "c2ee61c23efb569890ca53bc11296c3c36e522ab307a98adba28c7c86b275a2c",
+        "final_sha256": "c2ee61c23efb569890ca53bc11296c3c36e522ab307a98adba28c7c86b275a2c",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 971003,
+        "slot": 1,
+        "tokens": 308,
+        "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires.",
+        "fixed": 3,
+        "proposed": 14,
+        "attached": 8,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "steering",
+            "label": "方向盘",
+            "matched": true,
+            "requested": null,
+            "observed": null,
+            "ids": [
+              22
+            ],
+            "note": "识别到方向盘件或方向盘总成"
+          },
+          {
+            "key": "seat",
+            "label": "座位",
+            "matched": false,
+            "requested": 2,
+            "observed": 3,
+            "ids": [
+              20,
+              21,
+              25
+            ],
+            "note": "要求 2 个，识别到 3 个独立座椅件"
+          }
+        ],
+        "appearance": {
+          "status": "UNKNOWN",
+          "code": "APPEARANCE_VIEW_CONFLICT",
+          "reason": "不同视角的图文匹配分跨越指定阈值。",
+          "score": 0.5664751473814249,
+          "min_view_score": 0.0903354063630104,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "FAIL",
+          "code": "BODY_COLOR_MISMATCH",
+          "reason": "要求 red，可见车身主色为 black。",
+          "expected": "red",
+          "expected_share": 0.3113098059728329,
+          "observed": "black"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.922466516494751,
+            "sha256": "6f12e14c951bffa37621ae3bc160883318a366640b01e32ffd4b77c7b4966931"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.49738311767578125,
+            "sha256": "3a9831bccdf4a4c2f35084424ef4673a8f5a5fced60f7291fb6785ee00fd4991"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.0903354063630104,
+            "sha256": "41f60dc67a41d6c84fd44bb73a7272df86b6daf5c3824b48dfd8c49bb6ecc514"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.755715548992157,
+            "sha256": "af3e0a148d7d18e6f629151c1b9952cdf2febd7fbe8d608ac2d3b61cf0c395fd"
+          }
+        ]
+      }
+    },
+    {
+      "id": "11",
+      "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires.",
+      "seed": 971003,
+      "slot": 2,
+      "bricknet": {
+        "id": "11",
+        "source_sha256": "8cc2969df05eebc66fbc46b604a99970f898afbaa55ad259fc1a13e86fe66581",
+        "final_sha256": "8cc2969df05eebc66fbc46b604a99970f898afbaa55ad259fc1a13e86fe66581",
+        "original_checks": 3,
+        "final_checks": 3,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "wheel_count",
+          "alignment",
+          "mount",
+          "rotation",
+          "retention",
+          "sweep",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4d",
+          "B1"
+        ],
+        "seed": 971003,
+        "slot": 2,
+        "tokens": 976,
+        "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires."
+      },
+      "hybrid": {
+        "id": "11",
+        "source_sha256": "c9ada49ba2af6bbf86fa9a8dd74c404cad195ac2ae3c366d52ca577551ad3a8a",
+        "final_sha256": "c9ada49ba2af6bbf86fa9a8dd74c404cad195ac2ae3c366d52ca577551ad3a8a",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 971003,
+        "slot": 2,
+        "tokens": 278,
+        "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires.",
+        "proposed": 13,
+        "attached": 10,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "steering",
+            "label": "方向盘",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到方向盘件或方向盘总成"
+          },
+          {
+            "key": "seat",
+            "label": "座位",
+            "matched": false,
+            "requested": 2,
+            "observed": 0,
+            "ids": [],
+            "note": "要求 2 个，识别到 0 个独立座椅件"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.06428446527570486,
+          "min_view_score": 0.05228664353489876,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 red。",
+          "expected": "red",
+          "expected_share": 0.7441695252400187,
+          "observed": "red"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.05228664353489876,
+            "sha256": "db93be06bbcbef2e3c4dd1a8de0977936213960d41db3ab30b916d4862cacf2a"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.07442979514598846,
+            "sha256": "c0db29c1dc40481c067a55ae9e1e4c3a2900a718b01b529af35c9c6c9643bf9e"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.061934202909469604,
+            "sha256": "0cd9b9e6a486235bc731c41e4ed5149fc4c932b68177c448deed6fd36f12b558"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.06848721951246262,
+            "sha256": "1651e0c00e8e84bd62ca9de6a6433038637ac056c20a22e9478ea81b79166cfe"
+          }
+        ]
+      },
+      "guided": {
+        "id": "11",
+        "seed": 971003,
+        "slot": 2,
+        "tokens": 104,
+        "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires.",
+        "fixed": 3,
+        "proposed": 5,
+        "attached": 2,
+        "wheelbase_ldu": 80,
+        "error": "INSUFFICIENT_BODY"
+      }
+    },
+    {
+      "id": "12",
+      "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires.",
+      "seed": 971003,
+      "slot": 3,
+      "bricknet": {
+        "id": "12",
+        "source_sha256": "68eba8238e9a0adb4a2616d8ce4d1c96a16e04bbe0350556a9c2bfc8e2952ffa",
+        "final_sha256": "68eba8238e9a0adb4a2616d8ce4d1c96a16e04bbe0350556a9c2bfc8e2952ffa",
+        "original_checks": 3,
+        "final_checks": 3,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "wheel_count",
+          "alignment",
+          "mount",
+          "rotation",
+          "retention",
+          "sweep",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4d",
+          "B1"
+        ],
+        "seed": 971003,
+        "slot": 3,
+        "tokens": 457,
+        "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires."
+      },
+      "hybrid": {
+        "id": "12",
+        "source_sha256": "63dc968a7e4bad50a0713741d2c2bc957225d22954e05842e003acd1511dcce3",
+        "final_sha256": "63dc968a7e4bad50a0713741d2c2bc957225d22954e05842e003acd1511dcce3",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 971003,
+        "slot": 3,
+        "tokens": 402,
+        "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires.",
+        "proposed": 18,
+        "attached": 15,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "steering",
+            "label": "方向盘",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到方向盘件或方向盘总成"
+          },
+          {
+            "key": "seat",
+            "label": "座位",
+            "matched": false,
+            "requested": 2,
+            "observed": 0,
+            "ids": [],
+            "note": "要求 2 个，识别到 0 个独立座椅件"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.18026208970695734,
+          "min_view_score": 0.05023485794663429,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 red。",
+          "expected": "red",
+          "expected_share": 0.9828689185556849,
+          "observed": "red"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.05023485794663429,
+            "sha256": "9224e88ab8c0e0b85b0bbab771f25c194b9f298982e32048f63b6fa15558e7f7"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.22420766949653625,
+            "sha256": "fe21783d40ea342fe9e9d125fa3ba12dcb4771b17204eba3b2161f742553b558"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.17115533351898193,
+            "sha256": "f3338ab15c39e579d1e27321b6c54dcd374d1c8cfa7c01dc759c83cfdc15d3c7"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.2754504978656769,
+            "sha256": "489a407fecc2980d996c73b2d17456289ce95c790549338aef19ac34855b6881"
+          }
+        ]
+      },
+      "guided": {
+        "id": "12",
+        "seed": 971003,
+        "slot": 3,
+        "tokens": 194,
+        "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires.",
+        "fixed": 3,
+        "proposed": 10,
+        "attached": 2,
+        "wheelbase_ldu": 80,
+        "error": "INSUFFICIENT_BODY"
+      }
+    },
+    {
+      "id": "13",
+      "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield.",
+      "seed": 971004,
+      "slot": 0,
+      "bricknet": {
+        "id": "13",
+        "source_sha256": "4f9e1645c25a958946d8f79316bd231afed5286764a7cacfe0ea9aa033954c2a",
+        "final_sha256": "4f9e1645c25a958946d8f79316bd231afed5286764a7cacfe0ea9aa033954c2a",
+        "original_checks": 8,
+        "final_checks": 8,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4d"
+        ],
+        "seed": 971004,
+        "slot": 0,
+        "tokens": 347,
+        "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield."
+      },
+      "hybrid": {
+        "id": "13",
+        "seed": 971004,
+        "slot": 0,
+        "tokens": 375,
+        "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield.",
+        "proposed": 15,
+        "attached": 1,
+        "wheelbase_ldu": 120,
+        "error": "INSUFFICIENT_BODY"
+      },
+      "guided": {
+        "id": "13",
+        "seed": 971004,
+        "slot": 0,
+        "tokens": 165,
+        "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield.",
+        "fixed": 8,
+        "proposed": 9,
+        "attached": 0,
+        "wheelbase_ldu": 120,
+        "error": "INSUFFICIENT_BODY"
+      }
+    },
+    {
+      "id": "14",
+      "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield.",
+      "seed": 971004,
+      "slot": 1,
+      "bricknet": {
+        "id": "14",
+        "seed": 971004,
+        "slot": 1,
+        "tokens": 963,
+        "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield.",
+        "error": "INVALID_SEQUENCE"
+      },
+      "hybrid": {
+        "id": "14",
+        "source_sha256": "aca977f1eed67132955a80081cb329c634c1be4b291ece7bab00a6ad1e62fd60",
+        "final_sha256": "aca977f1eed67132955a80081cb329c634c1be4b291ece7bab00a6ad1e62fd60",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 971004,
+        "slot": 1,
+        "tokens": 1145,
+        "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield.",
+        "proposed": 46,
+        "attached": 14,
+        "wheelbase_ldu": 120,
+        "details": [
+          {
+            "key": "screen",
+            "label": "挡风玻璃",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到风挡件"
+          }
+        ],
+        "appearance": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "各视角的图文匹配分均达到指定阈值。",
+          "score": 0.9777437448501587,
+          "min_view_score": 0.9703356623649597,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 green。",
+          "expected": "green",
+          "expected_share": 0.9092500610699454,
+          "observed": "green"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.9836170673370361,
+            "sha256": "c6822ef67fcb66774ee559617ff5fad33fd969cda8091a165b0f34c041605e12"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.9750432372093201,
+            "sha256": "c58a57c548d8b34df3219b71f909a88314167382c70969f0540ec08b3476d879"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.9703356623649597,
+            "sha256": "0f3da92698a589556601b842c30ed2ca95846bc3b1285f533f92a2b1a7b0628f"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.9819790124893188,
+            "sha256": "33b1ba7185fc1f8ca6f9e7b0feb1b22b47fb43252004babf15a7332cdca6d93e"
+          }
+        ]
+      },
+      "guided": {
+        "id": "14",
+        "seed": 971004,
+        "slot": 1,
+        "tokens": 39,
+        "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield.",
+        "fixed": 8,
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 120,
+        "error": "INVALID_SEQUENCE"
+      }
+    },
+    {
+      "id": "15",
+      "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield.",
+      "seed": 971004,
+      "slot": 2,
+      "bricknet": {
+        "id": "15",
+        "source_sha256": "577a46f3357f206c454d7eb2d0299414acb12e4723d89f4cc1f084aafdd7ac7c",
+        "final_sha256": "577a46f3357f206c454d7eb2d0299414acb12e4723d89f4cc1f084aafdd7ac7c",
+        "original_checks": 5,
+        "final_checks": 5,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "wheel_count",
+          "alignment",
+          "mount",
+          "rotation",
+          "retention",
+          "sweep",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "B1"
+        ],
+        "seed": 971004,
+        "slot": 2,
+        "tokens": 2094,
+        "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield."
+      },
+      "hybrid": {
+        "id": "15",
+        "seed": 971004,
+        "slot": 2,
+        "tokens": 443,
+        "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield.",
+        "proposed": 17,
+        "attached": 0,
+        "wheelbase_ldu": 120,
+        "error": "INSUFFICIENT_BODY"
+      },
+      "guided": {
+        "id": "15",
+        "seed": 971004,
+        "slot": 2,
+        "tokens": 160,
+        "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield.",
+        "fixed": 8,
+        "proposed": 8,
+        "attached": 1,
+        "wheelbase_ldu": 120,
+        "error": "INSUFFICIENT_BODY"
+      }
+    },
+    {
+      "id": "16",
+      "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield.",
+      "seed": 971004,
+      "slot": 3,
+      "bricknet": {
+        "id": "16",
+        "source_sha256": "1a99f63909d5862340e6da748c27928059f075af240965db880675e28d81fbc2",
+        "final_sha256": "1a99f63909d5862340e6da748c27928059f075af240965db880675e28d81fbc2",
+        "original_checks": 7,
+        "final_checks": 7,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "sweep",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4a",
+          "A4d"
+        ],
+        "seed": 971004,
+        "slot": 3,
+        "tokens": 457,
+        "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield."
+      },
+      "hybrid": {
+        "id": "16",
+        "seed": 971004,
+        "slot": 3,
+        "tokens": 383,
+        "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield.",
+        "proposed": 18,
+        "attached": 1,
+        "wheelbase_ldu": 120,
+        "error": "INSUFFICIENT_BODY"
+      },
+      "guided": {
+        "id": "16",
+        "seed": 971004,
+        "slot": 3,
+        "tokens": 1,
+        "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield.",
+        "fixed": 8,
+        "proposed": 0,
+        "attached": 0,
+        "wheelbase_ldu": 120,
+        "error": "INSUFFICIENT_BODY"
+      }
+    },
+    {
+      "id": "17",
+      "prompt": "A low orange racing car with a small rear wing and four black wheels.",
+      "seed": 971005,
+      "slot": 0,
+      "bricknet": {
+        "id": "17",
+        "source_sha256": "555ad8629921bc01aa54df1b94a0f3ee139ffe5b89ad1fe3270396e9cbb4aa82",
+        "final_sha256": "c62cc7bfd536c15ba6a3257d495c008ac5e4b19dca22c98bf454c538ea2160c1",
+        "original_checks": 6,
+        "final_checks": 7,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 2,
+        "operations": [
+          "DEDUPLICATE"
+        ],
+        "reverts": 0,
+        "reports": 2,
+        "unresolved": [
+          "static_collision",
+          "sweep",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A3",
+          "A4c",
+          "A4d",
+          "A4f"
+        ],
+        "seed": 971005,
+        "slot": 0,
+        "tokens": 1451,
+        "prompt": "A low orange racing car with a small rear wing and four black wheels."
+      },
+      "hybrid": {
+        "id": "17",
+        "source_sha256": "d129836e48712f5cec4717d06590af1f739b71469940c4f37d5b5d8ad07a710a",
+        "final_sha256": "d129836e48712f5cec4717d06590af1f739b71469940c4f37d5b5d8ad07a710a",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 971005,
+        "slot": 0,
+        "tokens": 1000,
+        "prompt": "A low orange racing car with a small rear wing and four black wheels.",
+        "proposed": 43,
+        "attached": 16,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "spoiler",
+            "label": "尾翼",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到双支座与架高横板"
+          }
+        ],
+        "appearance": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "各视角的图文匹配分均达到指定阈值。",
+          "score": 0.9895608723163605,
+          "min_view_score": 0.9807105660438538,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 orange。",
+          "expected": "orange",
+          "expected_share": 0.5542780093160088,
+          "observed": "orange"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.9944610595703125,
+            "sha256": "3cbc2e6e52190f1be903d0bb9abc5809feadc6d0304b506fe1ae0c58be9aa6a3"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.9919718503952026,
+            "sha256": "96811d7c3116b18fd670da8f6fbaf99fbc4cddae66271ade3059b4390cadf831"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.9807105660438538,
+            "sha256": "97aa7aae82200ffe4b922ffba52ae228ca81a0a8d53816ed749caa99742759ed"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.991100013256073,
+            "sha256": "2e85f43b9a09611d5f8e4491632c969df0a7e8105f673d1fc0844617a5a7e6bb"
+          }
+        ]
+      },
+      "guided": {
+        "id": "17",
+        "source_sha256": "25b00c2858cb8e584ac997613b54559328254460d327f3cb957b10fe431b5d3b",
+        "final_sha256": "25b00c2858cb8e584ac997613b54559328254460d327f3cb957b10fe431b5d3b",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 971005,
+        "slot": 0,
+        "tokens": 812,
+        "prompt": "A low orange racing car with a small rear wing and four black wheels.",
+        "fixed": 5,
+        "proposed": 43,
+        "attached": 30,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "spoiler",
+            "label": "尾翼",
+            "matched": true,
+            "requested": null,
+            "observed": null,
+            "ids": [
+              23,
+              24,
+              21,
+              22,
+              20
+            ],
+            "note": "识别到双支座与架高横板"
+          }
+        ],
+        "appearance": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "各视角的图文匹配分均达到指定阈值。",
+          "score": 0.9081510901451111,
+          "min_view_score": 0.7637708783149719,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "FAIL",
+          "code": "BODY_COLOR_MISMATCH",
+          "reason": "要求 orange，可见车身主色为 black。",
+          "expected": "orange",
+          "expected_share": 0.3787904639295187,
+          "observed": "black"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.9196075797080994,
+            "sha256": "58a39dbd693bae017f15b2238453b4e5806291db8469814c35a307d83653b38b"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.9577378034591675,
+            "sha256": "fcac0d28d890d88919e3de3cb463211280a4e97e73186874f5a72f453ff46663"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.7637708783149719,
+            "sha256": "f034fd50832c84c1a6937691abcf87e0336d6d28ead44edea56e84fff8cde685"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.9914880990982056,
+            "sha256": "fd43229cbc45cad9f69b4419964f8f24d14edc9e83299bca8b6ceac4622c4cbe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "18",
+      "prompt": "A low orange racing car with a small rear wing and four black wheels.",
+      "seed": 971005,
+      "slot": 1,
+      "bricknet": {
+        "id": "18",
+        "source_sha256": "434e38a16fc21e616d0749e29cfb9ebca48051e012d44df56e35e28d5deca2fb",
+        "final_sha256": "434e38a16fc21e616d0749e29cfb9ebca48051e012d44df56e35e28d5deca2fb",
+        "original_checks": 7,
+        "final_checks": 7,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "sweep",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4b",
+          "A4c",
+          "A4d"
+        ],
+        "seed": 971005,
+        "slot": 1,
+        "tokens": 1111,
+        "prompt": "A low orange racing car with a small rear wing and four black wheels."
+      },
+      "hybrid": {
+        "id": "18",
+        "seed": 971005,
+        "slot": 1,
+        "tokens": 299,
+        "prompt": "A low orange racing car with a small rear wing and four black wheels.",
+        "proposed": 14,
+        "attached": 0,
+        "wheelbase_ldu": 80,
+        "error": "INSUFFICIENT_BODY"
+      },
+      "guided": {
+        "id": "18",
+        "source_sha256": "0e5f5e4638c19636e5dc3855b344fdbb44a8c96eb69506bafd84834587a8e394",
+        "final_sha256": "0e5f5e4638c19636e5dc3855b344fdbb44a8c96eb69506bafd84834587a8e394",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 971005,
+        "slot": 1,
+        "tokens": 645,
+        "prompt": "A low orange racing car with a small rear wing and four black wheels.",
+        "fixed": 5,
+        "proposed": 31,
+        "attached": 15,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "spoiler",
+            "label": "尾翼",
+            "matched": true,
+            "requested": null,
+            "observed": null,
+            "ids": [
+              23,
+              24,
+              21,
+              22,
+              20
+            ],
+            "note": "识别到双支座与架高横板"
+          }
+        ],
+        "appearance": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "各视角的图文匹配分均达到指定阈值。",
+          "score": 0.9515541195869446,
+          "min_view_score": 0.887349009513855,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 orange。",
+          "expected": "orange",
+          "expected_share": 0.7506299276599203,
+          "observed": "orange"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.9862319827079773,
+            "sha256": "a26e07e7de2dbfb5b0848d4212d0fabdc3a222f8e70e7ed208a9601986b09233"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.887349009513855,
+            "sha256": "18574e8af03f138f879305f38d02d933a567b0496909cba163bee213a88e60e6"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.9391428232192993,
+            "sha256": "bd9c68843ef7fcaffb987195086dc338c5affe269cc94391fe7ffa2b1ad9026d"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.9934926629066467,
+            "sha256": "7d2055251b8fbc71f256fbcd2a6107e5802733e76ec6c5e5046e237ad9f4994f"
+          }
+        ]
+      }
+    },
+    {
+      "id": "19",
+      "prompt": "A low orange racing car with a small rear wing and four black wheels.",
+      "seed": 971005,
+      "slot": 2,
+      "bricknet": {
+        "id": "19",
+        "seed": 971005,
+        "slot": 2,
+        "tokens": 1521,
+        "prompt": "A low orange racing car with a small rear wing and four black wheels.",
+        "error": "INVALID_SEQUENCE"
+      },
+      "hybrid": {
+        "id": "19",
+        "seed": 971005,
+        "slot": 2,
+        "tokens": 416,
+        "prompt": "A low orange racing car with a small rear wing and four black wheels.",
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 80,
+        "error": "INVALID_SEQUENCE"
+      },
+      "guided": {
+        "id": "19",
+        "seed": 971005,
+        "slot": 2,
+        "tokens": 1536,
+        "prompt": "A low orange racing car with a small rear wing and four black wheels.",
+        "fixed": 5,
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 80,
+        "error": "NO_EOS"
+      }
+    },
+    {
+      "id": "20",
+      "prompt": "A low orange racing car with a small rear wing and four black wheels.",
+      "seed": 971005,
+      "slot": 3,
+      "bricknet": {
+        "id": "20",
+        "source_sha256": "df8d0fb31dfbf7b728635ad93d4417b20236564006504b223c8fb7e170d19ff6",
+        "final_sha256": "df8d0fb31dfbf7b728635ad93d4417b20236564006504b223c8fb7e170d19ff6",
+        "original_checks": 8,
+        "final_checks": 8,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4d"
+        ],
+        "seed": 971005,
+        "slot": 3,
+        "tokens": 569,
+        "prompt": "A low orange racing car with a small rear wing and four black wheels."
+      },
+      "hybrid": {
+        "id": "20",
+        "source_sha256": "3dc215ee4361bd60cd0e15ce4a592070096b786ed33e297fa3b79da26408fbae",
+        "final_sha256": "3dc215ee4361bd60cd0e15ce4a592070096b786ed33e297fa3b79da26408fbae",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 971005,
+        "slot": 3,
+        "tokens": 343,
+        "prompt": "A low orange racing car with a small rear wing and four black wheels.",
+        "proposed": 14,
+        "attached": 8,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "spoiler",
+            "label": "尾翼",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到双支座与架高横板"
+          }
+        ],
+        "appearance": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "各视角的图文匹配分均达到指定阈值。",
+          "score": 0.9487323611974716,
+          "min_view_score": 0.9133824110031128,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 orange。",
+          "expected": "orange",
+          "expected_share": 0.9904740019636926,
+          "observed": "orange"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.9133824110031128,
+            "sha256": "efd526f82534a393188f569d486c6e4f29cf5b579dc27675f8e132145b3e0328"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.9454476237297058,
+            "sha256": "9d4f0eed922d9dcf954b5cc3295fc411bd96654d34ca3cd6ecdb09f090f6a281"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.9568091630935669,
+            "sha256": "0a56e4a02d4f77f9bb3309b9e327aabfdde299c6b34b11737b3d26dd14fbc21f"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.979290246963501,
+            "sha256": "17815de9d4f87b13b00caeaa40b561b7ae27ed07fa693502fb22b3bf0f804b2a"
+          }
+        ]
+      },
+      "guided": {
+        "id": "20",
+        "source_sha256": "f3437006d2ae300194f32bb7068a87e67a03f0dcec9a9b239cadac993359858f",
+        "final_sha256": "f3437006d2ae300194f32bb7068a87e67a03f0dcec9a9b239cadac993359858f",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 971005,
+        "slot": 3,
+        "tokens": 329,
+        "prompt": "A low orange racing car with a small rear wing and four black wheels.",
+        "fixed": 5,
+        "proposed": 12,
+        "attached": 6,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "spoiler",
+            "label": "尾翼",
+            "matched": true,
+            "requested": null,
+            "observed": null,
+            "ids": [
+              23,
+              24,
+              21,
+              22,
+              20
+            ],
+            "note": "识别到双支座与架高横板"
+          }
+        ],
+        "appearance": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "各视角的图文匹配分均达到指定阈值。",
+          "score": 0.9027155041694641,
+          "min_view_score": 0.8178551197052002,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "UNKNOWN",
+          "code": "COLOR_UNCERTAIN",
+          "reason": "混色、透明件或未知材质使主色证据不足。",
+          "expected": "orange",
+          "expected_share": 0.3870800718789023
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.8987236022949219,
+            "sha256": "d8fa1d697b68e75bbe6c22ad604591daea5371817bdc965f671af7e87f67f991"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.9112749099731445,
+            "sha256": "b8a92e26122e89d6b11da007450b61cc39722800cd8ac8cb543fefe1fae259d7"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.8178551197052002,
+            "sha256": "8cae2d67595c226300e8c6f24bae5e4465fabded7e3d0a28060d35b77efcf616"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.9830083847045898,
+            "sha256": "662c652442e89dd9ddbbb33688ed304020061dcf51faa625d7347a4dd840a6b7"
+          }
+        ]
+      }
+    },
+    {
+      "id": "21",
+      "prompt": "A compact blue car with a flat hood and a white roof on four black tires.",
+      "seed": 971006,
+      "slot": 0,
+      "bricknet": {
+        "id": "21",
+        "source_sha256": "024cc4fd55b3514b764e5a73b501b70554c1c13585424459afb137a23ebd1cfc",
+        "final_sha256": "024cc4fd55b3514b764e5a73b501b70554c1c13585424459afb137a23ebd1cfc",
+        "original_checks": 7,
+        "final_checks": 7,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "duplicate",
+          "static_collision",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A3",
+          "A4c",
+          "A4d"
+        ],
+        "seed": 971006,
+        "slot": 0,
+        "tokens": 747,
+        "prompt": "A compact blue car with a flat hood and a white roof on four black tires."
+      },
+      "hybrid": {
+        "id": "21",
+        "source_sha256": "9ac9ad0aac191d5c7df9390853d06fef385305fa13744521bb73541b99b4b0db",
+        "final_sha256": "9ac9ad0aac191d5c7df9390853d06fef385305fa13744521bb73541b99b4b0db",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 971006,
+        "slot": 0,
+        "tokens": 552,
+        "prompt": "A compact blue car with a flat hood and a white roof on four black tires.",
+        "proposed": 30,
+        "attached": 25,
+        "wheelbase_ldu": 120,
+        "details": [
+          {
+            "key": "roof",
+            "label": "车顶",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到指定颜色的车顶板组合"
+          }
+        ],
+        "appearance": {
+          "status": "UNKNOWN",
+          "code": "APPEARANCE_VIEW_CONFLICT",
+          "reason": "不同视角的图文匹配分跨越指定阈值。",
+          "score": 0.4915267303586006,
+          "min_view_score": 0.3633675277233124,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "FAIL",
+          "code": "BODY_COLOR_MISMATCH",
+          "reason": "要求 blue，可见车身主色为 white。",
+          "expected": "blue",
+          "expected_share": 0.07670673572879,
+          "observed": "white"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.5029010772705078,
+            "sha256": "ccd3224795617a1818829975bb02cb13f0df5ff50fe4e73cc516df80f3cce6df"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.4713814854621887,
+            "sha256": "92b99f1974d9c58b4eb246ae11bffe943fc3928924edb5fc3784885af9621c75"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.3633675277233124,
+            "sha256": "1da692a5e30a537102d08619e12091ab3c265920a655c6c3d2e6828b9c0ddc61"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.6284568309783936,
+            "sha256": "d1777be2638bff42d01adcbacaed70e7f210f86d8e2a080b79edd2b8feddec42"
+          }
+        ]
+      },
+      "guided": {
+        "id": "21",
+        "seed": 971006,
+        "slot": 0,
+        "tokens": 191,
+        "prompt": "A compact blue car with a flat hood and a white roof on four black tires.",
+        "fixed": 10,
+        "proposed": 10,
+        "attached": 2,
+        "wheelbase_ldu": 120,
+        "error": "INSUFFICIENT_BODY"
+      }
+    },
+    {
+      "id": "22",
+      "prompt": "A compact blue car with a flat hood and a white roof on four black tires.",
+      "seed": 971006,
+      "slot": 1,
+      "bricknet": {
+        "id": "22",
+        "source_sha256": "3ff51d20db977659f32415eba12f867a3d49f89eab2f9e2ec384a624ba0d18b7",
+        "final_sha256": "3ff51d20db977659f32415eba12f867a3d49f89eab2f9e2ec384a624ba0d18b7",
+        "original_checks": 7,
+        "final_checks": 7,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "sweep",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4d",
+          "A4f"
+        ],
+        "seed": 971006,
+        "slot": 1,
+        "tokens": 1077,
+        "prompt": "A compact blue car with a flat hood and a white roof on four black tires."
+      },
+      "hybrid": {
+        "id": "22",
+        "source_sha256": "fc85527a634eba21098b9809e2ffa8a5790ffc24d55d0e58555c8f5146124c61",
+        "final_sha256": "fc85527a634eba21098b9809e2ffa8a5790ffc24d55d0e58555c8f5146124c61",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 971006,
+        "slot": 1,
+        "tokens": 161,
+        "prompt": "A compact blue car with a flat hood and a white roof on four black tires.",
+        "proposed": 7,
+        "attached": 6,
+        "wheelbase_ldu": 120,
+        "details": [
+          {
+            "key": "roof",
+            "label": "车顶",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到指定颜色的车顶板组合"
+          }
+        ],
+        "appearance": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "各视角的图文匹配分均达到指定阈值。",
+          "score": 0.6830535233020782,
+          "min_view_score": 0.5340539216995239,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 blue。",
+          "expected": "blue",
+          "expected_share": 0.792001192580446,
+          "observed": "blue"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.7835834622383118,
+            "sha256": "17e904bfe3dd779cf690acc70c170ac79c438141a88300ffcc367565a1f4ec1e"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.723554790019989,
+            "sha256": "9ad53a7058f038dabff26a4221c5824ff35fc44b6d18a563090afa4d40a4ee04"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.6910219192504883,
+            "sha256": "005a49a0bbaf01627362ad0e2b5b2eed7e0c39e3f40cbcb9b530cb112a9f12d8"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.5340539216995239,
+            "sha256": "6ee021085c48b0984113e539ae5075ca9f42037bbd537df10831b318f63f4640"
+          }
+        ]
+      },
+      "guided": {
+        "id": "22",
+        "seed": 971006,
+        "slot": 1,
+        "tokens": 131,
+        "prompt": "A compact blue car with a flat hood and a white roof on four black tires.",
+        "fixed": 10,
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 120,
+        "error": "INVALID_SEQUENCE"
+      }
+    },
+    {
+      "id": "23",
+      "prompt": "A compact blue car with a flat hood and a white roof on four black tires.",
+      "seed": 971006,
+      "slot": 2,
+      "bricknet": {
+        "id": "23",
+        "source_sha256": "00871c81d19d3b8b27c88f323984981c46ef46e71d6019132c7ad72a5039c9c2",
+        "final_sha256": "00871c81d19d3b8b27c88f323984981c46ef46e71d6019132c7ad72a5039c9c2",
+        "original_checks": 6,
+        "final_checks": 6,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "wheel_count",
+          "sweep",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4d",
+          "A4f",
+          "B1"
+        ],
+        "seed": 971006,
+        "slot": 2,
+        "tokens": 1953,
+        "prompt": "A compact blue car with a flat hood and a white roof on four black tires."
+      },
+      "hybrid": {
+        "id": "23",
+        "source_sha256": "b9aff91f7d942050e9e9cb5678f3b730ca9d6fd8db6cd6bfe3c2e464de8f7bfc",
+        "final_sha256": "b9aff91f7d942050e9e9cb5678f3b730ca9d6fd8db6cd6bfe3c2e464de8f7bfc",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 971006,
+        "slot": 2,
+        "tokens": 263,
+        "prompt": "A compact blue car with a flat hood and a white roof on four black tires.",
+        "proposed": 13,
+        "attached": 6,
+        "wheelbase_ldu": 120,
+        "details": [
+          {
+            "key": "roof",
+            "label": "车顶",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到指定颜色的车顶板组合"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.2716051936149597,
+          "min_view_score": 0.16089490056037903,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 blue。",
+          "expected": "blue",
+          "expected_share": 0.8808251497247485,
+          "observed": "blue"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.16089490056037903,
+            "sha256": "d07c7f5dc103f895f4337b8f11b521f2065a0f4725898527507687a65ed9ecd2"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.39271479845046997,
+            "sha256": "7f0dc04d03113fb43c08e11c7f7e8135a1acc8af6265bc8c566a0f794c616259"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.2863489091396332,
+            "sha256": "30eaaf897ffe0a5864f67662540f548c287f5f012bd4b82bedd35c8f358e7893"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.2464621663093567,
+            "sha256": "9d819c377fde62ce0f4bc50577837374b76ff005e8514f066cd320f22156c9fc"
+          }
+        ]
+      },
+      "guided": {
+        "id": "23",
+        "seed": 971006,
+        "slot": 2,
+        "tokens": 416,
+        "prompt": "A compact blue car with a flat hood and a white roof on four black tires.",
+        "fixed": 10,
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 120,
+        "error": "INVALID_SEQUENCE"
+      }
+    },
+    {
+      "id": "24",
+      "prompt": "A compact blue car with a flat hood and a white roof on four black tires.",
+      "seed": 971006,
+      "slot": 3,
+      "bricknet": {
+        "id": "24",
+        "source_sha256": "97eaef0a688573f41361de7d72fc5dbdf7e3c5df832771add3fb99f79f1e76b2",
+        "final_sha256": "97eaef0a688573f41361de7d72fc5dbdf7e3c5df832771add3fb99f79f1e76b2",
+        "original_checks": 7,
+        "final_checks": 7,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [
+          "DEDUPLICATE"
+        ],
+        "reverts": 1,
+        "reports": 2,
+        "unresolved": [
+          "duplicate",
+          "static_collision",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A3",
+          "A4a",
+          "A4d"
+        ],
+        "seed": 971006,
+        "slot": 3,
+        "tokens": 923,
+        "prompt": "A compact blue car with a flat hood and a white roof on four black tires."
+      },
+      "hybrid": {
+        "id": "24",
+        "seed": 971006,
+        "slot": 3,
+        "tokens": 328,
+        "prompt": "A compact blue car with a flat hood and a white roof on four black tires.",
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 120,
+        "error": "INVALID_SEQUENCE"
+      },
+      "guided": {
+        "id": "24",
+        "seed": 971006,
+        "slot": 3,
+        "tokens": 711,
+        "prompt": "A compact blue car with a flat hood and a white roof on four black tires.",
+        "fixed": 10,
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 120,
+        "error": "INVALID_SEQUENCE"
+      }
+    },
+    {
+      "id": "25",
+      "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
+      "seed": 971007,
+      "slot": 0,
+      "bricknet": {
+        "id": "25",
+        "source_sha256": "8c88199346513b2082213ff5f755786f5cf476970dd5fe8aa1535f22c805250a",
+        "final_sha256": "e5dec03d829e2c3f9544e21cada8f4f7ca66db1ec269d5f81e071b1c717b5544",
+        "original_checks": 6,
+        "final_checks": 7,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 2,
+        "operations": [
+          "DEDUPLICATE"
+        ],
+        "reverts": 0,
+        "reports": 2,
+        "unresolved": [
+          "static_collision",
+          "sweep",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A3",
+          "A4d",
+          "A4f"
+        ],
+        "seed": 971007,
+        "slot": 0,
+        "tokens": 853,
+        "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels."
+      },
+      "hybrid": {
+        "id": "25",
+        "seed": 971007,
+        "slot": 0,
+        "tokens": 324,
+        "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
+        "proposed": 15,
+        "attached": 0,
+        "wheelbase_ldu": 80,
+        "error": "INSUFFICIENT_BODY"
+      },
+      "guided": {
+        "id": "25",
+        "seed": 971007,
+        "slot": 0,
+        "tokens": 1536,
+        "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
+        "fixed": 9,
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 80,
+        "error": "NO_EOS"
+      }
+    },
+    {
+      "id": "26",
+      "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
+      "seed": 971007,
+      "slot": 1,
+      "bricknet": {
+        "id": "26",
+        "source_sha256": "9562b1291b08852ba069a58eee0bfaf0ebe0178bd13fc56e5ad284cce6c2444c",
+        "final_sha256": "9562b1291b08852ba069a58eee0bfaf0ebe0178bd13fc56e5ad284cce6c2444c",
+        "original_checks": 5,
+        "final_checks": 5,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "wheel_count",
+          "alignment",
+          "mount",
+          "rotation",
+          "retention",
+          "sweep",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "B1"
+        ],
+        "seed": 971007,
+        "slot": 1,
+        "tokens": 155,
+        "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels."
+      },
+      "hybrid": {
+        "id": "26",
+        "seed": 971007,
+        "slot": 1,
+        "tokens": 572,
+        "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
+        "proposed": 29,
+        "attached": 2,
+        "wheelbase_ldu": 80,
+        "error": "INSUFFICIENT_BODY"
+      },
+      "guided": {
+        "id": "26",
+        "seed": 971007,
+        "slot": 1,
+        "tokens": 75,
+        "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
+        "fixed": 9,
+        "proposed": 4,
+        "attached": 3,
+        "wheelbase_ldu": 80,
+        "error": "INSUFFICIENT_BODY"
+      }
+    },
+    {
+      "id": "27",
+      "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
+      "seed": 971007,
+      "slot": 2,
+      "bricknet": {
+        "id": "27",
+        "source_sha256": "096491ce17ddeda5b4babfedd4f2437b8b4ea542b706dc3889d2ff97254f95d2",
+        "final_sha256": "e0a781eaa3108eef1b9b741074c91ed851cbcb02a5894dc63c9807bddcfbba6e",
+        "original_checks": 4,
+        "final_checks": 13,
+        "original": "FAILED",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 3,
+        "operations": [
+          "DEDUPLICATE",
+          "REFIT_AXLES"
+        ],
+        "reverts": 0,
+        "reports": 3,
+        "unresolved": [],
+        "diagnoses": [
+          "A4d"
+        ],
+        "seed": 971007,
+        "slot": 2,
+        "tokens": 534,
+        "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
+        "details": [
+          {
+            "key": "bed",
+            "label": "货斗",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到带底板的四面围栏和中间开口"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.0597534142434597,
+          "min_view_score": 0.025541752576828003,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 yellow。",
+          "expected": "yellow",
+          "expected_share": 0.7536919906190036,
+          "observed": "yellow"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.09574083983898163,
+            "sha256": "3144e81818d4adfc4df5b9bed9810ea373d20efd1c385ef930602ed6c96f3b07"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.06669753789901733,
+            "sha256": "0b598c712103292654bebf7b18354c00328bea2f2d4e20ee26c46380e60bed8a"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.05103352665901184,
+            "sha256": "fadcb3e3e82b0aa78de0b8c78ea5857685da91cf1ccc2766b7f27a3e9f021fa8"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.025541752576828003,
+            "sha256": "e0d69f3b2d38e4421550553e5cc6608af7d8cc18640df629fa40e41cac68fd49"
+          }
+        ]
+      },
+      "hybrid": {
+        "id": "27",
+        "seed": 971007,
+        "slot": 2,
+        "tokens": 276,
+        "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
+        "proposed": 15,
+        "attached": 0,
+        "wheelbase_ldu": 80,
+        "error": "INSUFFICIENT_BODY"
+      },
+      "guided": {
+        "id": "27",
+        "source_sha256": "a8c2a99d0ba10c97ad399c44ab3450140243160f8a5144dcee90ff56f57f0776",
+        "final_sha256": "a8c2a99d0ba10c97ad399c44ab3450140243160f8a5144dcee90ff56f57f0776",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 971007,
+        "slot": 2,
+        "tokens": 1282,
+        "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
+        "fixed": 9,
+        "proposed": 68,
+        "attached": 6,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "bed",
+            "label": "货斗",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到带底板的四面围栏和中间开口"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.2635686956346035,
+          "min_view_score": 0.20336417853832245,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 yellow。",
+          "expected": "yellow",
+          "expected_share": 0.874285634829039,
+          "observed": "yellow"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.31295186281204224,
+            "sha256": "0552ff0e4297d51a34a338cde313d86afebe2dcead4eca4b4687aa3fde2fa37e"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.20336417853832245,
+            "sha256": "e0571c77126d6315bcf8df94cd0548d964df6acf106d516d1b2d19c2dd176cea"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.2036609649658203,
+            "sha256": "296ea763a5ae19a1a7156b31ec9ddd40783057d3dc77cc2b383b1a423dbe8b53"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.334297776222229,
+            "sha256": "97548aa50c09ab2e984cfb1090edf377ed394bca190c0dd5be804eac75c75c0a"
+          }
+        ]
+      }
+    },
+    {
+      "id": "28",
+      "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
+      "seed": 971007,
+      "slot": 3,
+      "bricknet": {
+        "id": "28",
+        "source_sha256": "9797d7dd448af3d167ef343ea343da5d73cb5d2ce7416916fa62d68954184fc7",
+        "final_sha256": "9797d7dd448af3d167ef343ea343da5d73cb5d2ce7416916fa62d68954184fc7",
+        "original_checks": 4,
+        "final_checks": 4,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "alignment",
+          "mount",
+          "rotation",
+          "retention",
+          "sweep",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4d"
+        ],
+        "seed": 971007,
+        "slot": 3,
+        "tokens": 409,
+        "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels."
+      },
+      "hybrid": {
+        "id": "28",
+        "source_sha256": "352de4764f287aa1ba003870da609bd64489b9b084adda5eadaf4ddee505f161",
+        "final_sha256": "352de4764f287aa1ba003870da609bd64489b9b084adda5eadaf4ddee505f161",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 971007,
+        "slot": 3,
+        "tokens": 852,
+        "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
+        "proposed": 43,
+        "attached": 9,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "bed",
+            "label": "货斗",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到带底板的四面围栏和中间开口"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.016145852161571383,
+          "min_view_score": 0.012653452344238758,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 yellow。",
+          "expected": "yellow",
+          "expected_share": 0.9963873208858012,
+          "observed": "yellow"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.013524919748306274,
+            "sha256": "c79be82e88d402034c2631ab2a507e86a9eacd4cf4c24ba2cf32152dcbdc2120"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.012653452344238758,
+            "sha256": "0f66d8286753e4109e52cd36323a75d5bb9f4c366447de84cf3a2c2f2ba87200"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.020581642165780067,
+            "sha256": "5063aa53db3d1e89e3a97dc0354da2035cae3aff357edc4608aaac5a70a507ae"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.017823394387960434,
+            "sha256": "3d654c3c383ce19a0a5d4c554a7ae076513b34135f708ff79a120bd4a8dbdd27"
+          }
+        ]
+      },
+      "guided": {
+        "id": "28",
+        "source_sha256": "35f55c6b1bb123d3ebccc7ac0a9e895a183c760d5e5bcf7c2f53ae1c06971c19",
+        "final_sha256": "35f55c6b1bb123d3ebccc7ac0a9e895a183c760d5e5bcf7c2f53ae1c06971c19",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 971007,
+        "slot": 3,
+        "tokens": 583,
+        "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
+        "fixed": 9,
+        "proposed": 30,
+        "attached": 11,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "bed",
+            "label": "货斗",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到带底板的四面围栏和中间开口"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.20245808362960815,
+          "min_view_score": 0.11558923125267029,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 yellow。",
+          "expected": "yellow",
+          "expected_share": 0.9376739456219225,
+          "observed": "yellow"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.23569421470165253,
+            "sha256": "e5de15eac8d6ed60331a84f0b43955415d32ac18005f6a04393e1c03cdf1494f"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.1379997581243515,
+            "sha256": "5bf412ed1a4fd3108885f9b7ec2f1b18f122063e08854f99faa6a637b0f71b6d"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.3205491304397583,
+            "sha256": "550e43702afff9fb88e0cb682918c77050eb2c3468f21679c5733f25d1e389a4"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.11558923125267029,
+            "sha256": "990f9f93966f868414d09b18b517389e30155f598aef8ad18071347947949fa0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "29",
+      "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires.",
+      "seed": 971008,
+      "slot": 0,
+      "bricknet": {
+        "id": "29",
+        "source_sha256": "4dfb4e40ba2accecd6ee6109828e5ab2e6b4f1771bcee41605eccb0fd4ca243e",
+        "final_sha256": "4dfb4e40ba2accecd6ee6109828e5ab2e6b4f1771bcee41605eccb0fd4ca243e",
+        "original_checks": 3,
+        "final_checks": 3,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "wheel_count",
+          "alignment",
+          "mount",
+          "rotation",
+          "retention",
+          "sweep",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4d",
+          "B1"
+        ],
+        "seed": 971008,
+        "slot": 0,
+        "tokens": 290,
+        "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires."
+      },
+      "hybrid": {
+        "id": "29",
+        "seed": 971008,
+        "slot": 0,
+        "tokens": 627,
+        "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires.",
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 120,
+        "error": "INVALID_SEQUENCE"
+      },
+      "guided": {
+        "id": "29",
+        "seed": 971008,
+        "slot": 0,
+        "tokens": 139,
+        "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires.",
+        "fixed": 3,
+        "proposed": 7,
+        "attached": 3,
+        "wheelbase_ldu": 120,
+        "error": "INSUFFICIENT_BODY"
+      }
+    },
+    {
+      "id": "30",
+      "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires.",
+      "seed": 971008,
+      "slot": 1,
+      "bricknet": {
+        "id": "30",
+        "source_sha256": "4a4b57d8c58570f04d1715b6965f93112708846bb4321594238ff38cae1194e6",
+        "final_sha256": "4a4b57d8c58570f04d1715b6965f93112708846bb4321594238ff38cae1194e6",
+        "original_checks": 3,
+        "final_checks": 3,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "wheel_count",
+          "alignment",
+          "mount",
+          "rotation",
+          "retention",
+          "sweep",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4d",
+          "B1"
+        ],
+        "seed": 971008,
+        "slot": 1,
+        "tokens": 282,
+        "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires."
+      },
+      "hybrid": {
+        "id": "30",
+        "seed": 971008,
+        "slot": 1,
+        "tokens": 131,
+        "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires.",
+        "proposed": 6,
+        "attached": 2,
+        "wheelbase_ldu": 120,
+        "error": "INSUFFICIENT_BODY"
+      },
+      "guided": {
+        "id": "30",
+        "seed": 971008,
+        "slot": 1,
+        "tokens": 154,
+        "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires.",
+        "fixed": 3,
+        "proposed": 7,
+        "attached": 0,
+        "wheelbase_ldu": 120,
+        "error": "INSUFFICIENT_BODY"
+      }
+    },
+    {
+      "id": "31",
+      "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires.",
+      "seed": 971008,
+      "slot": 2,
+      "bricknet": {
+        "id": "31",
+        "source_sha256": "ac702497c46cc2f86460c5136ee27fa4429954cab000617a132367aa1aedd1d6",
+        "final_sha256": "ac702497c46cc2f86460c5136ee27fa4429954cab000617a132367aa1aedd1d6",
+        "original_checks": 7,
+        "final_checks": 7,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "sweep",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4b",
+          "A4c",
+          "A4d",
+          "A4f"
+        ],
+        "seed": 971008,
+        "slot": 2,
+        "tokens": 1436,
+        "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires."
+      },
+      "hybrid": {
+        "id": "31",
+        "seed": 971008,
+        "slot": 2,
+        "tokens": 80,
+        "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires.",
+        "proposed": 4,
+        "attached": 0,
+        "wheelbase_ldu": 120,
+        "error": "INSUFFICIENT_BODY"
+      },
+      "guided": {
+        "id": "31",
+        "source_sha256": "8407ad85fc8067f80c62bd436cdc2a2b6e4ef6d4f19b874772874924ece9d6f1",
+        "final_sha256": "8407ad85fc8067f80c62bd436cdc2a2b6e4ef6d4f19b874772874924ece9d6f1",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 971008,
+        "slot": 2,
+        "tokens": 284,
+        "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires.",
+        "fixed": 3,
+        "proposed": 13,
+        "attached": 5,
+        "wheelbase_ldu": 120,
+        "details": [
+          {
+            "key": "steering",
+            "label": "方向盘",
+            "matched": true,
+            "requested": null,
+            "observed": null,
+            "ids": [
+              22
+            ],
+            "note": "识别到方向盘件或方向盘总成"
+          },
+          {
+            "key": "seat",
+            "label": "座位",
+            "matched": true,
+            "requested": 2,
+            "observed": 2,
+            "ids": [
+              20,
+              21
+            ],
+            "note": "要求 2 个，识别到 2 个独立座椅件"
+          }
+        ],
+        "appearance": {
+          "status": "UNKNOWN",
+          "code": "APPEARANCE_VIEW_CONFLICT",
+          "reason": "不同视角的图文匹配分跨越指定阈值。",
+          "score": 0.7379898726940155,
+          "min_view_score": 0.35492855310440063,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "UNKNOWN",
+          "code": "COLOR_UNCERTAIN",
+          "reason": "混色、透明件或未知材质使主色证据不足。",
+          "expected": "red",
+          "expected_share": 0.4401438345902213
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.908435583114624,
+            "sha256": "38610ea01263268617d9e1d7ffa446282c8cdb0f9de6dd737fc20cb9effac870"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.8766952157020569,
+            "sha256": "b73d5180ed70c0bd6d89f208e80fe286d15a15768f8748fdafe8e5b85cf20c70"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.35492855310440063,
+            "sha256": "ecc8d9d94f2fdfdc5a8fa8d8d0b1f0745bbe1d7b099d55ede69c0da0547426b7"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.8119001388549805,
+            "sha256": "e2d245f5fc66bbcb39f5afe861fd6fffb9fd8852846f5aa1c9e9bc9d5436af2a"
+          }
+        ]
+      }
+    },
+    {
+      "id": "32",
+      "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires.",
+      "seed": 971008,
+      "slot": 3,
+      "bricknet": {
+        "id": "32",
+        "source_sha256": "d6a538f8d1bbf2232a4050a1e745c0007af97cf0dde384ab10d7caec8c406b7e",
+        "final_sha256": "d6a538f8d1bbf2232a4050a1e745c0007af97cf0dde384ab10d7caec8c406b7e",
+        "original_checks": 7,
+        "final_checks": 7,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "sweep",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4f"
+        ],
+        "seed": 971008,
+        "slot": 3,
+        "tokens": 687,
+        "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires."
+      },
+      "hybrid": {
+        "id": "32",
+        "source_sha256": "3e0f9bbcc0f2c8163cb25490ec366882dd9d4d08173c27bda029f6b329e5f167",
+        "final_sha256": "3e0f9bbcc0f2c8163cb25490ec366882dd9d4d08173c27bda029f6b329e5f167",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 971008,
+        "slot": 3,
+        "tokens": 350,
+        "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires.",
+        "proposed": 16,
+        "attached": 8,
+        "wheelbase_ldu": 120,
+        "details": [
+          {
+            "key": "steering",
+            "label": "方向盘",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到方向盘件或方向盘总成"
+          },
+          {
+            "key": "seat",
+            "label": "座位",
+            "matched": false,
+            "requested": 2,
+            "observed": 0,
+            "ids": [],
+            "note": "要求 2 个，识别到 0 个独立座椅件"
+          }
+        ],
+        "appearance": {
+          "status": "FAIL",
+          "code": "APPEARANCE_MISMATCH",
+          "reason": "各视角的图文匹配分均低于指定阈值。",
+          "score": 0.13092335686087608,
+          "min_view_score": 0.08526826649904251,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 red。",
+          "expected": "red",
+          "expected_share": 0.9308788388352952,
+          "observed": "red"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.10154419392347336,
+            "sha256": "743622e489f26b5bfa54066d4e1f5d614008a6ed3677d793bc169f7c0995d1bc"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.19557803869247437,
+            "sha256": "1c34916053701d6cea2f143e66feda462702f7c20b33e0ece35c327c696295e9"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.1413029283285141,
+            "sha256": "e4387b7787bdfd91d82538a038311dcec68098dfe2174163c111bd9fd93c5698"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.08526826649904251,
+            "sha256": "0e4078476fdcd55ab98e6763093db89e74e17f56ad549e012754c3f28c0165d9"
+          }
+        ]
+      },
+      "guided": {
+        "id": "32",
+        "seed": 971008,
+        "slot": 3,
+        "tokens": 138,
+        "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires.",
+        "fixed": 3,
+        "proposed": 6,
+        "attached": 2,
+        "wheelbase_ldu": 120,
+        "error": "INSUFFICIENT_BODY"
+      }
+    },
+    {
+      "id": "33",
+      "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield.",
+      "seed": 971009,
+      "slot": 0,
+      "bricknet": {
+        "id": "33",
+        "source_sha256": "34fb83146abe747f760b032e77caa9df6192a4adcb735ca4d94ab41de317afd6",
+        "final_sha256": "cf57923856d39c92ef81bc79b1c194ca4b85abee766fa3635b9c74604ebf0e60",
+        "original_checks": 5,
+        "final_checks": 6,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 2,
+        "operations": [
+          "DEDUPLICATE"
+        ],
+        "reverts": 0,
+        "reports": 2,
+        "unresolved": [
+          "static_collision",
+          "wheel_count",
+          "sweep",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A3",
+          "A4d",
+          "A4f",
+          "B1"
+        ],
+        "seed": 971009,
+        "slot": 0,
+        "tokens": 385,
+        "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield."
+      },
+      "hybrid": {
+        "id": "33",
+        "seed": 971009,
+        "slot": 0,
+        "tokens": 395,
+        "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield.",
+        "proposed": 16,
+        "attached": 0,
+        "wheelbase_ldu": 80,
+        "error": "INSUFFICIENT_BODY"
+      },
+      "guided": {
+        "id": "33",
+        "seed": 971009,
+        "slot": 0,
+        "tokens": 39,
+        "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield.",
+        "fixed": 8,
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 80,
+        "error": "INVALID_SEQUENCE"
+      }
+    },
+    {
+      "id": "34",
+      "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield.",
+      "seed": 971009,
+      "slot": 1,
+      "bricknet": {
+        "id": "34",
+        "source_sha256": "628b0aa9d015038d9106783e372599d65042aa642258869c25666276a4da41d6",
+        "final_sha256": "628b0aa9d015038d9106783e372599d65042aa642258869c25666276a4da41d6",
+        "original_checks": 8,
+        "final_checks": 8,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "wheel_count",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "B1"
+        ],
+        "seed": 971009,
+        "slot": 1,
+        "tokens": 307,
+        "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield."
+      },
+      "hybrid": {
+        "id": "34",
+        "source_sha256": "98dafcb612748ee5c4407d7fa1e53802d89352adcf6e4b4ba80ec3ebc2fa6cf3",
+        "final_sha256": "98dafcb612748ee5c4407d7fa1e53802d89352adcf6e4b4ba80ec3ebc2fa6cf3",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 971009,
+        "slot": 1,
+        "tokens": 416,
+        "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield.",
+        "proposed": 15,
+        "attached": 7,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "screen",
+            "label": "挡风玻璃",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到风挡件"
+          }
+        ],
+        "appearance": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "各视角的图文匹配分均达到指定阈值。",
+          "score": 0.9733594655990601,
+          "min_view_score": 0.9612982869148254,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 green。",
+          "expected": "green",
+          "expected_share": 0.9651956069519315,
+          "observed": "green"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.9785038828849792,
+            "sha256": "e537a8a9b5de27c3df7ca2ddf28d29f640548992e3bac30039afd27a7fe51957"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.9795404672622681,
+            "sha256": "f1ce2bb8db52933fc0c5e409996175a364982065215bfff5c20fc791efdc4e50"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.9612982869148254,
+            "sha256": "c953d44228528874f81e64edf5118adebda312b758a77df4f29317c0a4e73657"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.9740952253341675,
+            "sha256": "57e7751ba72b96f0557e47a65084a7fe4b612879f8f203fb7fb8e0fe4be6631c"
+          }
+        ]
+      },
+      "guided": {
+        "id": "34",
+        "seed": 971009,
+        "slot": 1,
+        "tokens": 135,
+        "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield.",
+        "fixed": 8,
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 80,
+        "error": "INVALID_SEQUENCE"
+      }
+    },
+    {
+      "id": "35",
+      "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield.",
+      "seed": 971009,
+      "slot": 2,
+      "bricknet": {
+        "id": "35",
+        "seed": 971009,
+        "slot": 2,
+        "tokens": 281,
+        "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield.",
+        "error": "INVALID_SEQUENCE"
+      },
+      "hybrid": {
+        "id": "35",
+        "source_sha256": "4d5ffce41ea7c9662c38ab109cbdb5e27120f44ee5b2629abde817d13a619b00",
+        "final_sha256": "4d5ffce41ea7c9662c38ab109cbdb5e27120f44ee5b2629abde817d13a619b00",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 971009,
+        "slot": 2,
+        "tokens": 430,
+        "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield.",
+        "proposed": 16,
+        "attached": 9,
+        "wheelbase_ldu": 80,
+        "details": [
+          {
+            "key": "screen",
+            "label": "挡风玻璃",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到风挡件"
+          }
+        ],
+        "appearance": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "各视角的图文匹配分均达到指定阈值。",
+          "score": 0.9078923314809799,
+          "min_view_score": 0.8475714325904846,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "FAIL",
+          "code": "BODY_COLOR_MISMATCH",
+          "reason": "要求 green，可见车身主色为 grey。",
+          "expected": "green",
+          "expected_share": 0.43994469921769624,
+          "observed": "grey"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.9197896718978882,
+            "sha256": "04980f59eb4219d0b12ce72c4d3ab7d659958a039e28b7760f4701ae9af53921"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.9363742470741272,
+            "sha256": "f9431bde0e442bcd28326695b58db73da6037aa97231f9c92c7c7c0274184811"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.9278339743614197,
+            "sha256": "bbc38a30a136d4d93c333e6d10111128a67f72af255f6642cf3b95e07f7863b3"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.8475714325904846,
+            "sha256": "fa7bfb369c39f60d73ef9212b0f0b4ac768ee2bea47710b47f9a044991c337c9"
+          }
+        ]
+      },
+      "guided": {
+        "id": "35",
+        "seed": 971009,
+        "slot": 2,
+        "tokens": 693,
+        "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield.",
+        "fixed": 8,
+        "proposed": null,
+        "attached": null,
+        "wheelbase_ldu": 80,
+        "error": "INVALID_SEQUENCE"
+      }
+    },
+    {
+      "id": "36",
+      "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield.",
+      "seed": 971009,
+      "slot": 3,
+      "bricknet": {
+        "id": "36",
+        "source_sha256": "af42c749c40076f31de8353b2909d7e75b9286d40c48a9bd26a2227bb8d5afce",
+        "final_sha256": "af42c749c40076f31de8353b2909d7e75b9286d40c48a9bd26a2227bb8d5afce",
+        "original_checks": 7,
+        "final_checks": 7,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "wheel_count",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4d",
+          "B1"
+        ],
+        "seed": 971009,
+        "slot": 3,
+        "tokens": 728,
+        "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield."
+      },
+      "hybrid": {
+        "id": "36",
+        "seed": 971009,
+        "slot": 3,
+        "tokens": 282,
+        "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield.",
+        "proposed": 11,
+        "attached": 2,
+        "wheelbase_ldu": 80,
+        "error": "INSUFFICIENT_BODY"
+      },
+      "guided": {
+        "id": "36",
+        "seed": 971009,
+        "slot": 3,
+        "tokens": 138,
+        "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield.",
+        "fixed": 8,
+        "proposed": 7,
+        "attached": 1,
+        "wheelbase_ldu": 80,
+        "error": "INSUFFICIENT_BODY"
+      }
+    },
+    {
+      "id": "37",
+      "prompt": "A low orange racing car with a small rear wing and four black wheels.",
+      "seed": 971010,
+      "slot": 0,
+      "bricknet": {
+        "id": "37",
+        "source_sha256": "72dde5ac9dbbe723092e768eb9e86cf1bfe46437b9ce33c801cbd568acd2fa58",
+        "final_sha256": "011e2bc465f7946075801558f413ac5338ce8759542bd4616307859ef3d2243a",
+        "original_checks": 6,
+        "final_checks": 7,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 2,
+        "operations": [
+          "DEDUPLICATE"
+        ],
+        "reverts": 0,
+        "reports": 2,
+        "unresolved": [
+          "static_collision",
+          "sweep",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A3",
+          "A4d",
+          "A4f"
+        ],
+        "seed": 971010,
+        "slot": 0,
+        "tokens": 933,
+        "prompt": "A low orange racing car with a small rear wing and four black wheels."
+      },
+      "hybrid": {
+        "id": "37",
+        "source_sha256": "a88d464bb9f139791d5f040aeecd48c0c5a7bbd0708f04ad67cb1fae17092202",
+        "final_sha256": "a88d464bb9f139791d5f040aeecd48c0c5a7bbd0708f04ad67cb1fae17092202",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 971010,
+        "slot": 0,
+        "tokens": 955,
+        "prompt": "A low orange racing car with a small rear wing and four black wheels.",
+        "proposed": 46,
+        "attached": 11,
+        "wheelbase_ldu": 120,
+        "details": [
+          {
+            "key": "spoiler",
+            "label": "尾翼",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到双支座与架高横板"
+          }
+        ],
+        "appearance": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "各视角的图文匹配分均达到指定阈值。",
+          "score": 0.8525707423686981,
+          "min_view_score": 0.7801777720451355,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 orange。",
+          "expected": "orange",
+          "expected_share": 0.9556485000318464,
+          "observed": "orange"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.8653799295425415,
+            "sha256": "4e8a1bc9d5f62b02495e249cf17531d853ed17940aa11e53f64fd7f08bfa8627"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.8573729991912842,
+            "sha256": "1aae1e47bf0332a67a7cb8775c64153aea5e517c4ab70b7f5b918f4cf58b86e1"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.7801777720451355,
+            "sha256": "24cdc2e0ae7ec4249bc3172cfc19eb8c12582d8b485a956cf6fec82912a8298b"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.9073522686958313,
+            "sha256": "7b6f56dead3f120d226ed2e47a23f772720e7e49e60eef6e935fb47ae1f710c0"
+          }
+        ]
+      },
+      "guided": {
+        "id": "37",
+        "source_sha256": "1354544e06d0edbee2fb7b2a0d597d753431634c67f5f0cd94eaafc3d07a68bd",
+        "final_sha256": "1354544e06d0edbee2fb7b2a0d597d753431634c67f5f0cd94eaafc3d07a68bd",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 971010,
+        "slot": 0,
+        "tokens": 1208,
+        "prompt": "A low orange racing car with a small rear wing and four black wheels.",
+        "fixed": 5,
+        "proposed": 59,
+        "attached": 10,
+        "wheelbase_ldu": 120,
+        "details": [
+          {
+            "key": "spoiler",
+            "label": "尾翼",
+            "matched": true,
+            "requested": null,
+            "observed": null,
+            "ids": [
+              23,
+              24,
+              21,
+              22,
+              20
+            ],
+            "note": "识别到双支座与架高横板"
+          }
+        ],
+        "appearance": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "各视角的图文匹配分均达到指定阈值。",
+          "score": 0.9803881943225861,
+          "min_view_score": 0.9367093443870544,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 orange。",
+          "expected": "orange",
+          "expected_share": 0.5964239190563715,
+          "observed": "orange"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.9981185793876648,
+            "sha256": "854a0d54ef392028a0ef79d3e1b609b3c7b885b5d8abd9d35398f5b228c04e53"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.9882636070251465,
+            "sha256": "469bd01d7d5e6dac4c367fc823c47ae135518956a312add31de1002072881e0b"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.9367093443870544,
+            "sha256": "4fc5f3beaf4b4989c38feb438738e5dc1ffc025026b7f66de284d62f617590a2"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.9984612464904785,
+            "sha256": "63b4b09d212feee02ea6161d857a59754365f6589ad0f36bbc6741574fe2dc6b"
+          }
+        ]
+      }
+    },
+    {
+      "id": "38",
+      "prompt": "A low orange racing car with a small rear wing and four black wheels.",
+      "seed": 971010,
+      "slot": 1,
+      "bricknet": {
+        "id": "38",
+        "source_sha256": "df952b72c13dc3e8f6825a55ec9be75a199f418833f4d694841f8fb06fbca245",
+        "final_sha256": "df952b72c13dc3e8f6825a55ec9be75a199f418833f4d694841f8fb06fbca245",
+        "original_checks": 6,
+        "final_checks": 6,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "wheel_count",
+          "sweep",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4a",
+          "A4d",
+          "A4e",
+          "A4f",
+          "B1"
+        ],
+        "seed": 971010,
+        "slot": 1,
+        "tokens": 1304,
+        "prompt": "A low orange racing car with a small rear wing and four black wheels."
+      },
+      "hybrid": {
+        "id": "38",
+        "source_sha256": "531ae4c753b8d295593f83ca0909bdc1d746d692a1d872da9e4f61043225f5f8",
+        "final_sha256": "531ae4c753b8d295593f83ca0909bdc1d746d692a1d872da9e4f61043225f5f8",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 971010,
+        "slot": 1,
+        "tokens": 199,
+        "prompt": "A low orange racing car with a small rear wing and four black wheels.",
+        "proposed": 9,
+        "attached": 4,
+        "wheelbase_ldu": 120,
+        "details": [
+          {
+            "key": "spoiler",
+            "label": "尾翼",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到双支座与架高横板"
+          }
+        ],
+        "appearance": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "各视角的图文匹配分均达到指定阈值。",
+          "score": 0.9452395737171173,
+          "min_view_score": 0.905116617679596,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 orange。",
+          "expected": "orange",
+          "expected_share": 0.9475298601106102,
+          "observed": "orange"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.905116617679596,
+            "sha256": "f397c6891053ad7ea313c98c1e5b588c1ad1b0585a5962bbb043b3077370b02d"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.9130202531814575,
+            "sha256": "767d73da4f1f87a8a836bf35e121d79332f9219ce669fa1582a64557d779c8f0"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.9758287072181702,
+            "sha256": "e8f344eb4a0f49cc47f020396621e6c6051063f09ccc16a7214477618ac4a2b4"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.9869927167892456,
+            "sha256": "9a8b773083c21e487d6961529a023005d49db7fda0dee5852622751d2fc8c591"
+          }
+        ]
+      },
+      "guided": {
+        "id": "38",
+        "seed": 971010,
+        "slot": 1,
+        "tokens": 525,
+        "prompt": "A low orange racing car with a small rear wing and four black wheels.",
+        "fixed": 5,
+        "proposed": 26,
+        "attached": 0,
+        "wheelbase_ldu": 120,
+        "error": "INSUFFICIENT_BODY"
+      }
+    },
+    {
+      "id": "39",
+      "prompt": "A low orange racing car with a small rear wing and four black wheels.",
+      "seed": 971010,
+      "slot": 2,
+      "bricknet": {
+        "id": "39",
+        "source_sha256": "ca04b419e103741eeb8a777863d6c3121fb2370c2cab85935abb08ef97840c7c",
+        "final_sha256": "ca04b419e103741eeb8a777863d6c3121fb2370c2cab85935abb08ef97840c7c",
+        "original_checks": 7,
+        "final_checks": 7,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "sweep",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4d",
+          "A4f"
+        ],
+        "seed": 971010,
+        "slot": 2,
+        "tokens": 1090,
+        "prompt": "A low orange racing car with a small rear wing and four black wheels."
+      },
+      "hybrid": {
+        "id": "39",
+        "source_sha256": "e1dde6d85023dbc23ad725a4e07fb83b94dbf4319fcd84f9e065e69e247afcab",
+        "final_sha256": "e1dde6d85023dbc23ad725a4e07fb83b94dbf4319fcd84f9e065e69e247afcab",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 971010,
+        "slot": 2,
+        "tokens": 199,
+        "prompt": "A low orange racing car with a small rear wing and four black wheels.",
+        "proposed": 8,
+        "attached": 8,
+        "wheelbase_ldu": 120,
+        "details": [
+          {
+            "key": "spoiler",
+            "label": "尾翼",
+            "matched": false,
+            "requested": null,
+            "observed": null,
+            "ids": [],
+            "note": "未识别到双支座与架高横板"
+          }
+        ],
+        "appearance": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "各视角的图文匹配分均达到指定阈值。",
+          "score": 0.9118766039609909,
+          "min_view_score": 0.8675577640533447,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "PASS",
+          "code": "OK",
+          "reason": "可见车身主色为 orange。",
+          "expected": "orange",
+          "expected_share": 0.9503820878909176,
+          "observed": "orange"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.8675577640533447,
+            "sha256": "12ef61f33a6acf3d770aba8af1db1f117b3f13d7fb8bd5dd48ec336c29a1e28e"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.8993203043937683,
+            "sha256": "2ff9d424d875235acd4b2cd6aeb313d97ab620ed113bb7b337418f2db7fbfa66"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.9336774349212646,
+            "sha256": "57dea80a49ba33aebfdc433fb655a282a8eb055a1fea19866c67a6b7a87a2824"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.9469509124755859,
+            "sha256": "9ef9005e148e595c71efd1e0cc348d16a4d3b94a95bae33525fe7bbb248b742d"
+          }
+        ]
+      },
+      "guided": {
+        "id": "39",
+        "source_sha256": "fa4ff2e6eec691d801b0cd8bf82cf9cb9701aa7f053fc1087199f684d524fd36",
+        "final_sha256": "fa4ff2e6eec691d801b0cd8bf82cf9cb9701aa7f053fc1087199f684d524fd36",
+        "original_checks": 13,
+        "final_checks": 13,
+        "original": "ELIGIBLE",
+        "final": "ELIGIBLE",
+        "status": "DELIVERED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [],
+        "diagnoses": [],
+        "seed": 971010,
+        "slot": 2,
+        "tokens": 1024,
+        "prompt": "A low orange racing car with a small rear wing and four black wheels.",
+        "fixed": 5,
+        "proposed": 52,
+        "attached": 19,
+        "wheelbase_ldu": 120,
+        "details": [
+          {
+            "key": "spoiler",
+            "label": "尾翼",
+            "matched": true,
+            "requested": null,
+            "observed": null,
+            "ids": [
+              23,
+              24,
+              21,
+              22,
+              20
+            ],
+            "note": "识别到双支座与架高横板"
+          }
+        ],
+        "appearance": {
+          "status": "UNKNOWN",
+          "code": "APPEARANCE_VIEW_CONFLICT",
+          "reason": "不同视角的图文匹配分跨越指定阈值。",
+          "score": 0.5942034684121609,
+          "min_view_score": 0.19073991477489471,
+          "min_score": 0.5,
+          "model": "siglip2-base-patch16-224"
+        },
+        "body_color": {
+          "status": "FAIL",
+          "code": "BODY_COLOR_MISMATCH",
+          "reason": "要求 orange，可见车身主色为 black。",
+          "expected": "orange",
+          "expected_share": 0.202454257565095,
+          "observed": "black"
+        },
+        "views": [
+          {
+            "view": "xp_zp",
+            "score": 0.19073991477489471,
+            "sha256": "90463a1e9589048f67e46a659f4c65bc1094f857a83dc802c79542a827f7a841"
+          },
+          {
+            "view": "xm_zp",
+            "score": 0.42066091299057007,
+            "sha256": "1dbfe51e53cf11f480be7ea81b7c8092f1be5aba485c084ebc32c908a0368add"
+          },
+          {
+            "view": "xm_zm",
+            "score": 0.8476113677024841,
+            "sha256": "800ccc8d644250a1663863568e1ed2c579aaf1ee4fe0332090272ba243b5a1a8"
+          },
+          {
+            "view": "xp_zm",
+            "score": 0.9178016781806946,
+            "sha256": "2e80825661f18a49a9d3631c362231222e6395f11ec46436b9615d5cc5380440"
+          }
+        ]
+      }
+    },
+    {
+      "id": "40",
+      "prompt": "A low orange racing car with a small rear wing and four black wheels.",
+      "seed": 971010,
+      "slot": 3,
+      "bricknet": {
+        "id": "40",
+        "source_sha256": "913c68822a78ef2e995a216d35c68b2d3c30d05b7f2ca07adf0905d576e95a91",
+        "final_sha256": "913c68822a78ef2e995a216d35c68b2d3c30d05b7f2ca07adf0905d576e95a91",
+        "original_checks": 7,
+        "final_checks": 7,
+        "original": "FAILED",
+        "final": "FAILED",
+        "status": "STOPPED",
+        "version": 1,
+        "operations": [],
+        "reverts": 0,
+        "reports": 1,
+        "unresolved": [
+          "static_collision",
+          "sweep",
+          "retention",
+          "stability",
+          "ground_contact",
+          "straight_roll"
+        ],
+        "diagnoses": [
+          "A4d",
+          "A4f"
+        ],
+        "seed": 971010,
+        "slot": 3,
+        "tokens": 1739,
+        "prompt": "A low orange racing car with a small rear wing and four black wheels."
+      },
+      "hybrid": {
+        "id": "40",
+        "seed": 971010,
+        "slot": 3,
+        "tokens": 420,
+        "prompt": "A low orange racing car with a small rear wing and four black wheels.",
+        "proposed": 17,
+        "attached": 1,
+        "wheelbase_ldu": 120,
+        "error": "INSUFFICIENT_BODY"
+      },
+      "guided": {
+        "id": "40",
+        "seed": 971010,
+        "slot": 3,
+        "tokens": 535,
+        "prompt": "A low orange racing car with a small rear wing and four black wheels.",
+        "fixed": 5,
+        "proposed": 27,
+        "attached": 2,
+        "wheelbase_ldu": 120,
+        "error": "INSUFFICIENT_BODY"
+      }
+    }
+  ]
+}
