@@ -70,7 +70,7 @@ def _keeps(model):
     return sorted((k for k in keeps if k > 0), reverse=True), cap, [s.as_dict() for s in scopes]
 
 
-def plan(model, prompt, identity, history, remaining_tokens, *, objective="per_token"):
+def plan(model, prompt, identity, history, remaining_tokens, *, objective="per_token", sampler=None):
     if not model["sequence"] or not model["local"]:
         return {"keep": None, "reason": "no_aligned_sequence"}
     if model["local"]["report"]["checks"]["parse"]["status"] != "PASS":
@@ -111,6 +111,7 @@ def plan(model, prompt, identity, history, remaining_tokens, *, objective="per_t
             "config": model["local"]["report"]["config"],
         }
     )
+    history = list(history)
     choice = choose_rollback(
         keeps,
         (Batch(**row) for row in history),
@@ -121,6 +122,21 @@ def plan(model, prompt, identity, history, remaining_tokens, *, objective="per_t
         objective=objective,
     )
     keep = choice.selected or choice.probe
+    reason = choice.reason
+    extra = {}
+    if reason == "need_data" and sampler is not None and sampler.identity == identity:
+        from .experience import best_probe, estimates
+        try:
+            rows = estimates(model, choice.need_data, sampler, history, context)
+        except (OSError, ValueError, ImportError, EOFError) as exc:
+            # Missing optional research artifacts cannot disable basic rollback.
+            extra["estimate_error"] = str(exc)
+        else:
+            if rows:
+                extra["estimates"] = rows
+            probe = best_probe(rows, objective)
+            if probe:
+                keep, reason = probe, "grouped_probe"
     ranked = [dict(asdict(e), rate=e.rate, per_1000=e.per_1000) for e in choice.ranking]
     return {
         "context": context,
@@ -128,7 +144,8 @@ def plan(model, prompt, identity, history, remaining_tokens, *, objective="per_t
         "max_keep": limit,
         "keeps": keeps,
         "scopes": scopes,
-        "reason": choice.reason,
+        "reason": reason,
+        **extra,
         "ranking": ranked,
         "objective": objective,
         "need_data": list(choice.need_data),

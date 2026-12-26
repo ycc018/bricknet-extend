@@ -334,6 +334,7 @@ class Engine:
                 history,
                 self.limits.tokens - self.used["tokens"],
                 objective=self.limits.objective,
+                sampler=self.sampler,
             )
             if not plan["keep"]:
                 self._event("NO_ROLLBACK", cid, reason=plan["reason"])

@@ -67,6 +67,30 @@ def _steps(items):
     return "、".join(f"#{k}" for k in items) or "—"
 
 
+def _estimates(lines, row):
+    plan = row["plan"]
+    if not plan.get("estimates"):
+        return
+    names = {"tyre": "轮胎", "rim": "轮毂", "mount": "轮架", "guard": "挡泥板",
+             "base": "底板", "body": "车身"}
+    lines.extend([
+        f"### 回滚选点 · 种子 {row['seed']}", "",
+        "按相同故障组合和续写起点统计其他车辆的阶段一修复记录。"
+        "成本按本车剩余序列估算，实际用量见生成记录。", "",
+        "| 保留件数 | 从哪里开始重写 | 参考车辆 | 命中 / 尝试 | P | 预计 token | 每千 token 收益 |",
+        "| ---: | --- | ---: | ---: | ---: | ---: | ---: |",
+    ])
+    for item in plan["estimates"]:
+        rate = item["probability"]
+        pct = f"{rate:.1%}" if rate is not None else "样本不足"
+        mark = " ✓" if item["keep"] == plan["keep"] else ""
+        lines.append(
+            f"| {item['keep']}{mark} | {names.get(item['scope'], '未分类')} | {item['cars']} | "
+            f"{item['hits']}/{item['attempts']} | {pct} | {item['cost']} | {_number(item['per_1000'])} |"
+        )
+    lines.append("")
+
+
 def _search(lines, search):
     cid, v = search["candidate_id"], search["parent_version"]
     lines.extend(
@@ -353,6 +377,8 @@ def markdown(result, *, views=None):
                 f"{row.get('tokens', '—')} | {status} |"
             )
         lines.append("")
+        for row in result["generations"]:
+            _estimates(lines, row)
     lines.extend(
         [
             "## 本次用量",

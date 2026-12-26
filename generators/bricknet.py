@@ -2,12 +2,14 @@
 
 import json
 import os
-from hashlib import sha256
+from functools import cached_property
+from hashlib import file_digest, sha256
 from pathlib import Path
 
 from . import BRICKNET_PREFIX, CAP, FULL_CAP
 
 PARAMS = dict(temperature=0.8, top_k=20, top_p=0.95)
+REFERENCE_FILES = "89ecb22f510817aa2acdaea0aac48c29f81fe2b7c5c8192c2b69fbe70ecea72c"
 
 
 class BrickNetSampler:
@@ -32,6 +34,38 @@ class BrickNetSampler:
         self.identity = (
             BRICKNET_PREFIX + sha256(json.dumps(manifest, ensure_ascii=False).encode()).hexdigest()
         )
+
+    @cached_property
+    def _reference_files(self):
+        # A relocated copy should work. Do not mix in custom weights even
+        # when a user keeps the default directory names or model identity.
+        digest = sha256()
+        try:
+            for folder in self.dirs:
+                for path in sorted(folder.glob("*"), key=lambda x: x.name.casefold()):
+                    if path.suffix in (".json", ".safetensors"):
+                        digest.update(path.name.encode())
+                        with path.open("rb") as handle:
+                            digest.update(file_digest(handle, "sha256").digest())
+        except OSError:
+            return False
+        return digest.hexdigest() == REFERENCE_FILES
+
+    def reference_compatible(self):
+        return (CAP == 640 and PARAMS == dict(temperature=0.8, top_k=20, top_p=0.95)
+                and self._reference_files)
+
+    @cached_property
+    def _tokenizer(self):
+        from tokenizers import Tokenizer
+        return Tokenizer.from_file(str(self.dirs[0] / "tokenizer.json"))
+
+    def token_count(self, text):
+        """Use the same explicit trailing newline boundary as _ids()."""
+        def count(s):
+            return len(self._tokenizer.encode(s, add_special_tokens=False).ids)
+
+        return count(text[:-1]) + count("\n") if text.endswith("\n") else count(text)
 
     def __call__(self, caption, prefix, seed):
         if self.network is None:
