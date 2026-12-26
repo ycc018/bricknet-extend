@@ -8,7 +8,9 @@
 
 Windows 用户双击 [启动小车生成.cmd](启动小车生成.cmd)，输入“一辆黄色皮卡，有四个黑色轮胎”，点击「开始生成」。已有文件可以点「导入模型…」。结束后会自动打开本次的离线结果页。新电脑请先按[安装步骤](#快速复现)配置环境，用 `.\run-pipeline.cmd doctor` 检查本机资源。
 
-**课堂演示**　双击 [打开成果演示.cmd](打开成果演示.cmd) 查看 `output/showcase/index.html`。本机没有这份结果时，脚本会先用两辆原车文件和五种结构化车型完成机械演示。若拿到打包好的演示 ZIP，解压整个目录，直接打开其中的 `index.html` 即可，无需安装 Python。
+**课堂演示**　双击 [打开成果演示.cmd](打开成果演示.cmd)。有精选演示时会打开 `output/collection/index.html`，否则打开 `output/showcase/index.html`。本机没有这两份结果时，脚本会先用两辆原车文件和五种结构化车型完成机械演示。若拿到打包好的演示 ZIP，解压整个目录，直接打开其中的 `index.html` 即可，无需安装 Python。
+
+**检查电脑**　双击 [检查运行环境.cmd](检查运行环境.cmd) 查看哪些功能可以使用。它只读取当前环境，不下载或安装软件。没有模型权重时也可以用结构化生成和已有文件复验。
 
 | 入口 | 适合做什么 | 需要的资源 |
 | --- | --- | --- |
@@ -138,7 +140,7 @@ python -m unittest discover -s tests -v
 Windows 启动脚本按顺序查找根目录的 `.bricknet-env`、`.venv`、相邻的 `../BrickNet/.venv` 和系统 Python。已设置的 `BRICKNET_DATA` 优先。否则依次检查 `.bricknet-data/cvx`、`../BrickNet/weights/cvx` 和 BrickNet 的用户数据目录。要让网格跟随项目，在运行下载命令前用 PowerShell 执行 `$env:BRICKNET_DATA = "$PWD\.bricknet-data"`。
 
 - 只做机械复验时加 `--no-visual`。需要视觉时再准备 [GLB 和 SigLIP 2](experiments/phase4/README.md)。缺少网格或权重会在相应偏好项中标记证据不足。
-- 用 BrickNet 自由生成还需要 CUDA、PyTorch、Transformers、PEFT、Accelerate 及 [BrickNet 的三组权重](generators/README.md)。这些文件和本机运行结果均不提交到 Git。
+- 用 BrickNet 自由生成、混合生成和预装部件还需要 CUDA、PyTorch、Transformers、PEFT、Accelerate 及 [BrickNet 的三组权重](generators/README.md)。权重、网格和本机运行目录均不提交到 Git。
 - 仅调试旧版手动请求或导入外部报告，可用 [run-decision.cmd](decision/run.md)。单独检查装配继续使用 [run-verifier.cmd](run-verifier.cmd)。
 
 ## 渲染最终模型

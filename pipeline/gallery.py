@@ -108,6 +108,7 @@ def _task(folder):
         passed=bool(winners),
         progress=progress,
         visual=" · ".join(visual) or "未评估外观",
+        details=row["details"] if row else [],
         checks=len(summary["reports"]),
         count=len(summary["candidates"]),
         url=_link(folder, "index.html"),
@@ -134,11 +135,23 @@ def _card(data, lead=False):
     count = (f"{t('parts')} 件 · " if data["parts"] else "") + f"{t('count')} 个候选 · {t('checks')} 次复验"
     if data["tokens"]:
         count += f" · {t('tokens')} token"
+    details = []
+    for part in data.get("details", []):
+        part_label = escape(part["label"])
+        hint = escape(part["note"])
+        if part["matched"]:
+            if part["key"] == "seat" and part.get("requested"):
+                part_label = f'{int(part["requested"])} 个座位'
+            details.append(f'<span title="{hint}">已识别{part_label}</span>')
+        else:
+            details.append(f'<span class="pending" title="{hint}">{part_label}待确认</span>')
+    evidence = '<div class="evidence">' + "".join(details) + "</div>" if details else ""
     return f'''<a href="{t("url")}" class="card{" lead" if lead else ""}" data-group="{t("group")}">
     <div class="picture {"studio" if data["high"] else ""}">{pic}</div>
     <div class="body"><div class="meta"><span>{t("method")}</span><span class="{"ok" if data["passed"] else "wait"}">{label}</span></div>
     <h2>{t("name")}</h2><div class="prompt" title="{t("prompt")}">{t("prompt")}</div>
     <div class="result"><b>必检 {t("progress")}</b><span>{t("visual")}</span></div>
+    {evidence}
     <div class="detail"><span>{count}</span><span class="go" aria-hidden="true">↗</span></div></div></a>'''
 
 

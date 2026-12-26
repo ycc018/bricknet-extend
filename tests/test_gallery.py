@@ -22,6 +22,21 @@ class Gallery(TestCase):
         e.add(source, (MODELS / source).read_text(encoding="utf-8"))
         drive(e, folder)
 
+    def test_parts_are_separate_from_acceptance_and_visual_score(self):
+        from pipeline.gallery import build
+
+        folder = self.root / "no-spoiler"
+        source = "two-axles-tyres.ldr"
+        e = Engine("gallery-body", "橙色跑车，带黑色尾翼", preferences={}, limits=Limits(external_first=True))
+        e.add(source, (MODELS / source).read_text(encoding="utf-8"))
+        drive(e, folder)
+        old = (folder / "state.json").read_bytes()
+        html = build(self.root).read_text(encoding="utf8")
+        self.assertIn("尾翼待确认", html)
+        self.assertIn("13/13", html)
+        self.assertIn("已交付", html)
+        self.assertEqual((folder / "state.json").read_bytes(), old)
+
     def test_builds_missing_reports_and_lists_both_outcomes_without_rescoring(self):
         from pipeline.gallery import build
         from pipeline.cli import main

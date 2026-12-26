@@ -1,6 +1,11 @@
 @echo off
 setlocal DisableDelayedExpansion
 pushd "%~dp0" || exit /b 1
+if exist "output\collection\index.html" (
+    start "" "%~dp0output\collection\index.html"
+    popd
+    exit /b 0
+)
 if exist "output\showcase\index.html" goto view
 echo No showcase found. Building a local mechanical demo without GPU inference...
 call "%~dp0run-env.cmd" || exit /b 1
