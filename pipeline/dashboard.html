@@ -94,6 +94,8 @@ summary{cursor:pointer;font-size:16px;font-weight:600}#usage{display:flex;flex-w
 #usage b{font-size:20px;font-variant-numeric:tabular-nums;display:block;line-height:1.3}
 footer{padding:22px 0 36px;color:#5d7084;font-size:13px}
 #error{background:#fff0eb;color:var(--bad);padding:12px 18px;border-radius:10px;margin-bottom:16px;overflow-wrap:anywhere}
+#advice{background:#fff8ec;color:#684109;padding:14px 18px;border-left:3px solid #cd8921;border-radius:4px 10px 10px 4px;margin-bottom:16px;overflow-wrap:anywhere}
+#advice b{display:block;margin-bottom:4px}
 @media(max-width:920px){.layout,.grid{grid-template-columns:1fr}.stage{height:clamp(335px,55vw,460px)}.review{margin-top:14px}.top .brand small{display:none}}
 @media(max-width:480px){.top{gap:8px}.links{font-size:13px;gap:11px}main,.top{width:94vw}.stage{height:318px}.stage .tools{left:9px;right:9px;bottom:9px}.tools span{display:none}.tools input{width:85px}header{padding:17px 4px 14px}header p{font-size:14px}.panel>.line{padding:13px}.bar{gap:7px}.grid{gap:0}#actions{gap:10px;font-size:13px}#versions{padding-inline:12px}}
 @media print{nav,.stage .tools,.switch,#picker,footer{display:none}.layout{display:block}.panel,.review{box-shadow:none;break-inside:avoid}.stage{height:330px}body{background:white}}
@@ -104,6 +106,7 @@ footer{padding:22px 0 36px;color:#5d7084;font-size:13px}
 <main>
 <header><div class="line"><h1 id="title">四轮积木车</h1><div class="bar"><span class="muted" id="origin"></span><span id="status" class="badge"></span></div></div><p id="prompt"></p></header>
 <div id="error" hidden></div>
+<div id="advice" hidden></div>
 <div class="layout" id="workspace">
 <section class="panel">
 <div class="line"><h2 id="versionTitle">当前模型</h2><div id="modes" class="switch"></div></div>
@@ -470,6 +473,10 @@ byId('origin').textContent=r.source;byId('prompt').textContent=r.prompt;byId('wh
 byId('title').textContent=r.accepted?'已选出 '+r.accepted+' 辆四轮车':r.status==='WAITING'?'等待验证报告':'本次没有选出合格车';
 tag(byId('status'),r.status==='DELIVERED'?'已交付':r.reason,r.status==='DELIVERED'?'PASS':'UNKNOWN');
 if(r.error){byId('error').textContent=r.error;byId('error').hidden=false}
+if(r.advice){
+  const advice=byId('advice');
+  advice.append(node('b',r.advice.summary),node('div',r.advice.action));advice.hidden=false;
+}
 byId('workspace').hidden=!r.models.length;byId('bill').hidden=!r.models.length;
 let picker=byId('picker');
 for(let x of r.models.filter(v=>v.current)){
@@ -477,7 +484,7 @@ for(let x of r.models.filter(v=>v.current)){
   picker.append(new Option(name,x.cid));
 }
 picker.onchange=()=>choose(r.models.find(m=>m.cid===picker.value&&m.current));
-if(r.models.length)choose(r.models.find(x=>x.accepted)||r.models.find(x=>x.current)||r.models[0]);
+if(r.models.length)choose(r.models.find(x=>x.accepted)||r.models.find(x=>x.current&&x.cid===r.advice?.candidate)||r.models.find(x=>x.current)||r.models[0]);
 const u=r.usage;
 for(let [a,b] of [['候选',r.count],['综合报告',r.models.filter(m=>m.full).length],['试装',u.trials],['回滚',u.rollbacks],['生成 token',u.tokens],['耗时',Math.round(u.seconds)+' 秒']]){
   let box=node('div');box.append(node('b',b),node('small',a));byId('usage').append(box);

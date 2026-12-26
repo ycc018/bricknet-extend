@@ -15,7 +15,7 @@ from requirements_parser.details import inspect_details
 from .display import _exclusive, _finals, _selected, _valid_outputs
 from .files import _write, _write_bytes, load
 from .geometry import vehicle_geometry
-from .summary import CHECKS, REASONS, selected_cost
+from .summary import CHECKS, REASONS, next_step, selected_cost
 
 MAX_EMBED = 32 * 1024 * 1024
 
@@ -239,7 +239,14 @@ def _record(folder, model, result, cid, active):
 
 
 def _page(folder, engine):
+    from decision.policy import refit_candidates
+
     result = engine.result()
+    limits = engine.limits
+    refittable = ()
+    if (result["status"] == "STOPPED" and not result["accepted"] and not result["requests"]
+            and not (limits.keep_tyres or limits.protected or limits.min_studs or limits.removable)):
+        refittable = tuple(r["candidate_id"] for r in refit_candidates(result["candidates"], engine.pool))
     winners = _finals(engine)
     ready = _display(folder, engine, winners)
     chosen = {(r["candidate_id"], r["version"]) for r in winners}
@@ -337,6 +344,7 @@ def _page(folder, engine):
         preferences=result["preferences"],
         count=len(engine.pool.candidates),
         error=result.get("generator_error"),
+        advice=next_step(result, refittable=refittable),
     )
     payload = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":")).replace(
         "<", r"\u003c"

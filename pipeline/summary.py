@@ -1,9 +1,10 @@
 """Chinese lab log. All values come from this run."""
 
+from collections import Counter
 from html import escape
 from decision.catalog import ACTIONS
 
-from decision.contract import REQUIRED
+from decision.contract import FULL_SCOPES, REQUIRED
 
 CHECKS = {
     "parse": "装配解析",
@@ -49,6 +50,51 @@ REASONS = {
 
 def _list(items):
     return "、".join(CHECKS.get(k, str(k)) for k in items) or "—"
+
+
+def next_step(result, *, refittable=()):
+    """Explain a stopped task using current evidence. This does not rank or admit vehicles."""
+    if result.get("status") != "STOPPED" or result.get("accepted") or result.get("generator_error"):
+        return None
+
+    def hint(summary, action, candidate=None):
+        return dict(summary=summary, action=action, candidate=candidate)
+
+    if result.get("requests"):
+        return hint("有尚未返回的综合报告。", "先检查未完成的请求和剩余验证预算，避免重复生成。")
+    if not result.get("candidates"):
+        errors = Counter(item.get("error") for item in result.get("generations", []) if item.get("error"))
+        names = {"NO_EOS": "未生成完整序列", "INSUFFICIENT_BODY": "车身件不足", "INVALID_SEQUENCE": "装配序列无法解析"}
+        counts = "、".join(f"{names.get(k, '其他生成错误')} {n} 次" for k, n in errors.items())
+        if not counts:
+            return None
+        return hint(f"没有可送验的装配。{counts}。", "可简化描述或换种子再试。只需要演示时，可以选「结构化生成」。")
+
+    rows = [r for r in result["candidates"] if r.get("scope") in FULL_SCOPES and not r.get("awaiting")
+            and (r.get("failed") or r.get("pending"))]
+    if not rows:
+        return None
+    # Prefer a candidate with a checked refit path, then the fewest unresolved required checks.
+    car = min(rows, key=lambda r: (r["candidate_id"] not in refittable, len(r["failed"]) + len(r["pending"]),
+                                   len(r["failed"]), r["candidate_id"]))
+    cid = car["candidate_id"]
+    label = f"{cid} v{car['version']}"
+    if cid in refittable:
+        return hint(f"{label} 只缺车轮防脱证据，尚未合格。",
+                    "在启动窗口点「改装已有任务…」，选择原任务目录。程序会尝试换装双轴并单独复验，保留原车。", cid)
+    problems = []
+    if car["failed"]:
+        problems.append(_list(car["failed"]) + "未通过")
+    if car["pending"]:
+        problems.append(_list(car["pending"]) + "缺少证据")
+    action = "查看右侧必检结果，逐项核对原因和报告。"
+    if "static_collision" in car["failed"]:
+        action = "切到「三维模型」，用「零件定位」查看发生穿插的零件。缺少展示网格时请查看验证报告。"
+    elif "wheel_count" in car["failed"]:
+        action = "先核对轮毂和轮胎是否配对。重新生成时可选「混合生成」，固定四轮底盘。"
+    elif "retention" in car["pending"]:
+        action = "请查看轴向限位的验证依据。仅凭推行仿真无法确认实际防脱能力。"
+    return hint(label + "　" + "，".join(problems) + "。", action, cid)
 
 
 def _number(x):

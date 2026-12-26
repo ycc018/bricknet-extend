@@ -14,6 +14,36 @@ MODELS = Path(__file__).parent / "models"
 
 
 class Dashboard(unittest.TestCase):
+    def test_next_step_distinguishes_failed_sampling_and_unfinished_reports(self):
+        from pipeline.summary import next_step
+
+        task = dict(status="STOPPED", reason="NO_VALID_CANDIDATE", candidates=[], accepted=[],
+                    requests=[], generations=[{"error": "NO_EOS"}, {"error": "INSUFFICIENT_BODY"}])
+        advice = next_step(task)
+        self.assertIn("未生成完整序列 1 次", advice["summary"])
+        self.assertIn("车身件不足 1 次", advice["summary"])
+        self.assertIn("结构化生成", advice["action"])
+        self.assertNotIn("13", advice["summary"])
+        self.assertIsNone(next_step(task | {"status": "ACTIVE"}))
+        self.assertIsNone(next_step(task | {"accepted": [{"candidate_id":"C01"}]}))
+        self.assertIsNone(next_step(task | {"reason": "GENERATOR_UNAVAILABLE", "generator_error":"missing"}))
+        self.assertNotIn("结构化生成", next_step(task | {"requests":[{}]})["action"])
+
+    def test_next_step_uses_one_current_full_report_not_an_old_version_or_local_screen(self):
+        from pipeline.summary import next_step
+
+        cause = dict(scope="v0.1", failed=["static_collision"], pending=[], version=3, awaiting=False,
+                     candidate_id="C02", request_id="R3", outcome="FAILED")
+        local = dict(cause, scope="stage_one", candidate_id="C01", failed=[], outcome="INCOMPLETE")
+        task = dict(status="STOPPED", reason="NO_FEASIBLE_ACTION", candidates=[local, cause],
+                    accepted=[], requests=[], generations=[])
+        hint = next_step(task)
+        self.assertEqual(hint["candidate"], "C02")
+        self.assertIn("静态碰撞", hint["summary"])
+        self.assertIn("v3", hint["summary"])
+        self.assertNotIn("13", hint["summary"])
+        self.assertNotIn("改装已有任务", hint["action"])
+
     def test_token_estimate_is_taken_from_chosen_cut_only(self):
         from pipeline.summary import selected_cost
 
@@ -181,6 +211,8 @@ class Dashboard(unittest.TestCase):
         with patch("pipeline.dashboard.vehicle_geometry", side_effect=FileNotFoundError("mesh")):
             data = publish(self.folder).read_text(encoding="utf-8")
         self.assertIn("PIN_RETENTION_UNVERIFIED", data)
+        self.assertIn("改装已有任务", data)
+        self.assertIn("防脱", data)
         self.assertNotIn("accepted/C01", data)
         self.assertFalse((self.folder / "accepted").exists())
 
