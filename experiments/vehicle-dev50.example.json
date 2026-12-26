@@ -1,0 +1,1436 @@
+{
+  "manifest": {
+    "version": 1,
+    "trials": 5,
+    "code": "e99e5ff51717a1d19eb2ab5e80c532343d769fb3b2f0c8f3035acc1dcd0f8b17",
+    "ids": [
+      "01",
+      "02",
+      "03",
+      "04",
+      "05",
+      "06",
+      "07",
+      "08",
+      "09",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24",
+      "25",
+      "26",
+      "27",
+      "28",
+      "29",
+      "30",
+      "31",
+      "32",
+      "33",
+      "34",
+      "35",
+      "36",
+      "37",
+      "38",
+      "39",
+      "40",
+      "41",
+      "42",
+      "43",
+      "44",
+      "45",
+      "46",
+      "47",
+      "48",
+      "49",
+      "50"
+    ]
+  },
+  "summary": {
+    "n": 50,
+    "original_passed_items": 281,
+    "final_passed_items": 366,
+    "original_pass": 0,
+    "final_pass": 12,
+    "attempted": 20,
+    "improved": 20,
+    "regressed": 0,
+    "reports": 79,
+    "reverts": 0,
+    "operations": {
+      "REFIT_AXLES": 12,
+      "DEDUPLICATE": 16,
+      "MOVE_OBSTACLE": 1
+    },
+    "unresolved": {
+      "static_collision": 33,
+      "alignment": 15,
+      "mount": 16,
+      "rotation": 15,
+      "retention": 38,
+      "sweep": 35,
+      "stability": 37,
+      "ground_contact": 37,
+      "straight_roll": 37,
+      "wheel_count": 21
+    },
+    "total_attempts": 50,
+    "decode_errors": {}
+  },
+  "cases": [
+    {
+      "id": "01",
+      "source_sha256": "059fbb60d3b34ebe7b6d93d2e0b2b0eb6e8c62b0428ad4d26547b57520a1210a",
+      "final_sha256": "fd5748d0b79d8debb90d319cf68db61d86f735282352f8dc681f054e98e1cab0",
+      "original_checks": 7,
+      "final_checks": 13,
+      "original": "INCOMPLETE",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "REFIT_AXLES"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": []
+    },
+    {
+      "id": "02",
+      "source_sha256": "2ed49b5e5f160d6358397281a37fcd1bfd3cd34a30f918f0bb619622495e6966",
+      "final_sha256": "f966fc8f4e7383949d9543f08b5595fbbf9b96d047e546b8d2a42e6b8a806937",
+      "original_checks": 10,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "REFIT_AXLES"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "D2",
+        "D3a"
+      ]
+    },
+    {
+      "id": "03",
+      "source_sha256": "efb1e0320731a57dbae295e9aec90825381fa6ce1eecf92e9b1c35140dfd883d",
+      "final_sha256": "efb1e0320731a57dbae295e9aec90825381fa6ce1eecf92e9b1c35140dfd883d",
+      "original_checks": 4,
+      "final_checks": 4,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "alignment",
+        "mount",
+        "rotation",
+        "retention",
+        "sweep",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4d"
+      ]
+    },
+    {
+      "id": "04",
+      "source_sha256": "303ada247807551fe0d4f1ede4e79d1d889b593da005abf21db53b345915f592",
+      "final_sha256": "303ada247807551fe0d4f1ede4e79d1d889b593da005abf21db53b345915f592",
+      "original_checks": 3,
+      "final_checks": 3,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "wheel_count",
+        "alignment",
+        "mount",
+        "rotation",
+        "retention",
+        "sweep",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4d",
+        "B1"
+      ]
+    },
+    {
+      "id": "05",
+      "source_sha256": "08aca359a396305ea23aa0077e70d52dbb8a263c4698d08d8478315852b4de00",
+      "final_sha256": "08aca359a396305ea23aa0077e70d52dbb8a263c4698d08d8478315852b4de00",
+      "original_checks": 7,
+      "final_checks": 7,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "sweep",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4a",
+        "A4d",
+        "A4e",
+        "A4f"
+      ]
+    },
+    {
+      "id": "06",
+      "source_sha256": "0edffc3653730e94842bc23520d39661f86b3e74303cacad579debb5db615a71",
+      "final_sha256": "0edffc3653730e94842bc23520d39661f86b3e74303cacad579debb5db615a71",
+      "original_checks": 3,
+      "final_checks": 3,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "wheel_count",
+        "alignment",
+        "mount",
+        "rotation",
+        "retention",
+        "sweep",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4a",
+        "A4b",
+        "A4c",
+        "A4d",
+        "A4f",
+        "B1"
+      ]
+    },
+    {
+      "id": "07",
+      "source_sha256": "3ebbf90a2a89c496a49dcafaf879f315954e661485416a6d8a364c36c5475eaa",
+      "final_sha256": "3ebbf90a2a89c496a49dcafaf879f315954e661485416a6d8a364c36c5475eaa",
+      "original_checks": 7,
+      "final_checks": 7,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "sweep",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4d",
+        "A4f"
+      ]
+    },
+    {
+      "id": "08",
+      "source_sha256": "e15cb9ab620be6d0a3a9f57ae9f43001ad72e3717ae7b7ad9bdcf1e07361e712",
+      "final_sha256": "a271222af6a52b28e331e900693715bdf317ea6619f23adf2765713c68f9f4e5",
+      "original_checks": 2,
+      "final_checks": 3,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 2,
+      "operations": [
+        "DEDUPLICATE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [
+        "static_collision",
+        "wheel_count",
+        "alignment",
+        "mount",
+        "rotation",
+        "retention",
+        "sweep",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A3",
+        "A4d",
+        "B1"
+      ]
+    },
+    {
+      "id": "09",
+      "source_sha256": "2c2462e71b5df3e2fccf4c1a378d616b3c32b0d2bda076c4c23f89e2f903b37e",
+      "final_sha256": "2c2462e71b5df3e2fccf4c1a378d616b3c32b0d2bda076c4c23f89e2f903b37e",
+      "original_checks": 8,
+      "final_checks": 8,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4c",
+        "A4d"
+      ]
+    },
+    {
+      "id": "10",
+      "source_sha256": "1073c9d1e08fadfacae023c9cf0f0a0e0419df26e7b3b052b7e2b21e238b26e5",
+      "final_sha256": "1073c9d1e08fadfacae023c9cf0f0a0e0419df26e7b3b052b7e2b21e238b26e5",
+      "original_checks": 3,
+      "final_checks": 3,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "wheel_count",
+        "mount",
+        "alignment",
+        "rotation",
+        "retention",
+        "sweep",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4d",
+        "B1",
+        "B3"
+      ]
+    },
+    {
+      "id": "11",
+      "source_sha256": "279998871ebea61057542848688dd06965c2db3f6405a34dd0675fdc5ad22658",
+      "final_sha256": "279998871ebea61057542848688dd06965c2db3f6405a34dd0675fdc5ad22658",
+      "original_checks": 5,
+      "final_checks": 5,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "stability",
+        "ground_contact",
+        "alignment",
+        "mount",
+        "rotation",
+        "retention",
+        "sweep",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "D1b",
+        "D2",
+        "D3a"
+      ]
+    },
+    {
+      "id": "12",
+      "source_sha256": "ef0ea08efc85807bb7f7bcb5039313b2918b7f532d25b9596c1b44089ebaa9fa",
+      "final_sha256": "703b5267ea9feab0ce830749fcf9eeac971745bc70d578c2734e0bdd4e57f82e",
+      "original_checks": 8,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 3,
+      "operations": [
+        "DEDUPLICATE",
+        "REFIT_AXLES"
+      ],
+      "reverts": 0,
+      "reports": 3,
+      "unresolved": [],
+      "diagnoses": [
+        "A4d"
+      ]
+    },
+    {
+      "id": "13",
+      "source_sha256": "e43c5cc4d6d206a35666afcceb3980c3c88c60bfbd30d59f65981cc6fd741ec7",
+      "final_sha256": "e43c5cc4d6d206a35666afcceb3980c3c88c60bfbd30d59f65981cc6fd741ec7",
+      "original_checks": 6,
+      "final_checks": 6,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "wheel_count",
+        "sweep",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4b",
+        "A4c",
+        "A4d",
+        "B1"
+      ]
+    },
+    {
+      "id": "14",
+      "source_sha256": "71d088b67373b96d607d9b08d19a9ea4ae1fa886455348f0081d0c0f5d93de77",
+      "final_sha256": "4958b008fdf9e281c7681058e11a3986c8ad719e48db88159769146e2539565b",
+      "original_checks": 6,
+      "final_checks": 7,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 2,
+      "operations": [
+        "DEDUPLICATE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [
+        "static_collision",
+        "sweep",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A3",
+        "A4c",
+        "A4d",
+        "A4f"
+      ]
+    },
+    {
+      "id": "15",
+      "source_sha256": "0216b7d99cf44f51b262417af42de2401b1e90b0dca137e279c95f4943f06899",
+      "final_sha256": "0216b7d99cf44f51b262417af42de2401b1e90b0dca137e279c95f4943f06899",
+      "original_checks": 4,
+      "final_checks": 4,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "wheel_count",
+        "alignment",
+        "mount",
+        "rotation",
+        "retention",
+        "sweep",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "B1"
+      ]
+    },
+    {
+      "id": "16",
+      "source_sha256": "0c078041ce23b69304b3089bc2dcdcdead6550a69b30b4437c42ba5fc0d651b0",
+      "final_sha256": "73dfe4c2931b77edd29046ca5fb6726898bbcb5996bdc72d09f40c83a1414a31",
+      "original_checks": 8,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "REFIT_AXLES"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "B1",
+        "D1b",
+        "D3a"
+      ]
+    },
+    {
+      "id": "17",
+      "source_sha256": "42359ffe5c7edeae7bd4c3a7ba8e4eaf91dc7d22a0b5a0941eab70d72a62084b",
+      "final_sha256": "42359ffe5c7edeae7bd4c3a7ba8e4eaf91dc7d22a0b5a0941eab70d72a62084b",
+      "original_checks": 6,
+      "final_checks": 6,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "wheel_count",
+        "sweep",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4c",
+        "A4d",
+        "B1"
+      ]
+    },
+    {
+      "id": "18",
+      "source_sha256": "49f355d77a32c18ab25f9cd80f92079732adfaa47e7f00e443ca771d27de33d4",
+      "final_sha256": "49f355d77a32c18ab25f9cd80f92079732adfaa47e7f00e443ca771d27de33d4",
+      "original_checks": 11,
+      "final_checks": 11,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "wheel_count",
+        "retention"
+      ],
+      "diagnoses": [
+        "B1"
+      ]
+    },
+    {
+      "id": "19",
+      "source_sha256": "26f13fc9e40d1583ce35c9de70d66e3ba59a86a816f1fb8c99139a383d50bd16",
+      "final_sha256": "26f13fc9e40d1583ce35c9de70d66e3ba59a86a816f1fb8c99139a383d50bd16",
+      "original_checks": 7,
+      "final_checks": 7,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "sweep",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4d",
+        "A4f"
+      ]
+    },
+    {
+      "id": "20",
+      "source_sha256": "c584a2dfe9ea32edcae26535d156f2b95fec46af1c4ecf8cbd7479220482abea",
+      "final_sha256": "3b713ee54bfbe2ac9a7bd21c15831e5e45cb2c910dc28c9cc58472d2f67edc76",
+      "original_checks": 3,
+      "final_checks": 6,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 2,
+      "operations": [
+        "DEDUPLICATE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [
+        "static_collision",
+        "wheel_count",
+        "sweep",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A3",
+        "A4a",
+        "A4d",
+        "A4e",
+        "A4f",
+        "B1"
+      ]
+    },
+    {
+      "id": "21",
+      "source_sha256": "1e0a4601db5f295159a2e7b4857d6177cd008d1acce4e62994607bef20f06ccd",
+      "final_sha256": "b1c18856d84131ebc5ce39e116cd7314eab00514aebc027a04f456871a4dc3d5",
+      "original_checks": 4,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 3,
+      "operations": [
+        "MOVE_OBSTACLE",
+        "REFIT_AXLES"
+      ],
+      "reverts": 0,
+      "reports": 3,
+      "unresolved": [],
+      "diagnoses": [
+        "A4d"
+      ]
+    },
+    {
+      "id": "22",
+      "source_sha256": "de714d3feb3779f3789c17285531dd97cbb0c1ce0b47df109def3ba18b467ad1",
+      "final_sha256": "3625290ae7c86b8057835c694cc6d8b7c0ba7e65552b25fc7481b32a4a0aabf1",
+      "original_checks": 3,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 4,
+      "operations": [
+        "DEDUPLICATE",
+        "DEDUPLICATE",
+        "REFIT_AXLES"
+      ],
+      "reverts": 0,
+      "reports": 4,
+      "unresolved": [],
+      "diagnoses": [
+        "A3",
+        "A4c",
+        "A4d"
+      ]
+    },
+    {
+      "id": "23",
+      "source_sha256": "76758bab7e12fc0a4df458f1beea533893914a855f78a8c06c9dd75e2cba9d5a",
+      "final_sha256": "50da73d45fe3e4a4818d0c18fc448543b9a7a72e5971dcd66ceae05751ae1ddc",
+      "original_checks": 7,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 4,
+      "operations": [
+        "DEDUPLICATE",
+        "DEDUPLICATE",
+        "REFIT_AXLES"
+      ],
+      "reverts": 0,
+      "reports": 4,
+      "unresolved": [],
+      "diagnoses": [
+        "A3",
+        "A4d"
+      ]
+    },
+    {
+      "id": "24",
+      "source_sha256": "f5474a7bb6007a5df4de92a0f23bbbf5adc2a0562ddda9ede5b2f16ad9df8cc0",
+      "final_sha256": "f5474a7bb6007a5df4de92a0f23bbbf5adc2a0562ddda9ede5b2f16ad9df8cc0",
+      "original_checks": 6,
+      "final_checks": 6,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "wheel_count",
+        "sweep",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4d",
+        "A4f",
+        "B1"
+      ]
+    },
+    {
+      "id": "25",
+      "source_sha256": "dfd39600a8b765f7bd7f283b28f93c9dcf1628965029741257547c328c9bdb7c",
+      "final_sha256": "dfd39600a8b765f7bd7f283b28f93c9dcf1628965029741257547c328c9bdb7c",
+      "original_checks": 3,
+      "final_checks": 3,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "wheel_count",
+        "alignment",
+        "mount",
+        "rotation",
+        "retention",
+        "sweep",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4d",
+        "B1"
+      ]
+    },
+    {
+      "id": "26",
+      "source_sha256": "038d3b9399792a6394bfb84c72ba41ff75452b09da3153e769ff5f5613d82acf",
+      "final_sha256": "038d3b9399792a6394bfb84c72ba41ff75452b09da3153e769ff5f5613d82acf",
+      "original_checks": 7,
+      "final_checks": 7,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "sweep",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4d",
+        "A4f"
+      ]
+    },
+    {
+      "id": "27",
+      "source_sha256": "0ba09f16c24f5e870e9ae70fca88510d531019ceaa517705a8ee02634a1f4d57",
+      "final_sha256": "074a7406b2516d108ab1e788e3415095bbed63119f135f845579edc69f664709",
+      "original_checks": 6,
+      "final_checks": 7,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 2,
+      "operations": [
+        "DEDUPLICATE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [
+        "static_collision",
+        "sweep",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A3",
+        "A4b",
+        "A4c",
+        "A4d",
+        "A4f"
+      ]
+    },
+    {
+      "id": "28",
+      "source_sha256": "eeac8520a9c6d3f395dd3a1a1e7114f4ae83710f4476dbf4644ddc88ec927b6f",
+      "final_sha256": "eeac8520a9c6d3f395dd3a1a1e7114f4ae83710f4476dbf4644ddc88ec927b6f",
+      "original_checks": 4,
+      "final_checks": 4,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "wheel_count",
+        "stability",
+        "alignment",
+        "mount",
+        "rotation",
+        "retention",
+        "sweep",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "B1",
+        "D1b"
+      ]
+    },
+    {
+      "id": "29",
+      "source_sha256": "f519eff882eb1aa761c37347e9b3681e09516d6842bd60ed4a0baca686ef8ce2",
+      "final_sha256": "f519eff882eb1aa761c37347e9b3681e09516d6842bd60ed4a0baca686ef8ce2",
+      "original_checks": 7,
+      "final_checks": 7,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "sweep",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4c",
+        "A4d"
+      ]
+    },
+    {
+      "id": "30",
+      "source_sha256": "2491f1aeb40c3939eeffecdac94620f5e7ee44250003cc095149ed40cb70b4f4",
+      "final_sha256": "2491f1aeb40c3939eeffecdac94620f5e7ee44250003cc095149ed40cb70b4f4",
+      "original_checks": 6,
+      "final_checks": 6,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "wheel_count",
+        "sweep",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4a",
+        "A4d",
+        "B1"
+      ]
+    },
+    {
+      "id": "31",
+      "source_sha256": "4653e3886651d21cba3dd70c9685026db3da08eb66391812a1939e5017fd6f53",
+      "final_sha256": "54d978d4c728880ab2e79e6f05ec2a2d8e95396e0795c2c8beaab998479e0fa5",
+      "original_checks": 7,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "REFIT_AXLES"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "A4f"
+      ]
+    },
+    {
+      "id": "32",
+      "source_sha256": "749cb5511d32beab1fba72d5ad47a6a402934a677bb67b395e642f50b2112fc8",
+      "final_sha256": "83f4a14ac94f93a0c6fc9e2194ce94710cfe5f1784c4102fae1288b1e72ddf4e",
+      "original_checks": 7,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "REFIT_AXLES"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "A4d",
+        "A4f"
+      ]
+    },
+    {
+      "id": "33",
+      "source_sha256": "3b8bd3df49ffaa47cc1cc3edd16bf9176553b73e35ac92c2857f639384fd263e",
+      "final_sha256": "3b8bd3df49ffaa47cc1cc3edd16bf9176553b73e35ac92c2857f639384fd263e",
+      "original_checks": 6,
+      "final_checks": 6,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "wheel_count",
+        "sweep",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4d",
+        "B1"
+      ]
+    },
+    {
+      "id": "34",
+      "source_sha256": "506ae4131b116462f8015169b436657de7f4b2bc24d0751e4fcb976947fd149a",
+      "final_sha256": "506ae4131b116462f8015169b436657de7f4b2bc24d0751e4fcb976947fd149a",
+      "original_checks": 3,
+      "final_checks": 3,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "wheel_count",
+        "alignment",
+        "mount",
+        "rotation",
+        "retention",
+        "sweep",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4d",
+        "B1"
+      ]
+    },
+    {
+      "id": "35",
+      "source_sha256": "6f2c1e9d91481cfc83cba70511b9a6c6cc79709130aadb9fa270901b350fc1d2",
+      "final_sha256": "6f2c1e9d91481cfc83cba70511b9a6c6cc79709130aadb9fa270901b350fc1d2",
+      "original_checks": 5,
+      "final_checks": 5,
+      "original": "INCOMPLETE",
+      "final": "INCOMPLETE",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "alignment",
+        "mount",
+        "rotation",
+        "retention",
+        "sweep",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": []
+    },
+    {
+      "id": "36",
+      "source_sha256": "79a9c4223250df19ed47dc5459d73dec914b899616e924b2a052f811213a5d02",
+      "final_sha256": "4e45c6cc4384c6937727f8aa81e29c2f39112704642d4b554c116d7fd5334397",
+      "original_checks": 4,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 3,
+      "operations": [
+        "DEDUPLICATE",
+        "REFIT_AXLES"
+      ],
+      "reverts": 0,
+      "reports": 3,
+      "unresolved": [],
+      "diagnoses": [
+        "A4d"
+      ]
+    },
+    {
+      "id": "37",
+      "source_sha256": "d421be91bd64b6e12362cd100a1993f3317e143abc6da01ac46a9df9c4219b07",
+      "final_sha256": "d421be91bd64b6e12362cd100a1993f3317e143abc6da01ac46a9df9c4219b07",
+      "original_checks": 3,
+      "final_checks": 3,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "wheel_count",
+        "sweep",
+        "alignment",
+        "mount",
+        "rotation",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4b",
+        "A4c",
+        "A4d",
+        "A4f",
+        "B1"
+      ]
+    },
+    {
+      "id": "38",
+      "source_sha256": "0e5f5878500f6875ca6048de81d67a762d2c6c38b5d991b8013bfd45524016aa",
+      "final_sha256": "fa6ca885389b0b39bf109e10f5de6a04dc1e81da7b9f5a5e9fc05987b9edefd7",
+      "original_checks": 8,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 3,
+      "operations": [
+        "DEDUPLICATE",
+        "REFIT_AXLES"
+      ],
+      "reverts": 0,
+      "reports": 3,
+      "unresolved": [],
+      "diagnoses": [
+        "A4d"
+      ]
+    },
+    {
+      "id": "39",
+      "source_sha256": "8c45095f979f3aae2a90c66c4f0f9b90deef9f1f76ddf634bf5d5b34e7bd9d06",
+      "final_sha256": "43f5d1dd85b2a44e5645f347864fc3638c5796e0d4db6302935c54c82b9beeeb",
+      "original_checks": 6,
+      "final_checks": 7,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 2,
+      "operations": [
+        "DEDUPLICATE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [
+        "static_collision",
+        "sweep",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A3",
+        "A4b",
+        "A4c",
+        "A4d",
+        "A4f"
+      ]
+    },
+    {
+      "id": "40",
+      "source_sha256": "98379d905995158b64a163d25e126d4a76f45089f1529382045f377058cedc2b",
+      "final_sha256": "98379d905995158b64a163d25e126d4a76f45089f1529382045f377058cedc2b",
+      "original_checks": 5,
+      "final_checks": 5,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "wheel_count",
+        "sweep",
+        "mount",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4d",
+        "B1"
+      ]
+    },
+    {
+      "id": "41",
+      "source_sha256": "f37b6fcda111b6f5350a3b0b51c67ed3ee16721e61a279e7e5f517495c3b5e76",
+      "final_sha256": "de5c10ecb9d6e043ad8bf90719dce053795cc8258f0a60cd8c57e678bcdede42",
+      "original_checks": 5,
+      "final_checks": 6,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 2,
+      "operations": [
+        "DEDUPLICATE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [
+        "static_collision",
+        "sweep",
+        "mount",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A3",
+        "A4d",
+        "A4f"
+      ]
+    },
+    {
+      "id": "42",
+      "source_sha256": "da20b04e1dcf70b951c65b022a54305bc2ef20dcaedc46ea50d8aa0ee402ad39",
+      "final_sha256": "da20b04e1dcf70b951c65b022a54305bc2ef20dcaedc46ea50d8aa0ee402ad39",
+      "original_checks": 7,
+      "final_checks": 7,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "sweep",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4c",
+        "A4d"
+      ]
+    },
+    {
+      "id": "43",
+      "source_sha256": "d678467910cbcd258a2a68d1dfa6832c04ef5444c2cf51b16df61a3fe0d41f75",
+      "final_sha256": "d678467910cbcd258a2a68d1dfa6832c04ef5444c2cf51b16df61a3fe0d41f75",
+      "original_checks": 6,
+      "final_checks": 6,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "wheel_count",
+        "sweep",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4d",
+        "A4f",
+        "B1"
+      ]
+    },
+    {
+      "id": "44",
+      "source_sha256": "d3d0a8cae3bb1646df574f5770b31949672c069ffc8009a5535e342bf794bcdd",
+      "final_sha256": "d3d0a8cae3bb1646df574f5770b31949672c069ffc8009a5535e342bf794bcdd",
+      "original_checks": 7,
+      "final_checks": 7,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "sweep",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4b",
+        "A4c",
+        "A4d",
+        "A4f"
+      ]
+    },
+    {
+      "id": "45",
+      "source_sha256": "685803d044c1cab49d93162dd14944a20e31ee447a24fecf66a465f667041e14",
+      "final_sha256": "685803d044c1cab49d93162dd14944a20e31ee447a24fecf66a465f667041e14",
+      "original_checks": 7,
+      "final_checks": 7,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "sweep",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4d",
+        "A4f"
+      ]
+    },
+    {
+      "id": "46",
+      "source_sha256": "c23d04209bc2af9326bc3a0e6b2a3f31b1ad168d27d78755b0b1da6f8c22d3a1",
+      "final_sha256": "c23d04209bc2af9326bc3a0e6b2a3f31b1ad168d27d78755b0b1da6f8c22d3a1",
+      "original_checks": 3,
+      "final_checks": 3,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "wheel_count",
+        "alignment",
+        "mount",
+        "rotation",
+        "retention",
+        "sweep",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4c",
+        "A4d",
+        "B1"
+      ]
+    },
+    {
+      "id": "47",
+      "source_sha256": "6b67c4c8eb02abd8ae8926315023ac4d64fad749f08c45a35700f25ae39e2132",
+      "final_sha256": "20686030496cc02a9321c7e42fadab4e9581b899494bf4b7335f2327e5f9006b",
+      "original_checks": 8,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 3,
+      "operations": [
+        "DEDUPLICATE",
+        "REFIT_AXLES"
+      ],
+      "reverts": 0,
+      "reports": 3,
+      "unresolved": [],
+      "diagnoses": [
+        "A4d"
+      ]
+    },
+    {
+      "id": "48",
+      "source_sha256": "38c4243d22e246073cc9d8f782b809a2d9ff64b758afe046be9c2aa7d742de0c",
+      "final_sha256": "7536950fbd2229e893d4cb9548708ecbe651d8012b293950b5361aff36a0f4ef",
+      "original_checks": 2,
+      "final_checks": 3,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 2,
+      "operations": [
+        "DEDUPLICATE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [
+        "static_collision",
+        "wheel_count",
+        "alignment",
+        "mount",
+        "rotation",
+        "retention",
+        "sweep",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A3",
+        "A4d",
+        "B1"
+      ]
+    },
+    {
+      "id": "49",
+      "source_sha256": "b884c9c2ae031d26ed77a809dfb878be4b3440328eeeaf20cbfe912a11025405",
+      "final_sha256": "a886583f255f1178953e292f9afb7a906138b1a4568637cfea20184da53bc0b3",
+      "original_checks": 7,
+      "final_checks": 8,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 2,
+      "operations": [
+        "DEDUPLICATE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [
+        "static_collision",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A3",
+        "A4d"
+      ]
+    },
+    {
+      "id": "50",
+      "source_sha256": "321c6998690a2a2359f097fa4761ea49ee659d974172fa4c6b21b0ff2c1b992b",
+      "final_sha256": "321c6998690a2a2359f097fa4761ea49ee659d974172fa4c6b21b0ff2c1b992b",
+      "original_checks": 4,
+      "final_checks": 4,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "wheel_count",
+        "sweep",
+        "alignment",
+        "rotation",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4d",
+        "B1"
+      ]
+    }
+  ],
+  "skipped": []
+}

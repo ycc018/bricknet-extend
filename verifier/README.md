@@ -76,6 +76,8 @@ print(report["results"], report["unsupported"])
 
 ## 阶段三直行滚动
 
+实际执行推行时，`straight_roll.evidence[0].trajectory` 随同判定保存。每个 `groups` 项给出刚体零件编号和初始中心 `origin`。每个 `frames` 项含时间 `t`（秒）与按刚体顺序排列的 `poses`，每个位姿为 `[x, y, z, qx, qy, qz, qw]`，位置使用 LDU。记录初始帧、抽样帧和结束帧，最多 61 帧。回放与运动判定使用同一次仿真。跳过的检查或早期报告可能没有轨迹。
+
 请求 `"straight_roll": {}`，或用 `--roll`、`verify(text, roll=True)`。在静置场景中只施加一次水平初速度，检查净位移、轮轴转角、累计滑移、最大横移、偏航和动态稳定性。未通过前置检查时跳过，组合轮内部轴不可见时返回未知。详见[运行示例与判定阈值](../experiments/phase3/README.md)。
 
 ## 阶段二的调用与解释

@@ -118,7 +118,7 @@ def simulate(client, g, report, groups, cfg):
                  center_of_mass_ldu=(mass @ final).tolist(), body_count=len(groups),
                  joint_angles_deg=[math.degrees(p.getJointState(robot, i, physicsClientId=client)[0])
                                    for i in range(n)])
-    return points, stats, robot, floor, floor_y
+    return points, stats, robot, floor, floor_y, com
 
 
 def result(status, code, reason, evidence):
@@ -263,7 +263,8 @@ def settle(client, g, report, cfg):
                          [dict(body_count=len(report["bodies"]), joint_count=len(joints), part_ids=unresolved)])
         return blocked, blocked
 
-    points, stats, robot, floor, floor_y = simulate(client, g, report, base + moving, cfg)
+    groups = base + moving
+    points, stats, robot, floor, floor_y, com = simulate(client, g, report, groups, cfg)
     assumptions = dict(assumed_retained_axes=[f"axis_{k}" for k, j in enumerate(joints)
                                                if j["axial"]["status"] == "UNKNOWN"],
                        rigid_composite_ids=checks["mechanism"].get("integrated_wheels", []))
@@ -273,10 +274,22 @@ def settle(client, g, report, cfg):
                 result("SKIPPED", "NOT_SETTLED", "缺少静止姿态，跳过接地检查。", [dict(depends_on="stability")]))
     ground = ground_contact(points, report, cfg)
     ground["evidence"].append(dict(**assumptions, ground_tolerance_ldu=cfg["ground_tolerance_ldu"]))
-    return stability(points, stats, cfg), ground, robot, floor, floor_y
+    return stability(points, stats, cfg), ground, robot, floor, floor_y, groups, com
 
 
-def straight_roll(client, robot, floor, floor_y, report, stable, ground, cfg):
+def _roll_frame(client, robot, centers, floor_y, step):
+    """Read COM poses in LDraw axes, with the same floor offset used in settle()."""
+    poses = [p.getBasePositionAndOrientation(robot, physicsClientId=client)]
+    poses += [p.getLinkState(robot, i, computeForwardKinematics=1, physicsClientId=client)[:2]
+              for i in range(len(centers)-1)]
+    offset = [centers[0][0], -floor_y, centers[0][2]]
+    return dict(t=step*DT, poses=[
+        np.concatenate((np.asarray(xyz)/SCALE + offset, q)).round(9).tolist()
+        for xyz, q in poses
+    ])
+
+
+def straight_roll(client, robot, floor, floor_y, groups, centers, report, stable, ground, cfg):
     """给机架一次初速度，车轴保持无电机驱动。按轮面比较位移与有符号滚动弧长。"""
     joints = report["joints"]
     targets = {w: k for k, j in enumerate(joints) for w in j["wheels"] if w in j["moving"]}
@@ -311,8 +324,12 @@ def straight_roll(client, robot, floor, floor_y, report, stable, ground, cfg):
     angles = np.zeros(len(indices))
     mismatch = np.zeros(len(indices))
     distance = travel = drift = yaw = tilt = 0.
+    # Sample the same run for playback. Never reset the world or infer spin from speed.
+    steps = math.ceil(cfg["roll_duration_s"] / DT)
+    stride = max(8, math.ceil(steps / 60))
+    frames = [_roll_frame(client, robot, centers, floor_y, 0)]
     p.resetBaseVelocity(robot, linearVelocity=forward * cfg["roll_speed_ldu_s"] * SCALE, physicsClientId=client)
-    for step in range(1, math.ceil(cfg["roll_duration_s"] / DT) + 1):
+    for step in range(1, steps + 1):
         p.stepSimulation(physicsClientId=client)
         position, q = p.getBasePositionAndOrientation(robot, physicsClientId=client)
         displacement = (np.array(position) - start) / SCALE
@@ -331,10 +348,14 @@ def straight_roll(client, robot, floor, floor_y, report, stable, ground, cfg):
         mismatch += abs(dx - delta * radii)
         chassis_hit = any(c[3] not in indices and c[9] > 0 for c in
                           p.getContactPoints(robot, floor, physicsClientId=client))
+        if step % stride == 0 or step == steps or tilt > cfg["max_tilt_deg"] or chassis_hit:
+            frames.append(_roll_frame(client, robot, centers, floor_y, step))
         if tilt > cfg["max_tilt_deg"] or chassis_hit:
             break
 
-    summary = dict(forward=forward.tolist(), initial_speed_ldu_s=cfg["roll_speed_ldu_s"],
+    trajectory = dict(groups=[dict(parts=list(map(int, parts)), origin=com.tolist())
+                              for parts,com in zip(groups, centers, strict=True)], frames=frames)
+    summary = dict(forward=forward.tolist(), trajectory=trajectory, initial_speed_ldu_s=cfg["roll_speed_ldu_s"],
                    elapsed_s=step * DT, distance_ldu=distance, max_lateral_ldu=drift, max_yaw_deg=yaw,
                    max_tilt_deg=tilt, assumed_retained_axes=stable["evidence"][0]["assumed_retained_axes"])
     evidence = [summary]

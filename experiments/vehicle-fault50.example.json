@@ -1,0 +1,1311 @@
+{
+  "manifest": {
+    "version": 1,
+    "trials": 1,
+    "ids": [
+      "01",
+      "02",
+      "03",
+      "04",
+      "05",
+      "06",
+      "07",
+      "08",
+      "09",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24",
+      "25",
+      "26",
+      "27",
+      "28",
+      "29",
+      "30",
+      "31",
+      "32",
+      "33",
+      "34",
+      "35",
+      "36",
+      "37",
+      "38",
+      "39",
+      "40",
+      "41",
+      "42",
+      "43",
+      "44",
+      "45",
+      "46",
+      "47",
+      "48",
+      "49",
+      "50"
+    ],
+    "code": "e99e5ff51717a1d19eb2ab5e80c532343d769fb3b2f0c8f3035acc1dcd0f8b17",
+    "cohort": "267f4d611cc23125a142bd01ae3a92bbf1436926efd6d30d3220165c4961785a"
+  },
+  "summary": {
+    "n": 50,
+    "original_passed_items": 459,
+    "final_passed_items": 647,
+    "original_pass": 10,
+    "final_pass": 49,
+    "attempted": 39,
+    "improved": 39,
+    "regressed": 0,
+    "reports": 89,
+    "reverts": 0,
+    "operations": {
+      "REPLACE_BEARING": 10,
+      "DEDUPLICATE": 10,
+      "ADD_WHEEL": 10,
+      "ADD_TYRE": 9
+    },
+    "unresolved": {
+      "stability": 1,
+      "ground_contact": 1,
+      "straight_roll": 1
+    },
+    "total_attempts": 50,
+    "decode_errors": {}
+  },
+  "cases": [
+    {
+      "id": "01",
+      "source_sha256": "33ff59ad5489a30c4484d0dc21ca8a3bfc43c79589d0910946e0b1bfb06467e9",
+      "final_sha256": "33ff59ad5489a30c4484d0dc21ca8a3bfc43c79589d0910946e0b1bfb06467e9",
+      "original_checks": 13,
+      "final_checks": 13,
+      "original": "ELIGIBLE",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [],
+      "diagnoses": [],
+      "kind": "car",
+      "wheelbase": 120,
+      "fault": "CONTROL",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "02",
+      "source_sha256": "6c4a0e655db03df35b13aa54502b66e0fa735c4e520f16a8a93f3278d94f8197",
+      "final_sha256": "33ff59ad5489a30c4484d0dc21ca8a3bfc43c79589d0910946e0b1bfb06467e9",
+      "original_checks": 6,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "REPLACE_BEARING"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "B3"
+      ],
+      "kind": "car",
+      "wheelbase": 120,
+      "fault": "REPLACE_BEARING",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "03",
+      "source_sha256": "9a712ba4b95d08da5b0d6e3632135511ad4896fd4da6daa8dd67987d0d641f5b",
+      "final_sha256": "33ff59ad5489a30c4484d0dc21ca8a3bfc43c79589d0910946e0b1bfb06467e9",
+      "original_checks": 8,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "DEDUPLICATE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "A3"
+      ],
+      "kind": "car",
+      "wheelbase": 120,
+      "fault": "DEDUPLICATE",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "04",
+      "source_sha256": "fab0ac73a188b6a69f3a9e084533fadec4ebd5954336430050c1fab29101eed9",
+      "final_sha256": "270898497ed2144aee7b4ad6b82b879fd4db902978af79b6f2db6edbf4738f3a",
+      "original_checks": 8,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "ADD_WHEEL"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "B1",
+        "C4"
+      ],
+      "kind": "car",
+      "wheelbase": 120,
+      "fault": "ADD_WHEEL",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "05",
+      "source_sha256": "c47c7c130b6b8e3059c7659abe162a974cec89c6ee9b64e6f9c741add4f50b32",
+      "final_sha256": "04c77b0086507b6b696888d79b0fec67dd87c4603842fc50e522191c0af128a1",
+      "original_checks": 11,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "ADD_TYRE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "D2"
+      ],
+      "kind": "car",
+      "wheelbase": 120,
+      "fault": "ADD_TYRE",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "06",
+      "source_sha256": "80fde9353275fd092b8f4a5963ff45ec22da9b62b49978338deb0ec6be4fa2ac",
+      "final_sha256": "80fde9353275fd092b8f4a5963ff45ec22da9b62b49978338deb0ec6be4fa2ac",
+      "original_checks": 13,
+      "final_checks": 13,
+      "original": "ELIGIBLE",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [],
+      "diagnoses": [],
+      "kind": "car",
+      "wheelbase": 80,
+      "fault": "CONTROL",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "07",
+      "source_sha256": "3d3a45daf58cc0ef2f1fa7ab7c8b40882233593bd87b0e6bad904087a255a965",
+      "final_sha256": "80fde9353275fd092b8f4a5963ff45ec22da9b62b49978338deb0ec6be4fa2ac",
+      "original_checks": 6,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "REPLACE_BEARING"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "B3"
+      ],
+      "kind": "car",
+      "wheelbase": 80,
+      "fault": "REPLACE_BEARING",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "08",
+      "source_sha256": "58e10af79d4cf7d58b03fcf4304aaa2f62a50fad81b9c6735fedb71edb73b9d0",
+      "final_sha256": "80fde9353275fd092b8f4a5963ff45ec22da9b62b49978338deb0ec6be4fa2ac",
+      "original_checks": 8,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "DEDUPLICATE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "A3"
+      ],
+      "kind": "car",
+      "wheelbase": 80,
+      "fault": "DEDUPLICATE",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "09",
+      "source_sha256": "9b4ee8764432a665cc8702090961c22b332cce26dadb7c5829de261912151510",
+      "final_sha256": "a840b29796df2f452c3c50f7c01f94c2a4cb6b238840797adfafd6220490a962",
+      "original_checks": 8,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "ADD_WHEEL"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "B1",
+        "C4"
+      ],
+      "kind": "car",
+      "wheelbase": 80,
+      "fault": "ADD_WHEEL",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "10",
+      "source_sha256": "cdf900b1aa911ba0b01102e764ed2fff6d54118be53d267609de75f72677dc78",
+      "final_sha256": "11ee538d85436625d266a4bafa38ae1ede87ab99628900df0e4faf78b086934c",
+      "original_checks": 11,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "ADD_TYRE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "D2"
+      ],
+      "kind": "car",
+      "wheelbase": 80,
+      "fault": "ADD_TYRE",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "11",
+      "source_sha256": "d6167770e8a87d938732e46cf72a2b491ccf0745dcfcfcbefc8dcbf572bb9c42",
+      "final_sha256": "d6167770e8a87d938732e46cf72a2b491ccf0745dcfcfcbefc8dcbf572bb9c42",
+      "original_checks": 13,
+      "final_checks": 13,
+      "original": "ELIGIBLE",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [],
+      "diagnoses": [],
+      "kind": "kart",
+      "wheelbase": 120,
+      "fault": "CONTROL",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "12",
+      "source_sha256": "7f8235d8a5273bf035c0068971e19895e392a0a9ab82d8a0acf6403568260bc1",
+      "final_sha256": "d6167770e8a87d938732e46cf72a2b491ccf0745dcfcfcbefc8dcbf572bb9c42",
+      "original_checks": 6,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "REPLACE_BEARING"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "B3"
+      ],
+      "kind": "kart",
+      "wheelbase": 120,
+      "fault": "REPLACE_BEARING",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "13",
+      "source_sha256": "2e99b2522b8320f18baca6a43a2083c0a0e72bc6d45d8886d537b5ce9bd3fe96",
+      "final_sha256": "d6167770e8a87d938732e46cf72a2b491ccf0745dcfcfcbefc8dcbf572bb9c42",
+      "original_checks": 8,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "DEDUPLICATE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "A3"
+      ],
+      "kind": "kart",
+      "wheelbase": 120,
+      "fault": "DEDUPLICATE",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "14",
+      "source_sha256": "827bcdf89493968657a20efa05d8229b51a896e23a0e9269e1634aed59717cf4",
+      "final_sha256": "1ffcd7fb0679bd2120043fea7105a8f3ead747524db13e8028d0c2473274e967",
+      "original_checks": 8,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "ADD_WHEEL"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "B1",
+        "C4"
+      ],
+      "kind": "kart",
+      "wheelbase": 120,
+      "fault": "ADD_WHEEL",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "15",
+      "source_sha256": "0810acdc7c7ff3af868c2bbe5e35e8a965d4401b6aafab9c3c8720681d53d5c4",
+      "final_sha256": "d03f2adb527b85660a22d3855543b25270f1c4abcfa96b929822704024d108d9",
+      "original_checks": 11,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "ADD_TYRE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "D2"
+      ],
+      "kind": "kart",
+      "wheelbase": 120,
+      "fault": "ADD_TYRE",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "16",
+      "source_sha256": "bcd22c2006b230c1b0438904de8a46880e4b97fd4e4ac0592adb7081857952ea",
+      "final_sha256": "bcd22c2006b230c1b0438904de8a46880e4b97fd4e4ac0592adb7081857952ea",
+      "original_checks": 13,
+      "final_checks": 13,
+      "original": "ELIGIBLE",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [],
+      "diagnoses": [],
+      "kind": "kart",
+      "wheelbase": 80,
+      "fault": "CONTROL",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "17",
+      "source_sha256": "016e6e68eef4546d6d58541e416ccdecf5322f42e03e3d8cd9694adb63e46f83",
+      "final_sha256": "bcd22c2006b230c1b0438904de8a46880e4b97fd4e4ac0592adb7081857952ea",
+      "original_checks": 6,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "REPLACE_BEARING"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "B3"
+      ],
+      "kind": "kart",
+      "wheelbase": 80,
+      "fault": "REPLACE_BEARING",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "18",
+      "source_sha256": "cfd59ec52b793c3c33622653c0ab4961a45c1cf434fc3c66cbb3a5213ff38cce",
+      "final_sha256": "bcd22c2006b230c1b0438904de8a46880e4b97fd4e4ac0592adb7081857952ea",
+      "original_checks": 8,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "DEDUPLICATE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "A3"
+      ],
+      "kind": "kart",
+      "wheelbase": 80,
+      "fault": "DEDUPLICATE",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "19",
+      "source_sha256": "ae62cc0bb7bd00d6723556b48fe77f3a09203b6ae84556e981669187a4af35a6",
+      "final_sha256": "7b928f30500110dd7edd20a75af130328880b4a78fd4085c8485c88ab0146e9f",
+      "original_checks": 8,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "ADD_WHEEL"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "B1",
+        "C4"
+      ],
+      "kind": "kart",
+      "wheelbase": 80,
+      "fault": "ADD_WHEEL",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "20",
+      "source_sha256": "14c9a4c3d5f8f8ef9dbce7da428e1b269938d4a3bbfecc888ec236790db3535b",
+      "final_sha256": "3fc35e337c7617a869c5b9966a4e04a2ff7319aa6062d03b213c0aa2eb590213",
+      "original_checks": 11,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "ADD_TYRE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "D2"
+      ],
+      "kind": "kart",
+      "wheelbase": 80,
+      "fault": "ADD_TYRE",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "21",
+      "source_sha256": "aed7fa44ecd81b3b003fb95bc0745a34d18154069e1d769c7402e259f391d7ba",
+      "final_sha256": "aed7fa44ecd81b3b003fb95bc0745a34d18154069e1d769c7402e259f391d7ba",
+      "original_checks": 13,
+      "final_checks": 13,
+      "original": "ELIGIBLE",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [],
+      "diagnoses": [],
+      "kind": "police",
+      "wheelbase": 120,
+      "fault": "CONTROL",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "22",
+      "source_sha256": "902ffc424e14ae7c5414c3d461e275bbe2cd8af7177eb089ba1facdc49f31f1f",
+      "final_sha256": "aed7fa44ecd81b3b003fb95bc0745a34d18154069e1d769c7402e259f391d7ba",
+      "original_checks": 6,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "REPLACE_BEARING"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "B3"
+      ],
+      "kind": "police",
+      "wheelbase": 120,
+      "fault": "REPLACE_BEARING",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "23",
+      "source_sha256": "afa493064ea1e5ec07fd02c68cd89aa871d136a3161a5a97bc276a2dfb635f92",
+      "final_sha256": "aed7fa44ecd81b3b003fb95bc0745a34d18154069e1d769c7402e259f391d7ba",
+      "original_checks": 8,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "DEDUPLICATE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "A3"
+      ],
+      "kind": "police",
+      "wheelbase": 120,
+      "fault": "DEDUPLICATE",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "24",
+      "source_sha256": "5a031141d4fee18bd1499d2fe26f4c633023a705c61c867d4c1cc50ebe3ea340",
+      "final_sha256": "908bf5fb4fe8070ca066d8b20d0ab48e1a9e72c2d1ccf0afed4aae805126fd8a",
+      "original_checks": 8,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "ADD_WHEEL"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "B1",
+        "C4"
+      ],
+      "kind": "police",
+      "wheelbase": 120,
+      "fault": "ADD_WHEEL",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "25",
+      "source_sha256": "042c9daf2a09a880810ccf6ae6aa84d5d03fdd09174b9b488632125739c39876",
+      "final_sha256": "4a39a70a2d4a23ec1e8d92cd5c69a9635c220be512b4b54d8250f2ee1ce77835",
+      "original_checks": 11,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "ADD_TYRE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "D2"
+      ],
+      "kind": "police",
+      "wheelbase": 120,
+      "fault": "ADD_TYRE",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "26",
+      "source_sha256": "ab4004f7439e716e24ac8b84f8258f83bddf68c0522d6884b7334587cf89f238",
+      "final_sha256": "ab4004f7439e716e24ac8b84f8258f83bddf68c0522d6884b7334587cf89f238",
+      "original_checks": 13,
+      "final_checks": 13,
+      "original": "ELIGIBLE",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [],
+      "diagnoses": [],
+      "kind": "police",
+      "wheelbase": 80,
+      "fault": "CONTROL",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "27",
+      "source_sha256": "3463740cf311f0a238c77a7b51bf014faa63051eb92c84c1cfe9276b706a59ea",
+      "final_sha256": "ab4004f7439e716e24ac8b84f8258f83bddf68c0522d6884b7334587cf89f238",
+      "original_checks": 6,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "REPLACE_BEARING"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "B3"
+      ],
+      "kind": "police",
+      "wheelbase": 80,
+      "fault": "REPLACE_BEARING",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "28",
+      "source_sha256": "12bc587ae03bf628ad28c186ae383010368dd4ae49c3289927963b4013822d0b",
+      "final_sha256": "ab4004f7439e716e24ac8b84f8258f83bddf68c0522d6884b7334587cf89f238",
+      "original_checks": 8,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "DEDUPLICATE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "A3"
+      ],
+      "kind": "police",
+      "wheelbase": 80,
+      "fault": "DEDUPLICATE",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "29",
+      "source_sha256": "23053031a01fab9bbf84beb426a530c49d70a1665d12f10c425ad94b198a0071",
+      "final_sha256": "a9812184ac5271a07a6f98229af580d98753beb356341a9cf3e5745e17025245",
+      "original_checks": 8,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "ADD_WHEEL"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "B1",
+        "C4"
+      ],
+      "kind": "police",
+      "wheelbase": 80,
+      "fault": "ADD_WHEEL",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "30",
+      "source_sha256": "824fb754f26a1a90316f2a30a107a79fb47d0303cfdfe7c9d404acbeeb944ad0",
+      "final_sha256": "41bff58d976f313f492edbe3bbe7e3f5f8e966dbd6d122980344b8a29e4bad82",
+      "original_checks": 11,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "ADD_TYRE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "D2"
+      ],
+      "kind": "police",
+      "wheelbase": 80,
+      "fault": "ADD_TYRE",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "31",
+      "source_sha256": "1c8c74b5cd39f5db1d39d84492e646437fd804873ed2285e27b44bbdf0173855",
+      "final_sha256": "1c8c74b5cd39f5db1d39d84492e646437fd804873ed2285e27b44bbdf0173855",
+      "original_checks": 13,
+      "final_checks": 13,
+      "original": "ELIGIBLE",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [],
+      "diagnoses": [],
+      "kind": "pickup",
+      "wheelbase": 120,
+      "fault": "CONTROL",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "32",
+      "source_sha256": "cbb78f9ded27220403fe29211df70a7ae1cfd246d165a7959cc109ef3b128a7c",
+      "final_sha256": "1c8c74b5cd39f5db1d39d84492e646437fd804873ed2285e27b44bbdf0173855",
+      "original_checks": 6,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "REPLACE_BEARING"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "B3"
+      ],
+      "kind": "pickup",
+      "wheelbase": 120,
+      "fault": "REPLACE_BEARING",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "33",
+      "source_sha256": "5ae358c09370656fb2b8a1ecb2c1b1f96faf80c1db2d374666e51f9a205274ac",
+      "final_sha256": "1c8c74b5cd39f5db1d39d84492e646437fd804873ed2285e27b44bbdf0173855",
+      "original_checks": 8,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "DEDUPLICATE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "A3"
+      ],
+      "kind": "pickup",
+      "wheelbase": 120,
+      "fault": "DEDUPLICATE",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "34",
+      "source_sha256": "6ef57819f30246f3138526c9559277a12904fba067e72bf8fb5902346deb4cd6",
+      "final_sha256": "0a28d3541b859440feeaf527c8f5f8feb4addc48b00ea866e479945fe87bde33",
+      "original_checks": 8,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "ADD_WHEEL"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "B1",
+        "C4"
+      ],
+      "kind": "pickup",
+      "wheelbase": 120,
+      "fault": "ADD_WHEEL",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "35",
+      "source_sha256": "f0da2fd81e63d7dd44fde3183bb7360f87519c304eddc5fb3c5d67b948d7df2c",
+      "final_sha256": "4d29855892a3f6e10c3559ebb2b84ba14a03acb4bf930a82ae98340f396c3702",
+      "original_checks": 11,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "ADD_TYRE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "D2"
+      ],
+      "kind": "pickup",
+      "wheelbase": 120,
+      "fault": "ADD_TYRE",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "36",
+      "source_sha256": "e02c738ab9686821954777456ab455aea5558139174a5e24541a8691ff9e59f8",
+      "final_sha256": "e02c738ab9686821954777456ab455aea5558139174a5e24541a8691ff9e59f8",
+      "original_checks": 13,
+      "final_checks": 13,
+      "original": "ELIGIBLE",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [],
+      "diagnoses": [],
+      "kind": "pickup",
+      "wheelbase": 80,
+      "fault": "CONTROL",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "37",
+      "source_sha256": "77ba36606edc17dc7f6d346f52cb835e17a9d443f68f24ab6956a7c15146cc14",
+      "final_sha256": "e02c738ab9686821954777456ab455aea5558139174a5e24541a8691ff9e59f8",
+      "original_checks": 6,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "REPLACE_BEARING"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "B3"
+      ],
+      "kind": "pickup",
+      "wheelbase": 80,
+      "fault": "REPLACE_BEARING",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "38",
+      "source_sha256": "a98441eb2c9a9545fe368ad05bcf49bffdd769fd0a7a3217aac0ffa236c66fae",
+      "final_sha256": "e02c738ab9686821954777456ab455aea5558139174a5e24541a8691ff9e59f8",
+      "original_checks": 8,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "DEDUPLICATE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "A3"
+      ],
+      "kind": "pickup",
+      "wheelbase": 80,
+      "fault": "DEDUPLICATE",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "39",
+      "source_sha256": "677970853c9d3023ea476cc8021a66e7fbf343a32aa5e544bb90a8fdf84bf960",
+      "final_sha256": "6009e395867623bf31d1c712fe93bbc0b6a7df76633122f0613c538190274a60",
+      "original_checks": 8,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "ADD_WHEEL"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "B1",
+        "C4"
+      ],
+      "kind": "pickup",
+      "wheelbase": 80,
+      "fault": "ADD_WHEEL",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "40",
+      "source_sha256": "b3698e897a762e9c85fa159710941aaf816c212e46d9f5edc3a011ccc07bff4a",
+      "final_sha256": "36a0edfd6a6db1c0321954a67d9da0c213d29b180ffe4929f070d26908ff1bfe",
+      "original_checks": 11,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "ADD_TYRE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "D2"
+      ],
+      "kind": "pickup",
+      "wheelbase": 80,
+      "fault": "ADD_TYRE",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "41",
+      "source_sha256": "348a32c982e80432d47836a293ccb9c41b7a1d19ce69ef36242bc5a0387e8669",
+      "final_sha256": "348a32c982e80432d47836a293ccb9c41b7a1d19ce69ef36242bc5a0387e8669",
+      "original_checks": 13,
+      "final_checks": 13,
+      "original": "ELIGIBLE",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [],
+      "diagnoses": [],
+      "kind": "sport",
+      "wheelbase": 120,
+      "fault": "CONTROL",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "42",
+      "source_sha256": "37c6e8b16477b3389e7b525e2de5513d8eca0d3a43b7a922c724f6722dc62a21",
+      "final_sha256": "348a32c982e80432d47836a293ccb9c41b7a1d19ce69ef36242bc5a0387e8669",
+      "original_checks": 6,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "REPLACE_BEARING"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "B3"
+      ],
+      "kind": "sport",
+      "wheelbase": 120,
+      "fault": "REPLACE_BEARING",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "43",
+      "source_sha256": "0cf595776aea0089d35d98593895dbe4d4cd18eb3156134af74d82cf46bf1e16",
+      "final_sha256": "348a32c982e80432d47836a293ccb9c41b7a1d19ce69ef36242bc5a0387e8669",
+      "original_checks": 8,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "DEDUPLICATE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "A3"
+      ],
+      "kind": "sport",
+      "wheelbase": 120,
+      "fault": "DEDUPLICATE",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "44",
+      "source_sha256": "e10f6c1b267351e2ce5b0c4609ab0094cadefc7c8110ed590cc46ee470e7a745",
+      "final_sha256": "6352e14a1208fef6161dfead4df49dca7a5b57020965305f5021076b58a124a7",
+      "original_checks": 8,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "ADD_WHEEL"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "B1",
+        "C4"
+      ],
+      "kind": "sport",
+      "wheelbase": 120,
+      "fault": "ADD_WHEEL",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "45",
+      "source_sha256": "6d770ac2da0a4d92e53d7dfd6cdf5f54e647186f048d2bbab7261eb9e190bc19",
+      "final_sha256": "3a04b922c46a2c96694c242030ca4acbd0865de6e52fce7af4de16e78a6aa1d9",
+      "original_checks": 11,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "ADD_TYRE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "D2"
+      ],
+      "kind": "sport",
+      "wheelbase": 120,
+      "fault": "ADD_TYRE",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "46",
+      "source_sha256": "0a08c5784f9b482392838b967857d02ca1fd5d828f9f21f6125decd0cebf881e",
+      "final_sha256": "0a08c5784f9b482392838b967857d02ca1fd5d828f9f21f6125decd0cebf881e",
+      "original_checks": 13,
+      "final_checks": 13,
+      "original": "ELIGIBLE",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [],
+      "diagnoses": [],
+      "kind": "sport",
+      "wheelbase": 80,
+      "fault": "CONTROL",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "47",
+      "source_sha256": "87edcb06198c537cf55adde007b9e0e7fbc138ced3e4b7bd978b0e5913ff6906",
+      "final_sha256": "0a08c5784f9b482392838b967857d02ca1fd5d828f9f21f6125decd0cebf881e",
+      "original_checks": 6,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "REPLACE_BEARING"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "B3"
+      ],
+      "kind": "sport",
+      "wheelbase": 80,
+      "fault": "REPLACE_BEARING",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "48",
+      "source_sha256": "cd0642aa50dba74ae4e572fd631676cd65d6f2c50832662ee78654bd74b7f7c9",
+      "final_sha256": "0a08c5784f9b482392838b967857d02ca1fd5d828f9f21f6125decd0cebf881e",
+      "original_checks": 8,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "DEDUPLICATE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "A3"
+      ],
+      "kind": "sport",
+      "wheelbase": 80,
+      "fault": "DEDUPLICATE",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "49",
+      "source_sha256": "2eb8905c430e3935da11ca4805a445af52e469ef2e204ecc559dbf2cdc0eef5f",
+      "final_sha256": "f50f196750dac037e565781409a0d2b0bb6dde9b390da80d9ae7873dffd05587",
+      "original_checks": 8,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "ADD_WHEEL"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [
+        "B1",
+        "C4"
+      ],
+      "kind": "sport",
+      "wheelbase": 80,
+      "fault": "ADD_WHEEL",
+      "expected_action": true,
+      "restored": true
+    },
+    {
+      "id": "50",
+      "source_sha256": "73be6cb198c14ebb177751890e66e85632efbed4836d25dbd8733ba860fe8cf7",
+      "final_sha256": "73be6cb198c14ebb177751890e66e85632efbed4836d25dbd8733ba860fe8cf7",
+      "original_checks": 10,
+      "final_checks": 10,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "D1b",
+        "D2"
+      ],
+      "kind": "sport",
+      "wheelbase": 80,
+      "fault": "ADD_TYRE",
+      "expected_action": false,
+      "restored": false
+    }
+  ],
+  "skipped": []
+}

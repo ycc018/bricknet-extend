@@ -1,0 +1,194 @@
+"""The presentation layer must be safe, offline, and independent of scoring."""
+
+import json
+import struct
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+from pipeline.controller import Engine, Limits
+from pipeline.runtime import drive
+
+MODELS = Path(__file__).parent / "models"
+
+
+class Dashboard(unittest.TestCase):
+    def test_token_estimate_is_taken_from_chosen_cut_only(self):
+        from pipeline.summary import selected_cost
+
+        plan = {"keep": 16, "estimates": [{"keep": 15, "cost": 301}, {"keep": 16, "cost": 243}]}
+        self.assertEqual(selected_cost(plan), 243)
+        self.assertIsNone(selected_cost(plan | {"keep": 12}))
+        self.assertIsNone(selected_cost({}))
+
+    def setUp(self):
+        self.temp = TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.folder = Path(self.temp.name) / "中文路径"
+        self.folder.mkdir()
+
+    def prepare(self, model="two-axles-tyres.ldr", **kwargs):
+        e = Engine(
+            "demo",
+            '</script><b>mock</b> & "hello"',
+            preferences={},
+            limits=Limits(external_first=True, **kwargs),
+        )
+        e.add("input", (MODELS / model).read_text(encoding="utf-8"))
+        return drive(e, self.folder)
+
+    def test_round_trip_geometry_and_escaped_page(self):
+        from pipeline.dashboard import publish
+
+        self.prepare()
+        before = (self.folder / "state.json").read_bytes()
+        html = publish(self.folder)
+        self.assertEqual(before, (self.folder / "state.json").read_bytes())
+        text = html.read_text(encoding="utf8")
+        self.assertNotIn("</script><b>", text)
+        self.assertNotIn("https://", text)
+        self.assertNotIn("http://", text)
+        self.assertNotIn("__RESULTS__", text)
+        self.assertIn("accepted/C01-v1.glb", text)
+        self.assertIn("accepted/C01-v1.ldr", text)
+        raw = (self.folder / "accepted/C01-v1.glb").read_bytes()
+        self.assertEqual(struct.unpack_from("<4sII", raw), (b"glTF", 2, len(raw)))
+        doc = json.loads(raw[20 : 20 + struct.unpack_from("<I", raw, 12)[0]])
+        self.assertEqual(len(doc["nodes"]), 15)
+        self.assertEqual(doc["nodes"][11]["name"], "11 · 3483")
+        self.assertEqual(len({n["name"] for n in doc["nodes"]}), 15)
+        self.assertTrue(
+            all("min" in a and "max" in a for a in doc["accessors"] if a.get("name") == "POSITION")
+        )
+        self.assertTrue(all("uri" not in b for b in doc["buffers"]))
+        self.assertTrue(
+            all(Path(self.folder / "accepted" / f"C01-v1.{ext}").is_file() for ext in ("ldr", "glb"))
+        )
+        import trimesh
+
+        scene = trimesh.load_scene(self.folder / "accepted/C01-v1.glb", process=False)
+        self.assertEqual(len(scene.graph.nodes_geometry), 15)
+        self.assertAlmostEqual(scene.extents[0], 0.0568, delta=0.0003)
+        # Both ends of the 99 LDU axle protrude past the rim faces.
+        self.assertAlmostEqual(scene.extents[2], 99 * 0.0004, delta=0.0003)
+        self.assertAlmostEqual(scene.bounds[0, 1], 0, delta=0.00001)
+
+    def test_report_command_rebuilds_from_saved_task(self):
+        from pipeline.cli import main
+
+        self.prepare()
+        self.assertEqual(main(["report", str(self.folder)]), 0)
+        self.assertTrue((self.folder / "index.html").is_file())
+
+    def test_highlights_follow_report_indices_not_part_names(self):
+        from pipeline.dashboard import publish
+
+        self.prepare("blue-tilted.ldr")
+        page = publish(self.folder).read_text(encoding="utf8")
+        data = json.loads(page.split('<script id="result" type="application/json">')[1].split("</script>")[0])
+        model = data["models"][0]
+        groups = model["groups"]
+        axes = [g for g in groups if g["kind"] == "axis"]
+        self.assertEqual(len(axes), 4)
+        self.assertTrue(all(len(g["wheels"]) == 1 for g in axes))
+        self.assertEqual(axes[0]["retention"], "UNKNOWN")
+        clash = [g for g in groups if g["kind"] == "collision"]
+        self.assertTrue(any(set(g["parts"]) == {3, 10} for g in clash))
+        self.assertEqual(len(clash), 6)
+        self.assertEqual(len({i for part in model["bill"] for i in part["ids"]}), model["parts"])
+
+    def test_module_inspector_tracks_dual_axle_and_measured_clearance(self):
+        from pipeline.dashboard import publish
+
+        self.prepare()
+        page = publish(self.folder).read_text(encoding="utf8")
+        data = json.loads(page.split('<script id="result" type="application/json">')[1].split("</script>")[0])
+        axes = data["models"][0]["groups"]
+        self.assertEqual(len(axes), 2)
+        for axle in axes:
+            self.assertEqual(len(axle["wheels"]), 2)
+            self.assertEqual(len(axle["tyres"]), 2)
+            self.assertEqual(len(axle["shafts"]), 1)
+            self.assertEqual(axle["retention"], "PASS")
+            self.assertGreater(axle["samples"], 1)
+            self.assertTrue(0 <= axle["play_ldu"] < 10)
+
+    def test_per_view_metrics_do_not_guess_from_the_average(self):
+        from pipeline.dashboard import _visual
+
+        scores = [
+            {"model": "siglip", "min_score": 0.5, "score": 0.62},
+            {"view": "xm_zp", "score": 0.45},
+            {"view": "xp_zp", "score": 0.79},
+        ]
+        pixels = [
+            {"expected": "blue"},
+            {"view": "xp_zp", "body_pixels": 20, "color_pixels": {"blue": 15}},
+            {"view": "xm_zp", "body_pixels": 0, "color_pixels": {}},
+        ]
+        results = [dict(check="appearance", evidence=scores), dict(check="body_color", evidence=pixels)]
+        views = _visual({"results": results})
+        self.assertEqual(views["xp_zp"]["share"], 0.75)
+        self.assertEqual(views["xp_zp"]["score"], 0.79)
+        self.assertEqual(views["xm_zp"]["threshold"], 0.5)
+        self.assertEqual(views["xm_zp"]["score"], 0.45)
+        self.assertNotIn("share", views["xm_zp"])
+        self.assertEqual(_visual({"results": []}), {})
+
+    def test_export_parts_table_for_each_delivered_version(self):
+        from pipeline.dashboard import publish
+        import csv
+
+        self.prepare()
+        file = publish(self.folder)
+        self.assertIn("accepted/C01-v1-parts.csv", file.read_text("utf8"))
+        with (self.folder / "accepted/C01-v1-parts.csv").open(encoding="utf-8-sig") as src:
+            rows = list(csv.DictReader(src))
+        self.assertEqual(sum(int(r["数量"]) for r in rows), 15)
+        self.assertEqual(sum(int(r["数量"]) for r in rows if r["零件型号"] == "3483"), 4)
+        self.assertEqual(sorted(int(i) for r in rows for i in r["实例编号"].split(" ")), list(range(15)))
+
+    def test_untrusted_annotations_never_select_out_of_bounds_parts(self):
+        from pipeline.dashboard import _groups
+
+        report = {
+            "results": [
+                {
+                    "check": "rotation",
+                    "evidence": [{"target_id": "bad", "part_ids": [-1], "wheel_ids": [99]}],
+                },
+                {"check": "static_collision", "evidence": [{"part_ids": [0, 3]}, {"part_ids": [0, True]}]},
+            ]
+        }
+        self.assertEqual(_groups(report, 3), [])
+
+    def test_integrated_run_creates_an_offline_page(self):
+        from pipeline.cli import main
+
+        target = self.folder / "生成"
+        self.assertEqual(
+            main(["run", str(MODELS / "two-axles-tyres.ldr"), "--out", str(target), "--no-visual"]), 0
+        )
+        self.assertTrue((target / "index.html").is_file())
+        self.assertTrue((target / "accepted/C01-v1.glb").is_file())
+
+    def test_no_glb_when_incomplete_or_missing_meshes(self):
+        from pipeline.dashboard import publish
+
+        result = self.prepare("pin-kart.ldr")
+        self.assertFalse(result["accepted"])
+        with patch("pipeline.dashboard.vehicle_geometry", side_effect=FileNotFoundError("mesh")):
+            data = publish(self.folder).read_text(encoding="utf-8")
+        self.assertIn("PIN_RETENTION_UNVERIFIED", data)
+        self.assertNotIn("accepted/C01", data)
+        self.assertFalse((self.folder / "accepted").exists())
+
+    def test_no_export_of_modified_source(self):
+        from pipeline.dashboard import publish
+
+        self.prepare()
+        (self.folder / "C01/v1/model.ldr").write_text("0 altered\n", encoding="utf-8")
+        with self.assertRaises(ValueError):
+            publish(self.folder)
+        self.assertFalse((self.folder / "accepted/C01-v1.glb").exists())

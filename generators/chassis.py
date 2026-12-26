@@ -2,9 +2,7 @@
 
 from pathlib import Path
 
-from requirements_parser import body_color
-
-PALETTE = {"red": 4, "blue": 1, "green": 2, "yellow": 14, "white": 15, "black": 0, "grey": 7, "orange": 25}
+from requirements_parser import PALETTE, body_color
 
 
 class Chassis:

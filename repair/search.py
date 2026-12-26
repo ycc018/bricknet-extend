@@ -5,6 +5,7 @@ from itertools import combinations, product, zip_longest
 from math import prod
 
 import bricknet as bn
+from decision.catalog import contact_category
 from decision import mechanical_features as features
 from decision import mechanical_probes as probes
 from decision.contract import CODES, require, stage_summary, uncertainty
@@ -19,16 +20,6 @@ from decision.repairability import (
 )
 from verifier import verify
 from verifier.topology import parse_model
-
-
-def contact_category(tyres, guards, rims):
-    if tyres == 2:
-        return "A4a"
-    if guards:
-        return "A4b" if tyres else "A4c"
-    if rims == 2:
-        return "A4e"
-    return "A4f" if tyres else "A4d"
 
 
 def describe(report):

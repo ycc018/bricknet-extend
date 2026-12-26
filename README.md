@@ -1,35 +1,44 @@
 # BrickNet Extend · 可动积木四轮车
 
-**在本地生成候选、验证、修复并重新验证。** 默认用 BrickNet 生成，也可以[换成自己的生成器](generators/README.md)，或者直接读入 `.path`、`.ldr`、`.jsonl`。每次运行独立保存模型、逐项报告、决策经过和最终入选版本。
+输入一句描述或已有的积木装配，在本地生成候选、检查机械结构、试装修复并重新验证。每次运行都保留原车、修改版本、证据和实际用量。
 
-[完整流程与命令](pipeline/README.md) · [生成器接口](generators/README.md) · [验证器 v0.1 交接与样例](HANDOFF.md) · [决策与修复规则](decision/README.md) · [标准预览与高清渲染](pipeline/rendering.md)
+[使用说明](pipeline/README.md) · [生成器接口](generators/README.md) · [验证器](verifier/README.md) · [决策器](decision/README.md) · [机器检查与实验](experiments/vehicle-study.md) · [高清渲染](pipeline/rendering.md)
 
 ## 从这里开始
 
-**用一句话生成小车**　Windows 用户双击 [启动小车生成.cmd](启动小车生成.cmd)，填写描述，点击「开始生成」。可以直接试用预填的红色小车示例。保留终端窗口，结束后会自动打开本次结果目录。先看 `README.md`，里面有验证结论、修复记录和成品链接。
+Windows 用户双击 [启动小车生成.cmd](启动小车生成.cmd)，输入“一辆黄色皮卡，有四个黑色轮胎”，点击「开始生成」。已有文件可以点「导入模型…」。结束后会自动打开本次的离线结果页。新电脑请先按[安装步骤](#快速复现)配置环境，用 `.\run-pipeline.cmd doctor` 检查本机资源。
 
-「开始生成」调用 BrickNet，先尝试 1 次，未达目标时最多再整车采样 5 次。达到目标或用完预算就停止。默认关闭回滚，仍可在「更多设置」启用。随机种子留空时每次随机选取，填入历史任务记录的起始种子可按同一配置复跑。有可对比的试装方案时生成三维对比页。该窗口需要带 Tk 的 Python，文字生成还需本地权重和 CUDA。新环境见下方[安装步骤](#快速复现)。
+**课堂演示**　双击 [打开成果演示.cmd](打开成果演示.cmd) 查看 `output/showcase/index.html`。本机没有这份结果时，脚本会先用两辆原车文件和五种结构化车型完成机械演示。若拿到打包好的演示 ZIP，解压整个目录，直接打开其中的 `index.html` 即可，无需安装 Python。
 
-**直接复验样例**　点窗口下方「红色成车」或「平底盘」，会按[双轴改装样例](experiments/c03-refit/README.md)自己的描述读取文件，重新执行机械与外观验证。两辆车都基于原始 C03 手工改装，单独计入文件复验。上方输入框、生成次数和种子只用于自由生成。两个入口共用「渲染设备」设置，未安装 Blender 渲染环境时选「不渲染」。
+| 入口 | 适合做什么 | 需要的资源 |
+| --- | --- | --- |
+| 结构化生成 · 窗口默认 | 用中英文选择小轿车、跑车、警车、卡丁车或皮卡，生成一或两种轴距 | Python 和碰撞网格，生成不使用语言模型 |
+| BrickNet 自由生成 · 命令行默认 | 用英文描述生成新的装配序列，研究生成失败、修复和回滚 | 本地 Qwen3-0.6B、BrickNet PT 与 SFT 权重、CUDA |
+| 文件复验 | 导入 `.path`、`.ldr`、`.jsonl`，对已有车做同样的检查 | 基础环境，不需要下载生成权重 |
 
-**改装上次的车**　如果上次任务已经停止，未选出合格车，但有只缺卡扣防脱证据的候选，点「改装已有任务…」，选择含 `state.json` 的原任务文件夹。程序对[适配的四种轮组](pipeline/README.md#从已停止的任务尝试双轴改装)换装贯穿轴，沿用原描述和偏好，在新目录重新验证。原装配、报告和生成成绩都会保留。
+窗口的「更多设置」可调首批数量、随机种子、修复、主色和渲染设备。「验证主色和图文匹配」与 Blender 高清出图可以独立开关。结构化模式不回滚。自由生成默认首批 1 次、最多补采样 5 次、回滚 0 次，达到目标即停。窗口默认开启机械改装与按需求改色。命令行需显式加 `--mechanical --paint` 才启用这两项。
 
-**回放已有卡丁车**　双击 [run-pipeline.cmd](run-pipeline.cmd) 复现两条修复路线。运行结束后打开终端打印的 `README.md` 和 `compare-C01.html`。只跑已有模型无需下载生成权重。
+**已有样例**　直接双击 [run-pipeline.cmd](run-pipeline.cmd) 回放卡丁车。也可在启动窗口选择「红色成车」「平底盘」，按[固定描述复验](experiments/c03-refit/README.md)。对已经停止且只有卡扣或销轴防脱缺证据的任务，点「改装已有任务…」并选择含 `state.json` 的目录，新车会单独验证。
 
-在项目根目录任选一条命令。跨平台可将 `.\run-pipeline.cmd` 换成 `python -m pipeline`。
+**结果页**　选择候选和版本，切到「三维模型」，用「零件定位」查看穿插的两件或一整组轮轴。拖动「拆解」看内部结构。「推行回放」采用本次物理仿真记录。合格车可以下载 LDraw，具备展示网格时还会导出静态和带动画的 GLB。点击「实验记录」可查看 Markdown，原始判定保存在 `reports/`。
+
+在仓库根目录运行，跨平台可把 `.\run-pipeline.cmd` 换成 `python -m pipeline`。
 
 ~~~powershell
-# 1. 带胎双轴正例，运行 13 项必检。合格模型在任务目录的 accepted/ 中
-.\run-pipeline.cmd run tests/models/two-axles-tyres.ldr --no-visual
+# 1. 检查本地依赖与权重文件，不下载资源
+.\run-pipeline.cmd doctor
 
-# 2. 复现卡丁车的静态穿插、换胎后推行触底、调整支座后缺防脱证据
-.\run-pipeline.cmd run tests/models/n10-12101-0.path --prompt "A small blue go-kart with a steering wheel and four rubber tires." --compare
+# 2. 运行两种轴距并比较，只做机械检查
+.\run-pipeline.cmd run --generator builder --prompt "一辆黄色皮卡" --count 2 --no-visual
 
-# 3. 与窗口相同的描述和采样预算，命令行用固定起始种子
-.\run-pipeline.cmd run --prompt "A small red car with a front hood, a clear windshield, a cab and a roof. It has four black wheels on two parallel axles, two in front and two in the rear." --count 1 --rollbacks 0 --resamples 5 --seed 7201 --compare
+# 3. 用原车文件重放碰撞、换轴和改色，保留所有复验记录
+.\run-pipeline.cmd run tests/models/blue-tilted.ldr --prompt "A small blue car with an open cockpit." --mechanical --paint
 
-# 4. 替换为演示用的固定双轴底盘，只按描述换色，不加载生成模型
-.\run-pipeline.cmd run --generator generators.chassis:create --prompt "A blue car" --no-visual
+# 4. 用本地神经网络从一句话开始，保留已验证过的种子和描述
+.\run-pipeline.cmd run --generator bricknet --prompt "A small blue car with an open cockpit, one seat, a steering wheel and exposed studs on the hood. It has four black wheels on two parallel axles." --seed 823997933 --mechanical --paint --seconds 1200
+
+# 5. 为已完成的多次任务生成离线总览，包含未通过的任务
+.\run-pipeline.cmd gallery output/pipeline --zip output/车辆演示.zip
 ~~~
 
 需要成品图时，先按[渲染说明](pipeline/rendering.md)准备独立 Blender 环境与 GLB。给上述命令追加 `--render`，决策器只为最终入选版本出高清图。已有任务可用 `render` 单独补图，想查看任意候选则用 `preview`。
@@ -46,7 +55,7 @@ flowchart TD
     D --> E[决策器 · 核对完整报告和预算]
     E -->|全部必检通过| F[按偏好排序并保存合格模型]
     F -->|已达到交付目标| P[按配置输出高清图或登记待渲染]
-    E -->|可定位的故障| G[局部试装或回滚续写]
+    E -->|可定位的故障或已授权的改色| G[局部试装、换轴或回滚续写]
     G -->|新版本| D
     E -->|允许补采样| B
     E -->|证据或预算不足| H[保留报告与未解决项]
@@ -59,12 +68,12 @@ flowchart TD
 
 | 阶段 | 状态 | 当前能力 |
 | --- | --- | --- |
-| 文字生成候选 | 本地已跑通 | BrickNet 生成序列、导出 LDraw、渲染预览 |
+| 文字生成候选 | 本地已跑通 | BrickNet 自由采样或五种车型的参数化装配，两者均导出 LDraw |
 | 静态结构 | 已实现 | 解析平铺装配、恢复完整连接图、检查连通、重复放置、穿插和可选轮数 |
 | 机械约束 | 已实现 | 检查十字轴的对齐与插入量，划分刚体，追踪锁死路径，区分车轮关节与附属铰链 |
 | 单轴运动 | 已实现 | 测量双向限位和轴向游隙，扫描 360°，区分初始穿插和转动途中受阻 |
-| 候选决策 | 已接通 | 批量验收、局部试装、回滚、补采样、版本切换与预算控制 |
-| 双轴改装 | 按需运行 | [四种卡扣轮组](pipeline/README.md#从已停止的任务尝试双轴改装)可按原任务描述换轴复验，保留原始报告 |
+| 候选决策 | 已接通 | 30 条细分诊断规则、10 类局部操作、整组换轴和主色调整，支持[回滚收益估计](decision/experience.md) |
+| 双轴改装 | 按需运行 | 按[支承与底板位置](pipeline/README.md#从已停止的任务尝试双轴改装)匹配卡扣或销轴轮组，用新版本重新验车 |
 | 生成器适配 | 已接通 | 统一首批生成、回滚和补采样调用。可用装配序列或平铺 LDraw |
 | 特殊连接 | 已覆盖几何检查 | 检查轮销卡扣、圆孔与销、轮毂自带圆柱轴的套入量及拔出路径。实际保持力仍需实测 |
 | 验证器文件接口 | v0.1 可联调 | 读取请求及相对路径模型，按需返回 15 类检查的逐项结论与证据，单列未支持的项目 |
@@ -73,7 +82,7 @@ flowchart TD
 | 第三阶段直行滚动 | 已实现简单转轴模型 | [前进距离、滑移、偏航、横移和动态倾角](experiments/phase3/README.md) |
 | 第四阶段外观验证 | 已实现四视角筛查 | [可见车身主色、图文匹配分和逐视角证据](experiments/phase4/README.md) |
 | 第五阶段验证器评估 | 已完成固定样本复测 | [50 个装配的失败归因、穿插复核、参数敏感性和接口回归](experiments/phase5/README.md) |
-| 最终模型展示 | 已接通决策器 | [标准预览、高清主图、五张正交图、可编辑场景与独立重试](pipeline/rendering.md) |
+| 最终模型展示 | 已接通决策器 | [离线三维、碰撞定位、轮组拆解、真实仿真回放、高清图和 Blender 场景](pipeline/rendering.md) |
 
 与决策器对接时可先看[验证器能力清单](verifier/能力清单.md)和 [v0.1 调用说明](verifier/README.md)。输入请求 JSON 时返回接口报告，直接输入 LDraw 时保留原始诊断格式。
 
@@ -101,14 +110,14 @@ flowchart TD
 首次克隆时一并拉取上游 BrickNet。已有本仓库的用户可在根目录执行 `git submodule update --init --recursive`。子模块固定在本地验证过的 BrickNet 0.1.1 提交 `23ddd7b`。
 
 ```bash
-git clone --recurse-submodules https://github.com/ycc018/bricknet-extend.git
+git clone --recurse-submodules --branch feature/decision https://github.com/ycc018/bricknet-extend.git
 cd bricknet-extend
 ```
 
 在项目根目录运行以下命令。建议使用 Python 3.12 和独立环境。前三阶段只需碰撞网格。外观检查另需 GLB 网格和渲染依赖，图文评分另需本地 SigLIP 2 权重。验证器无需下载生成模型。
 
 ```bash
-python -m pip install ./BrickNet networkx pyyaml pillow
+python -m pip install ./BrickNet networkx pyyaml pillow trimesh
 python -m bricknet fetch-meshes
 python -m verifier tests/models/arm-blocked.request.json -o output/verifier/report.json
 python -m verifier axis-review/round-round.ldr -o output/verifier/round-round.json
@@ -122,7 +131,7 @@ python -m unittest discover -s tests -v
 Windows 启动脚本按顺序查找根目录的 `.bricknet-env`、`.venv`、相邻的 `../BrickNet/.venv` 和系统 Python。已设置的 `BRICKNET_DATA` 优先。否则依次检查 `.bricknet-data/cvx`、`../BrickNet/weights/cvx` 和 BrickNet 的用户数据目录。要让网格跟随项目，在运行下载命令前用 PowerShell 执行 `$env:BRICKNET_DATA = "$PWD\.bricknet-data"`。
 
 - 只做机械复验时加 `--no-visual`。需要视觉时再准备 [GLB 和 SigLIP 2](experiments/phase4/README.md)。缺少网格或权重会在相应偏好项中标记证据不足。
-- 本机从文字生成还需要 CUDA、PyTorch、Transformers、PEFT、Accelerate 及 [BrickNet 的三组权重](generators/README.md)。这些文件和本机运行结果均不提交到 Git。
+- 用 BrickNet 自由生成还需要 CUDA、PyTorch、Transformers、PEFT、Accelerate 及 [BrickNet 的三组权重](generators/README.md)。这些文件和本机运行结果均不提交到 Git。
 - 仅调试旧版手动请求或导入外部报告，可用 [run-decision.cmd](decision/run.md)。单独检查装配继续使用 [run-verifier.cmd](run-verifier.cmd)。
 
 ## 渲染最终模型
@@ -140,6 +149,10 @@ Windows 启动脚本按顺序查找根目录的 `.bricknet-env`、`.venv`、相�
 ```
 
 结果在 `output/renderer/two-axles-tyres/`。主图为 `perspective.png`，可编辑场景为 `model.blend`。只需主图时使用 `--views perspective`。此步骤不改变验证报告和机械判定。
+
+## 机械改装实验
+
+[逐车回放与新批次验证](experiments/vehicle-study.md)记录修复前后通过数、缺失证据和预算。开发回归集的 50 辆车从 0 辆通过增加到 12 辆通过，另有 8 辆的通过项增加。回滚的[768 条续写记录](decision/experience.md)用于估计阶段一命中概率，不能代替整车复验。
 
 ## 第五阶段验证器评估
 

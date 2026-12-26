@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data: file:; font-src 'none'; base-uri 'none'; object-src 'none'">
+<title>四轮小车 · 验证与修复</title>
+<style>
+:root{color-scheme:light;--ink:#152b40;--muted:#53687c;--edge:#dbe4ec;--accent:#174dba;--good:#096848;--bad:#ad3624;--maybe:#945300;--paper:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7fa;color:var(--ink);font:15px/1.6 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+button,select,input{font:inherit;color:inherit}button,select{border:1px solid var(--edge);padding:7px 13px;background:var(--paper);border-radius:8px;cursor:pointer}
+button:hover,select:hover{border-color:#91a5bc}button[aria-pressed=true]{background:#e8effe;color:#164ab5;border-color:#aac4f4;font-weight:600}
+:focus-visible{outline:3px solid #3282fc;outline-offset:3px}
+[hidden]{display:none!important}
+main,.top{width:min(1240px,94vw);margin:auto}
+nav{border-bottom:1px solid var(--edge);background:var(--paper)}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:65px;gap:10px;flex-wrap:wrap;padding:10px 0}
+.brand,.links,.switch,.line,.bar,.tabs{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{font-size:19px;letter-spacing:-.4px}.brand small{color:#577086;font-weight:500;letter-spacing:0}
+.logo{background:#1e58c6;width:31px;height:23px;border-radius:4px;position:relative;margin:4px 0 0}
+.logo:before,.logo:after{content:"";position:absolute;top:-5px;background:#1e58c6;width:8px;height:5px;border-radius:2px 2px 0 0}
+.logo:before{left:5px}.logo:after{right:5px}
+.links{font-size:14px;gap:18px}
+header{padding:27px 0 20px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3vw,32px);line-height:1.35;letter-spacing:-.6px}
+h2{font-size:18px;line-height:1.5}h3{font-size:15px}
+header p{margin:9px 0 0;font-size:16px;color:#435a71;overflow-wrap:anywhere;max-width:1040px}
+small,.muted{color:var(--muted);font-size:13px}
+.line{justify-content:space-between}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(350px,1fr);gap:18px;align-items:start}
+.panel,.review{background:#fff;border:1px solid var(--edge);border-radius:15px;overflow:hidden;box-shadow:0 2px 5px #19395a04}
+.review{padding:18px 21px;margin-top:18px}
+.panel>.line{padding:16px 19px}
+.switch button{font-size:14px;padding:5px 12px}
+.stage{background:#f7f9fc;position:relative;height:clamp(345px,36vw,492px);border-block:1px solid #ebf0f5;isolation:isolate}
+.stage canvas,.stage img{width:100%;height:100%;display:block;touch-action:none;object-fit:contain}
+.stage img{background:white}
+.stage canvas{cursor:grab;position:relative;z-index:1}
+.stage canvas:active{cursor:grabbing}
+#display3d{background:radial-gradient(ellipse 35% 7% at 50% 79%,#24385120,transparent),radial-gradient(ellipse 105% 80% at 50% 5%,white,#f3f6fa)}
+.stage .tools{position:absolute;bottom:13px;left:14px;right:14px;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.tools span,.tools button{background:#ffffffeb;border:1px solid #e0e7ef;border-radius:7px;font-size:13px;padding:4px 9px}
+.tools label{display:flex;align-items:center;gap:7px;font-size:13px;background:#ffffffe8;border-radius:7px;padding:4px 10px}
+.tools input{width:112px;accent-color:var(--accent)}
+#player{background:#fffffff2;border:1px solid var(--edge);padding:6px 9px;border-radius:10px;font-size:13px;flex-wrap:nowrap}
+#player button{padding:4px 12px;white-space:nowrap}
+#player input{flex:1;min-width:50px}
+#player output{font-variant-numeric:tabular-nums;white-space:nowrap}
+#measurement{border-top:1px solid var(--edge);padding:13px 18px}
+#measurement p{color:var(--muted);font-size:13px;margin:5px 0}
+#inspect{padding:12px 18px 0}
+#inspect select{min-width:0;max-width:100%;flex:1;font-size:14px}
+#detail{font-size:13px;line-height:1.8;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}
+#detail b{margin-right:12px;display:inline-block}
+#viewScore{padding:9px 18px;background:#f2f6fc;color:#435a71;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+.partLink{padding:3px 8px;color:var(--accent);font-size:13px}
+#numbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px 12px;margin-top:8px}
+#numbers b{font-size:16px;font-variant-numeric:tabular-nums;display:block}
+#missing{position:absolute;inset:0;display:grid;place-items:center;color:#546981}
+#versions{display:flex;overflow:auto;gap:9px;padding:0 18px 18px}
+#versions button{flex:1 0 110px;text-align:left;line-height:1.5;padding:9px 11px;font-size:13px;min-height:76px}
+#versions b{font-size:14px;display:block}#versions small{font-size:12px}
+#versions .arrow{align-self:center;color:#7388a1}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border-radius:5px;padding:3px 9px}
+.PASS{color:var(--good)}.FAIL{color:var(--bad)}.UNKNOWN{color:var(--maybe)}.SKIPPED{color:#64758a}
+.badge.PASS{background:#e3f4e9}.badge.FAIL{background:#fff0eb}.badge.UNKNOWN{background:#fff2d9}.badge.SKIPPED{background:#edf1f6}
+#stats{padding:0 20px 16px;font-size:14px}.score{font-weight:700;font-size:23px;font-variant-numeric:tabular-nums}
+.gauge{margin-top:8px;display:flex;gap:4px}
+.gauge span{height:6px;border-radius:2px;flex:1;background:#dce4eb}
+.gauge .PASS{background:#229266}.gauge .FAIL{background:#db664f}.gauge .UNKNOWN{background:#e9b04f}
+#checks{padding:0 20px 12px}
+.check{display:flex;justify-content:space-between;gap:10px;line-height:1.4;padding:5px 0;font-size:14px;align-items:center;font-variant-numeric:tabular-nums}
+.group{border-top:1px solid #ebeff3;margin-top:7px;padding-top:9px;color:#5d7187;font-size:12px;letter-spacing:1px}
+.check b{font-size:13px;font-weight:600}.note{color:#586d80;font-size:13px;overflow-wrap:anywhere;padding:0 0 6px}
+#suggestions{border-top:1px solid #e8eef3;padding:13px 20px;background:#fcfdff;font-size:14px}
+#prefs{padding:13px 20px 16px;background:#f8fafc;border-top:1px solid var(--edge)}
+#prefs h3{margin:0 0 6px}
+#actions{margin:0 18px 16px;gap:14px;font-size:14px}
+.primary{font-weight:600;background:#1c51bc;color:#fff;border-radius:8px;padding:7px 13px}
+#versionTitle{font-size:15px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.versions-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;padding:13px 19px}
+#picker{flex:1;max-width:100%;font-size:14px}
+table{width:100%;border-collapse:collapse;margin:12px 0 2px;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{padding:8px 12px;text-align:left;border-bottom:1px solid #e8eef3;white-space:nowrap}
+td:first-child,th:first-child{padding-left:0}td:last-child,th:last-child{text-align:right}
+th{font-size:13px;color:#5d7084;font-weight:500}
+tbody tr:last-child td{border-bottom:0}
+.scroller{overflow:auto}
+summary{cursor:pointer;font-size:16px;font-weight:600}#usage{display:flex;flex-wrap:wrap;gap:22px;margin:10px 0}
+#usage b{font-size:20px;font-variant-numeric:tabular-nums;display:block;line-height:1.3}
+footer{padding:22px 0 36px;color:#5d7084;font-size:13px}
+#error{background:#fff0eb;color:var(--bad);padding:12px 18px;border-radius:10px;margin-bottom:16px;overflow-wrap:anywhere}
+@media(max-width:920px){.layout,.grid{grid-template-columns:1fr}.stage{height:clamp(335px,55vw,460px)}.review{margin-top:14px}.top .brand small{display:none}}
+@media(max-width:480px){.top{gap:8px}.links{font-size:13px;gap:11px}main,.top{width:94vw}.stage{height:318px}.stage .tools{left:9px;right:9px;bottom:9px}.tools span{display:none}.tools input{width:85px}header{padding:17px 4px 14px}header p{font-size:14px}.panel>.line{padding:13px}.bar{gap:7px}.grid{gap:0}#actions{gap:10px;font-size:13px}#versions{padding-inline:12px}}
+@media print{nav,.stage .tools,.switch,#picker,footer{display:none}.layout{display:block}.panel,.review{box-shadow:none;break-inside:avoid}.stage{height:330px}body{background:white}}
+</style>
+</head>
+<body>
+<nav><div class="top"><div class="brand"><span class="logo"></span><strong>BrickNet Extend</strong><small>四轮积木车实验</small></div><div class="links"><a href="README.md">实验记录</a><a href="decision.json">决策数据</a></div></div></nav>
+<main>
+<header><div class="line"><h1 id="title">四轮积木车</h1><div class="bar"><span class="muted" id="origin"></span><span id="status" class="badge"></span></div></div><p id="prompt"></p></header>
+<div id="error" hidden></div>
+<div class="layout" id="workspace">
+<section class="panel">
+<div class="line"><h2 id="versionTitle">当前模型</h2><div id="modes" class="switch"></div></div>
+<div class="stage">
+<canvas id="display3d" aria-label="三维模型。拖动旋转，滚轮缩放，方向键调整角度" tabindex="0"></canvas>
+<img id="photo" alt="小车视图" hidden>
+<div id="missing" hidden>当前模型没有可用的展示网格或图片</div>
+<div id="threeTools" class="tools"><span>拖动旋转 · 滚轮缩放</span><label>拆解<input id="explode" type="range" min="0" max="100" value="0"></label><button id="reset">复位</button></div>
+<div id="photoTools" class="tools" hidden></div>
+<div id="player" class="tools" hidden><button id="play">播放</button><input id="time" type="range" min="0" max="1000" value="0" aria-label="仿真进度"><output id="elapsed">0.00 秒</output><button id="rate" title="切换播放速度">0.25×</button></div>
+</div>
+<div id="inspect" hidden>
+<div class="bar"><label for="focusParts"><strong>零件定位</strong></label><select id="focusParts"></select></div>
+<div id="detail" aria-live="polite"></div>
+</div>
+<div id="viewScore" aria-live="polite" hidden></div>
+<div class="versions-head"><strong>候选与版本</strong><select id="picker" aria-label="切换候选"></select></div>
+<div id="versions"></div>
+<div class="bar" id="actions"></div>
+<section id="measurement" hidden><h3>静置与推行仿真</h3><div id="numbers"></div><p id="assumption"></p></section>
+</section>
+<section class="panel"><div class="line"><h2>整车验证</h2><span class="badge" id="verdict"></span></div>
+<div id="stats"></div><div id="checks"></div><div id="suggestions" hidden></div><div id="prefs"></div></section>
+</div>
+<div class="grid">
+<section class="review"><h2>本次用量</h2><div id="usage"></div><div id="gen" class="scroller"></div><small id="why"></small></section>
+<section class="review" id="bill"><details open><summary id="billTitle">零件清单</summary><div class="scroller" style="max-height:285px" id="parts"></div></details></section></div>
+<section id="gains" class="review" hidden></section>
+<footer>13 项必检以同一版本的综合报告为准。仿真采用水平地面和近似质量，图文匹配与颜色为独立偏好。拆解视图仅用于观察零件。</footer>
+</main>
+<script id="result" type="application/json">__RESULTS__</script>
+<script>
+'use strict';
+const byId = id=>document.getElementById(id);
+const r=JSON.parse(byId('result').textContent);
+const node=(tag,text='',cls='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;return e};
+const button=(text,fn)=>{const el=node('button',text);el.onclick=fn;return el};
+function link(where,title,href,cls=''){let a=node('a',title,cls);a.href=href;where.append(a)}
+function tag(where,text,cls){where.textContent=text;where.className='badge '+cls}
+const labels={PASS:'通过',FAIL:'未通过',UNKNOWN:'待确认',SKIPPED:'跳过'};
+const names={ELIGIBLE:'机械合格',FAILED:'未通过',INCOMPLETE:'证据不足'};
+const tr=(tag,values)=>{const row=node('tr');for(const cell of values)row.append(node(tag,cell));return row};
+function table(parent,cols,rows){
+  const t=node('table'),b=node('tbody'),h=node('thead');h.append(tr('th',cols));t.append(h,b);for(let vals of rows)b.append(tr('td',vals));parent.append(t);
+}
+function view3D(canvas){
+  const gl=canvas.getContext('webgl',{antialias:true,alpha:true,preserveDrawingBuffer:true});
+  if(!gl||!gl.getExtension('OES_element_index_uint'))return null;
+  function shader(type,source){
+    let s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);
+    if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;
+  }
+  const p=gl.createProgram();
+  gl.attachShader(p,shader(gl.VERTEX_SHADER,
+    'attribute vec3 a,n; uniform mat4 m,body; uniform vec3 origin,offset; uniform vec2 frame; uniform float az,el,spread; varying vec3 norm;'+
+    'vec3 eye(vec3 v){float c=cos(az),s=sin(az),t=cos(el),b=sin(el);vec3 w=vec3(c*v.x+s*v.z,v.y,-s*v.x+c*v.z);return vec3(w.x,t*w.y-b*w.z,b*w.y+t*w.z);}'+
+    'void main(){vec3 q=eye((body*m*vec4(a,1.)).xyz-origin+spread*offset);norm=eye(mat3(body)*mat3(m)*n);gl_Position=vec4(q.x*frame.x,q.y*frame.y,-q.z*frame.y*.22,1.);}'));
+  gl.attachShader(p,shader(gl.FRAGMENT_SHADER,
+    'precision mediump float;uniform vec3 paint;varying vec3 norm;void main(){vec3 u=normalize(norm);if(u.z<0.)u=-u;'+
+    'vec3 l=normalize(vec3(-.6,.85,.67));float d=max(dot(u,l),0.);float fill=max(dot(u,normalize(vec3(.95,.24,.55))),0.);'+
+    'float s=pow(max(dot(u,normalize(l+vec3(0.,0.,1.))),0.),48.);float edge=pow(1.-max(u.z,0.),3.);'+
+    'vec3 rgb=paint*(.54+.52*d+.16*fill)+vec3(.21*s+.065*edge);gl_FragColor=vec4(rgb,1.);}'));
+  gl.linkProgram(p);
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
+  gl.useProgram(p);gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);
+  const u=Object.fromEntries(['m','body','origin','offset','frame','az','el','spread','paint'].map(k=>[k,gl.getUniformLocation(p,k)]));
+  const a=gl.getAttribLocation(p,'a'),n=gl.getAttribLocation(p,'n');
+  gl.enableVertexAttribArray(a);gl.enableVertexAttribArray(n);
+  const verts=gl.createBuffer(),indices=gl.createBuffer();
+  const identity=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+  const floor=gl.createBuffer();
+  let doc=null,az=-.75,el=.43,zoom=1,drag=null,scale=1,spread=0,framePending=false;
+  let tracks=null,playing=false,progress=0,last=0,rate=.25,total=0,highlight=null;
+  const play=byId('play'),time=byId('time'),rateButton=byId('rate');
+  function pause(){playing=false;play.textContent=progress>=1?'重播':'播放'}
+  function seek(value){
+    progress=Math.max(0,Math.min(1,value));time.value=Math.round(progress*1000);
+    byId('elapsed').textContent=(progress*total).toFixed(2)+' / '+total.toFixed(2)+' 秒';
+  }
+  play.onclick=()=>{
+    if(playing){pause();return}
+    if(progress>=1)seek(0);playing=true;last=performance.now();play.textContent='暂停';schedule();
+  };
+  time.oninput=()=>{seek(+time.value/1000);pause();schedule()};
+  rateButton.onclick=()=>{rate=rate===.25?.5:rate===.5?1:.25;rateButton.textContent=rate+'×'};
+  function pose(track,t){
+    const keys=track.keys;
+    let j=1;while(j<keys.length-1&&keys[j]<t)j++;
+    const f=(t-keys[j-1])/(keys[j]-keys[j-1]);
+    const mix=(arr,s)=>Array.from({length:s},(_,i)=>arr[s*(j-1)+i]*(1-f)+arr[s*j+i]*f);
+    let q=mix(track.rotation,4),len=Math.hypot(...q),[x,y,z,w]=q.map(v=>v/len);
+    const [a,b,c]=mix(track.translation,3);
+    return [1-2*(y*y+z*z),2*(x*y+w*z),2*(x*z-w*y),0,2*(x*y-w*z),1-2*(x*x+z*z),2*(y*z+w*x),0,
+            2*(x*z+w*y),2*(y*z-w*x),1-2*(x*x+y*y),0,a,b,c,1];
+  }
+  const draw=()=>{
+    framePending=false;if(!doc||canvas.hidden||!canvas.clientWidth)return;
+    let dpr=Math.min(2,window.devicePixelRatio||1);
+    let w=Math.round(canvas.clientWidth*dpr),h=Math.round(canvas.clientHeight*dpr);
+    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+    gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    let k=zoom/(scale*(tracks?1:1+spread*.67));
+    gl.uniform1f(u.az,az);gl.uniform1f(u.el,el);gl.uniform1f(u.spread,tracks?0:spread);
+    gl.uniform2f(u.frame,k*Math.min(1,h/w),k*Math.min(1,w/h));
+    if(tracks){
+      if(playing){
+        let now=performance.now();seek(progress+rate*(now-last)/(total*1000));last=now;
+        if(progress>=1)pause();else schedule();
+      }
+      for(const track of tracks.values())track.current=pose(track,total*progress);
+      gl.uniformMatrix4fv(u.m,false,identity);gl.uniformMatrix4fv(u.body,false,identity);
+      gl.uniform3f(u.offset,0,0,0);gl.uniform3f(u.paint,.79,.83,.88);
+      gl.bindBuffer(gl.ARRAY_BUFFER,floor);gl.vertexAttribPointer(a,3,gl.FLOAT,false,0,0);
+      gl.disableVertexAttribArray(n);gl.vertexAttrib3f(n,0,1,0);gl.drawArrays(gl.LINES,0,164);
+      gl.enableVertexAttribArray(n);gl.bindBuffer(gl.ARRAY_BUFFER,verts);
+    }
+    // Render a pale context first, then draw the chosen mechanism through the bodywork.
+    const groups=highlight&&!tracks?[false,true]:[null];
+    for(const pass of groups){
+    if(pass===true)gl.clear(gl.DEPTH_BUFFER_BIT);
+    for(const nd of doc.nodes){
+      if(nd.mesh===undefined)continue;
+      const color=highlight?.get(nd.extras.index);
+      if(pass!==null&&pass!==!!color)continue;
+      gl.uniformMatrix4fv(u.body,false,tracks?tracks.get(nd.parent).current:identity);
+      gl.uniformMatrix4fv(u.m,false,nd.matrix);gl.uniform3fv(u.offset,nd.offset);
+      for(const pr of doc.meshes[nd.mesh].primitives){
+        const at=pr.attributes;
+        gl.vertexAttribPointer(a,3,gl.FLOAT,false,0,doc.accessors[at.POSITION].offset);
+        gl.vertexAttribPointer(n,3,gl.FLOAT,false,0,doc.accessors[at.NORMAL].offset);
+        const acc=doc.accessors[pr.indices];
+        gl.uniform3fv(u.paint,pass===false?[.83,.87,.92]:pass===true?color:doc.materials[pr.material].rgb);
+        gl.drawElements(gl.TRIANGLES,acc.count,gl.UNSIGNED_INT,acc.offset);
+      }
+    }
+    }
+  };
+  function schedule(){if(!framePending){framePending=true;requestAnimationFrame(draw)}}
+  function load(data,moving){
+    pause();tracks=null;highlight=null;
+    const bytes=Uint8Array.from(atob(data),x=>x.charCodeAt(0));
+    const header=new DataView(bytes.buffer).getUint32(12,true);
+    doc=JSON.parse(new TextDecoder().decode(bytes.subarray(20,20+header)));
+    const bin=bytes.subarray(28+header);
+    gl.bindBuffer(gl.ARRAY_BUFFER,verts);gl.bufferData(gl.ARRAY_BUFFER,bin,gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,indices);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,bin,gl.STATIC_DRAW);
+    for(const m of doc.materials)m.rgb=m.extras.rgb.match(/../g).map(s=>parseInt(s,16)/255);
+    for(const ac of doc.accessors)ac.offset=doc.bufferViews[ac.bufferView].byteOffset;
+    const ext=doc.extras.dimensions;
+    const origin=[0,ext[1]/2,0];
+    scale=Math.max(1e-6,.52*Math.hypot(...ext));
+    for(const nd of doc.nodes)if(nd.matrix)nd.offset=nd.matrix.slice(12,15).map((v,i)=>(v-origin[i])*(i===1?1.1:.72));
+    if(moving){
+      tracks=new Map();
+      const anim=doc.animations[0];
+      const read=(i,n)=>new Float32Array(bytes.buffer,bin.byteOffset+doc.accessors[i].offset,doc.accessors[i].count*n);
+      for(const ch of anim.channels){
+        let {node,path}=ch.target;const sample=anim.samplers[ch.sampler];
+        if(!tracks.has(node))tracks.set(node,{keys:read(sample.input,1)});
+        tracks.get(node)[path]=read(sample.output,path==='rotation'?4:3);
+        for(const c of doc.nodes[node].children)doc.nodes[c].parent=node;
+      }
+      const base=tracks.values().next().value, end=base.translation.slice(-3);
+      total=base.keys[base.keys.length-1];
+      for(let i=0;i<3;i++)origin[i]+=(base.translation[i]+end[i])*.5;
+      const dx=end[0]-base.translation[0],dz=end[2]-base.translation[2];
+      az=Math.atan2(dz,dx)+.29;el=.34;zoom=1;
+      scale=Math.max(.0001,.47*Math.hypot(...ext)+.38*Math.hypot(dx,dz));
+      const grid=[];
+      for(let i=-20;i<=20;i++){
+        grid.push(-.2,0,i/100,.2,0,i/100,i/100,0,-.2,i/100,0,.2);
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER,floor);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(grid),gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER,verts);seek(0);pause();
+    }
+    gl.uniform3fv(u.origin,origin);
+    schedule();
+  }
+  function rotate(dx,dy){az+=dx;el=Math.max(-1.54,Math.min(1.54,el+dy));schedule()}
+  canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};
+  canvas.onpointermove=e=>{if(drag){rotate((e.clientX-drag[0])*.009,(e.clientY-drag[1])*.009);drag=[e.clientX,e.clientY]}};
+  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=()=>{drag=null};
+  canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.5,Math.min(3.2,zoom*Math.exp(-e.deltaY*.001)));schedule()};
+  canvas.onkeydown=e=>{const d={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.15],ArrowDown:[0,.15]}[e.key];if(d){e.preventDefault();rotate(...d)}};
+  byId('reset').onclick=()=>{az=-.75;el=.43;zoom=1;spread=0;byId('explode').value=0;schedule()};
+  byId('explode').oninput=e=>{spread=e.target.value/90;schedule()};
+  function focus(parts){highlight=parts;schedule()}
+  new ResizeObserver(schedule).observe(canvas);return {load,schedule,pause,focus};
+}
+let viewer;try{viewer=view3D(byId('display3d'))}catch(e){console.warn(e.message)}
+let mode=null,active=null;
+function stage(model,selected){
+  viewer?.pause();
+  const c=byId('display3d'),pic=byId('photo'),bar=byId('photoTools');
+  let options=[];
+  if(model.image_path)options.push(['高清图','photo']);
+  if(viewer&&model.data)options.push(['三维模型','3d']);
+  if(viewer&&model.playable)options.push(['推行回放','roll']);
+  if(model.views?.length)options.push(['验证视图','views']);
+  mode=options.some(v=>v[1]===selected)?selected:options[0]?.[1];
+  const buttons=byId('modes');buttons.replaceChildren();bar.replaceChildren();
+  for(const [label,key] of options){
+    const b=button(label,()=>stage(model,key));b.setAttribute('aria-pressed',mode===key);buttons.append(b);
+  }
+  c.hidden=mode!=='3d'&&mode!=='roll';byId('threeTools').hidden=mode!=='3d';byId('missing').hidden=!!mode;
+  byId('player').hidden=mode!=='roll';
+  const inspect=byId('inspect');inspect.hidden=mode!=='3d'||!model.groups.length;
+  pic.hidden=mode!=='photo'&&mode!=='views';bar.hidden=mode!=='views';
+  if(!c.hidden){viewer.load(model.data,mode==='roll');viewer.schedule()}
+  if(mode==='3d')prepareInspector(model);
+  if(mode==='photo')pic.src=model.image_path;
+  const caption=byId('viewScore');caption.hidden=true;
+  if(mode==='views'){
+    const go=i=>{
+      pic.src=model.views[i];Array.from(bar.children).forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+      const view=pic.getAttribute('src').split('/').pop().split('.')[0], v=model.visual?.[view]||{};
+      caption.replaceChildren();caption.hidden=false;
+      caption.append(node('span','视角 '+(i+1)+'　'+view));
+      if(Number.isFinite(v.score)){
+        const label=Number.isFinite(v.threshold)?(v.score>=v.threshold?'PASS':'FAIL'):'';
+        caption.append(node('b','图文 '+v.score.toFixed(3),label));
+        if(label)caption.append(node('span','阈值 '+v.threshold.toFixed(2)));
+      }
+      if(Number.isFinite(v.share))caption.append(node('span','目标色占比 '+(100*v.share).toFixed(1)+'%'));
+    };
+    model.views.forEach((_,i)=>bar.append(button('视角 '+(i+1),()=>go(i))));go(0);
+  }
+}
+function prepareInspector(model){
+  const select=byId('focusParts'),detail=byId('detail');
+  select.replaceChildren(new Option('整车 · 原始配色',''));
+  const parts=new Map();
+  for(const row of model.bill)for(const id of row.ids)parts.set(id,row.part);
+  let axes=0,clashes=0;
+  model.groups.forEach((g,i)=>{
+    const title=g.kind==='axis'?'轮组 '+(++axes)+' · '+(g.shafts.length?'通轴':'独立轮位')+' · '+g.wheels.length+' 个轮毂':
+      '碰撞 '+(++clashes)+' · '+g.parts.map(id=>'#'+id+' ('+parts.get(id)+')').join(' 与 ');
+    select.append(new Option(title,String(i)));
+  });
+  select.onchange=()=>{
+    detail.replaceChildren();
+    if(!select.value){viewer.focus(null);return}
+    const colors=new Map();
+    function mark(name,ids,rgb){
+      if(!ids.length)return;
+      const item=node('b',name+' '+ids.map(i=>'#'+i).join('、'));
+      item.style.color='rgb('+rgb.map(x=>Math.round(x*188)).join(',')+')';
+      detail.append(item);for(let id of ids)colors.set(id,rgb);
+    }
+    let desc='';
+    if(select.value==='part'){
+      mark('选中零件',JSON.parse(select.selectedOptions[0].dataset.ids),[.08,.43,.98]);
+    }else{
+      const g=model.groups[+select.value];
+      if(g.kind==='collision'){
+        mark(parts.get(g.parts[0]),[g.parts[0]],[1,.22,.08]);
+        mark(parts.get(g.parts[1]),[g.parts[1]],[.04,.42,.99]);
+        if(Number.isFinite(g.depth))desc='穿透 '+(g.depth*.4).toFixed(2)+' mm';
+        if(Number.isFinite(g.tolerance))desc+='　容差 '+(g.tolerance*.4).toFixed(2)+' mm';
+      }else{
+        mark('支承',g.supports,[.42,.27,.86]);mark('轴',g.shafts,[1,.45,.03]);
+        mark('轮毂',g.wheels,[.08,.4,.97]);mark('轮胎',g.tyres,[.03,.68,.54]);
+        desc='旋转 '+(labels[g.rotation]||'未检')+'　限位 '+(labels[g.retention]||'未检');
+        if(Number.isFinite(g.play_ldu))desc+='　轴向游隙 '+(g.play_ldu*.4).toFixed(2)+' mm';
+        if(g.samples)desc+='　扫描 '+g.samples+' 次 · '+(labels[g.sweep]||'未检');
+      }
+    }
+    if(desc)detail.append(node('div',desc));
+    detail.append(node('small','透视高亮用于定位。编号与本版报告一致，从 0 开始。'));
+    viewer.focus(colors);
+  };
+  select.onchange();
+}
+function locate(model,row){
+  if(mode!=='3d')stage(model,'3d');
+  const select=byId('focusParts');
+  select.querySelector('option[value="part"]')?.remove();
+  const option=new Option('零件 '+row.part+' · 颜色 '+row.color+' · '+row.count+' 件','part');
+  option.dataset.ids=JSON.stringify(row.ids);select.append(option);select.value='part';
+  byId('inspect').hidden=false;select.onchange();
+  byId('display3d').scrollIntoView({block:'center'});
+}
+function checkRow(key,d){
+  let block=node('div'),row=node('div','','check'),status=d?.status||'SKIPPED';
+  row.append(node('span',r.checks[key]||key));
+  let value=Number.isFinite(d?.score)?d.score.toFixed(3)+' · ':Number.isFinite(d?.expected_share)?(d.expected_share*100).toFixed(1)+'% · ':'';
+  row.append(node('b',value+(d?labels[status]:'未检'),status));block.append(row);
+  if(d&&['FAIL','UNKNOWN'].includes(status))block.append(node('div',d.reason,'note'));
+  return block;
+}
+function choose(m){
+  active=m;byId('picker').value=m.cid;
+  const versions=byId('versions');versions.replaceChildren();
+  const rows=r.models.filter(o=>o.cid===m.cid);
+  let focus=null;
+  for(const x of rows){
+    let b=button('',()=>choose(x));b.setAttribute('aria-pressed',m===x);
+    b.append(node('b','v'+x.version+' · '+(x.accepted?'已入选':x.current?'当前':'历史')),node('div',x.action),
+             node('small',x.full?x.passed+'/13 项通过':'未做整车复验'));
+    versions.append(b);if(m===x)focus=b;
+  }
+  if(focus)versions.scrollLeft=focus.offsetLeft-versions.offsetLeft;
+  byId('versionTitle').textContent=m.cid+'  /  v'+m.version+'　'+m.parts+' 件积木';
+  let st=m.outcome==='ELIGIBLE'?'PASS':m.outcome==='FAILED'?'FAIL':'UNKNOWN';
+  tag(byId('verdict'),names[m.outcome]||'待检',st);
+  let stats=byId('stats'),score=node('div','','line'),g=node('div','','gauge');stats.replaceChildren();
+  score.append(node('span',m.full?'必检通过':'尚无综合报告','muted'),node('b',m.full?m.passed+' / 13':'—','score'));
+  for(let k of r.required){let t=node('span','',m.checks[k]?.status||'SKIPPED');t.title=r.checks[k];g.append(t)}
+  stats.append(score,g);
+  const checks=byId('checks');checks.replaceChildren();
+  const groups={0:'几何与装配',5:'轮组与运动',10:'重力与推行'};
+  r.required.forEach((key,i)=>{if(groups[i])checks.append(node('div',groups[i],'group'));checks.append(checkRow(key,m.checks[key]))});
+  const prefs=byId('prefs');prefs.replaceChildren(node('h3','外观偏好'));
+  let count=0;for(const k of ['body_color','appearance']){if(m.checks[k]){prefs.append(checkRow(k,m.checks[k]));count++}}
+  if(!count)prefs.append(node('div','本版本没有外观结果','muted'));
+  const see=byId('suggestions');see.hidden=!m.diagnoses.length;see.replaceChildren();
+  let rules=new Set();
+  for(const d of m.diagnoses){
+    if(rules.has(d.rule))continue;rules.add(d.rule);see.append(node('strong',d.rule+'　'+d.title),node('p',d.advice,'note'));
+  }
+  let actions=byId('actions');actions.replaceChildren();
+  link(actions,m.accepted?'下载 LDraw':'查看本版 LDraw',m.ldr,'primary');
+  if(m.glb)link(actions,'下载 GLB',m.glb);
+  if(m.roll_glb)link(actions,'推行动画 GLB',m.roll_glb);
+  if(m.parts_csv)link(actions,'零件清单 CSV',m.parts_csv);
+  const numbers=byId('numbers');numbers.replaceChildren();
+  const fact=m.physics||{};
+  for(const [key,label,unit,k] of [['distance','推行距离','mm',.4],['drift','最大横移','mm',.4],['yaw','最大偏航','°',1],['slip','最大滑移率','%',100],['clearance','底盘净空','mm',.4],['margin','支撑余量','mm',.4],['tilt','静置倾角','°',1]]){
+    if(!Number.isFinite(fact[key]))continue;
+    let cell=node('div');cell.append(node('small',label),node('b',(k*fact[key]).toFixed(2)+' '+unit));numbers.append(cell);
+  }
+  byId('measurement').hidden=!numbers.children.length;
+  byId('assumption').textContent=(fact.conditional?'本次推行假设限位可靠，仍需验证防脱。':'')+(m.playable?'回放来自本次仿真采样，地面每格 10 mm。':'');
+  if(m.image_path)link(actions,'高清原图',m.image_path);
+  if(m.scene_path)link(actions,'Blender 场景',m.scene_path);
+  if(m.report)link(actions,'验证报告',m.report);
+  const comparison=r.pages.find(x=>x==='compare-'+m.cid+'.html');
+  if(comparison)link(actions,'试装对照',comparison);
+  byId('billTitle').textContent='零件清单 · '+m.bill.length+' 种型号与颜色';
+  const parts=byId('parts');parts.replaceChildren();table(parts,['LDraw 编号','颜色编号','数量'],m.bill.map(x=>[x.part,x.color,x.count]));
+  if(viewer&&m.data){
+    parts.querySelector('thead tr').append(node('th','查看'));
+    parts.querySelectorAll('tbody tr').forEach((row,i)=>{
+      const cell=node('td'),b=button('定位',()=>locate(m,m.bill[i]));b.className='partLink';
+      b.setAttribute('aria-label','定位 '+m.bill[i].part+' 颜色 '+m.bill[i].color);cell.append(b);row.append(cell);
+    });
+  }
+  stage(m,mode);
+}
+byId('origin').textContent=r.source;byId('prompt').textContent=r.prompt;byId('why').textContent=r.reason;
+byId('title').textContent=r.accepted?'已选出 '+r.accepted+' 辆四轮车':r.status==='WAITING'?'等待验证报告':'本次没有选出合格车';
+tag(byId('status'),r.status==='DELIVERED'?'已交付':r.reason,r.status==='DELIVERED'?'PASS':'UNKNOWN');
+if(r.error){byId('error').textContent=r.error;byId('error').hidden=false}
+byId('workspace').hidden=!r.models.length;byId('bill').hidden=!r.models.length;
+let picker=byId('picker');
+for(let x of r.models.filter(v=>v.current)){
+  const name=x.cid+'　'+(x.accepted?'已入选':names[x.outcome]||'待检')+(x.full?'　'+x.passed+'/13':'');
+  picker.append(new Option(name,x.cid));
+}
+picker.onchange=()=>choose(r.models.find(m=>m.cid===picker.value&&m.current));
+if(r.models.length)choose(r.models.find(x=>x.accepted)||r.models.find(x=>x.current)||r.models[0]);
+const u=r.usage;
+for(let [a,b] of [['候选',r.count],['综合报告',r.models.filter(m=>m.full).length],['试装',u.trials],['回滚',u.rollbacks],['生成 token',u.tokens],['耗时',Math.round(u.seconds)+' 秒']]){
+  let box=node('div');box.append(node('b',b),node('small',a));byId('usage').append(box);
+}
+if(r.trace.length)table(byId('gen'),['动作','种子','保留件数','预计 token','实际 token','结果'],r.trace.map(x=>[
+  ({GENERATE:'首批',RESAMPLE:'补采样',ROLLBACK:'回滚'})[x.action],x.seed,x.keep??'—',x.estimated??'—',x.tokens??'—',
+  x.error==='NO_EOS'?'达到上限，序列未完成 (NO_EOS)':x.error||((x.cid||'')+' v'+x.version+
+    (x.design?.wheelbase_ldu?' · 轴距 '+x.design.wheelbase_ldu+' LDU':''))]));
+for(let t of r.trace.filter(x=>x.estimates.length)){
+  const section=byId('gains');section.hidden=false;
+  section.append(node('h2','回滚选点 · '+t.seed),node('small','P 来自其他车辆的阶段一修复记录。成本按当前序列估计。'));
+  const box=node('div','','scroller');section.append(box);
+  table(box,['保留件数','从此处续写','参考车','命中 / 尝试','P','预计 token','每千 token 收益'],t.estimates.map(x=>[
+    x.keep+(t.keep===x.keep?' ✓':''),({tyre:'轮胎',rim:'轮毂',guard:'挡泥板',mount:'轮架',body:'车身',base:'底板'})[x.scope]||'未分类',
+    x.cars,x.hits+' / '+x.attempts,x.probability===null?'样本不足':(100*x.probability).toFixed(1)+'%',x.cost,x.per_1000?.toFixed(3)??'—']));
+}
+</script>
+</body></html>

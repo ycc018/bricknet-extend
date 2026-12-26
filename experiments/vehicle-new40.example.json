@@ -1,0 +1,1275 @@
+{
+  "manifest": {
+    "version": 1,
+    "generated": 40,
+    "batch_size": 4,
+    "params": {
+      "temperature": 0.8,
+      "top_k": 20,
+      "top_p": 0.95
+    },
+    "trials": 5,
+    "prompts": [
+      "A compact blue car with a flat hood and a white roof on four black tires.",
+      "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
+      "A red two-seat go-kart with a steering wheel and four rubber tires.",
+      "A simple green four-wheeled vehicle with two axles and a sloped windshield.",
+      "A low orange racing car with a small rear wing and four black wheels."
+    ],
+    "seeds": [
+      971001,
+      971002,
+      971003,
+      971004,
+      971005,
+      971006,
+      971007,
+      971008,
+      971009,
+      971010
+    ],
+    "cap": 4096,
+    "new_tokens": 35294,
+    "weights": "89ecb22f510817aa2acdaea0aac48c29f81fe2b7c5c8192c2b69fbe70ecea72c",
+    "archive_sha256": "1b3421938775f19ff786d11cc602ba8fa331e09e7902c122c302a1e4fc7cd4a5",
+    "code": "e99e5ff51717a1d19eb2ab5e80c532343d769fb3b2f0c8f3035acc1dcd0f8b17",
+    "evaluation": "69ac2cef7717bf2a3cbc8f67fc53158d27f46a23469fddfe7f1b0d65c23ed4ef"
+  },
+  "summary": {
+    "n": 37,
+    "original_passed_items": 212,
+    "final_passed_items": 232,
+    "original_pass": 0,
+    "final_pass": 2,
+    "attempted": 12,
+    "improved": 11,
+    "regressed": 0,
+    "reports": 50,
+    "reverts": 1,
+    "operations": {
+      "DEDUPLICATE": 11,
+      "REFIT_AXLES": 2
+    },
+    "unresolved": {
+      "static_collision": 32,
+      "wheel_count": 16,
+      "sweep": 28,
+      "retention": 35,
+      "stability": 33,
+      "ground_contact": 35,
+      "straight_roll": 35,
+      "alignment": 11,
+      "mount": 11,
+      "rotation": 11,
+      "duplicate": 2
+    },
+    "total_attempts": 40,
+    "decode_errors": {
+      "INVALID_SEQUENCE": 3
+    }
+  },
+  "cases": [
+    {
+      "id": "01",
+      "source_sha256": "b8cd8a5e3d8c1fe6f731131df11ad8e3f4cd4fadd1569909a64b7375314df0ae",
+      "final_sha256": "80142b836e61afb610cfdc6d4900c4285a57681dfc292a0ee1174a235aee63a2",
+      "original_checks": 5,
+      "final_checks": 6,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 2,
+      "operations": [
+        "DEDUPLICATE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [
+        "static_collision",
+        "wheel_count",
+        "sweep",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A3",
+        "A4d",
+        "A4f",
+        "B1"
+      ],
+      "seed": 971001,
+      "slot": 0,
+      "tokens": 414,
+      "prompt": "A compact blue car with a flat hood and a white roof on four black tires."
+    },
+    {
+      "id": "02",
+      "source_sha256": "d54e6006b949d54a6521994e28df4995c6c4c94c4a9ffb2abfcb8c9644b5f64c",
+      "final_sha256": "1b495420c8b718c06a5d70765740857e6911de39107e408ec4dcb5ad6de21b86",
+      "original_checks": 2,
+      "final_checks": 3,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 2,
+      "operations": [
+        "DEDUPLICATE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [
+        "static_collision",
+        "wheel_count",
+        "alignment",
+        "mount",
+        "rotation",
+        "retention",
+        "sweep",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A3",
+        "A4d",
+        "B1"
+      ],
+      "seed": 971001,
+      "slot": 1,
+      "tokens": 1133,
+      "prompt": "A compact blue car with a flat hood and a white roof on four black tires."
+    },
+    {
+      "id": "03",
+      "source_sha256": "9d61468cb31b4a34aacba4ab6b79c3a88df13405c2edb3fd2884d9fc65669823",
+      "final_sha256": "c6b0f2e9515927faaf8345a853ddd8865662e5283df158c63be5555294a09dc3",
+      "original_checks": 6,
+      "final_checks": 7,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 2,
+      "operations": [
+        "DEDUPLICATE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [
+        "static_collision",
+        "sweep",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A3",
+        "A4c",
+        "A4d",
+        "A4f"
+      ],
+      "seed": 971001,
+      "slot": 2,
+      "tokens": 1543,
+      "prompt": "A compact blue car with a flat hood and a white roof on four black tires."
+    },
+    {
+      "id": "04",
+      "source_sha256": "b42303c4c4dfe11152aa63c740453f30dd0d630dc4c703355f2e5a0b8b8e8c0e",
+      "final_sha256": "1c6427ce3d4946d3bfc542c1177e6a231ad97b97d86281c71eeb90712f4c6008",
+      "original_checks": 6,
+      "final_checks": 7,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 2,
+      "operations": [
+        "DEDUPLICATE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [
+        "static_collision",
+        "sweep",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A3",
+        "A4c",
+        "A4d",
+        "A4f"
+      ],
+      "seed": 971001,
+      "slot": 3,
+      "tokens": 1846,
+      "prompt": "A compact blue car with a flat hood and a white roof on four black tires."
+    },
+    {
+      "id": "05",
+      "source_sha256": "699079d21c0836791f998f5c13f39cfc7b44c401ebf3ae70e55d56d8d26b5330",
+      "final_sha256": "ba53786e30a66c1059232724ff71afc20781f171468b5108739b33d38da7b037",
+      "original_checks": 2,
+      "final_checks": 4,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 2,
+      "operations": [
+        "DEDUPLICATE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [
+        "static_collision",
+        "alignment",
+        "mount",
+        "rotation",
+        "retention",
+        "sweep",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A3",
+        "A4a",
+        "A4c",
+        "A4d",
+        "B1"
+      ],
+      "seed": 971002,
+      "slot": 0,
+      "tokens": 914,
+      "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels."
+    },
+    {
+      "id": "06",
+      "source_sha256": "0e3a9dadf711eccd06f151d06c9d22dcdd2e9442da7649533a43495c64975bb3",
+      "final_sha256": "0e3a9dadf711eccd06f151d06c9d22dcdd2e9442da7649533a43495c64975bb3",
+      "original_checks": 3,
+      "final_checks": 3,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "wheel_count",
+        "alignment",
+        "mount",
+        "rotation",
+        "retention",
+        "sweep",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4d",
+        "A4f",
+        "B1"
+      ],
+      "seed": 971002,
+      "slot": 1,
+      "tokens": 1025,
+      "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels."
+    },
+    {
+      "id": "07",
+      "source_sha256": "1f343e3995c6ef05486156aa9bf9434f6adc5323cf917fff45ee42798fc98ac2",
+      "final_sha256": "1f343e3995c6ef05486156aa9bf9434f6adc5323cf917fff45ee42798fc98ac2",
+      "original_checks": 3,
+      "final_checks": 3,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "wheel_count",
+        "alignment",
+        "mount",
+        "rotation",
+        "retention",
+        "sweep",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4d",
+        "A4f",
+        "B1"
+      ],
+      "seed": 971002,
+      "slot": 2,
+      "tokens": 611,
+      "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels."
+    },
+    {
+      "id": "08",
+      "source_sha256": "ea9f037ffd7d993a7d6c9bafee1d194a0cb7e8bfcdc1d0adb501800f9bf6a948",
+      "final_sha256": "f14e0e42d108276f3c09e45b7723acec1409db94350073edcf40ecf9da17ca26",
+      "original_checks": 12,
+      "final_checks": 13,
+      "original": "INCOMPLETE",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 2,
+      "operations": [
+        "REFIT_AXLES"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [],
+      "diagnoses": [],
+      "seed": 971002,
+      "slot": 3,
+      "tokens": 663,
+      "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels."
+    },
+    {
+      "id": "09",
+      "source_sha256": "467ebf323a024c275dffdfad4212994be47688ff6fada5db7d1ad4af248d8860",
+      "final_sha256": "467ebf323a024c275dffdfad4212994be47688ff6fada5db7d1ad4af248d8860",
+      "original_checks": 7,
+      "final_checks": 7,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "sweep",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4d",
+        "A4f"
+      ],
+      "seed": 971003,
+      "slot": 0,
+      "tokens": 685,
+      "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires."
+    },
+    {
+      "id": "10",
+      "source_sha256": "16f06c6b2364167c877ab6c998a705669287ed2831ee5bb95092e19b79efd438",
+      "final_sha256": "16f06c6b2364167c877ab6c998a705669287ed2831ee5bb95092e19b79efd438",
+      "original_checks": 7,
+      "final_checks": 7,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "wheel_count",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4d",
+        "B1"
+      ],
+      "seed": 971003,
+      "slot": 1,
+      "tokens": 401,
+      "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires."
+    },
+    {
+      "id": "11",
+      "source_sha256": "8cc2969df05eebc66fbc46b604a99970f898afbaa55ad259fc1a13e86fe66581",
+      "final_sha256": "8cc2969df05eebc66fbc46b604a99970f898afbaa55ad259fc1a13e86fe66581",
+      "original_checks": 3,
+      "final_checks": 3,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "wheel_count",
+        "alignment",
+        "mount",
+        "rotation",
+        "retention",
+        "sweep",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4d",
+        "B1"
+      ],
+      "seed": 971003,
+      "slot": 2,
+      "tokens": 976,
+      "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires."
+    },
+    {
+      "id": "12",
+      "source_sha256": "68eba8238e9a0adb4a2616d8ce4d1c96a16e04bbe0350556a9c2bfc8e2952ffa",
+      "final_sha256": "68eba8238e9a0adb4a2616d8ce4d1c96a16e04bbe0350556a9c2bfc8e2952ffa",
+      "original_checks": 3,
+      "final_checks": 3,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "wheel_count",
+        "alignment",
+        "mount",
+        "rotation",
+        "retention",
+        "sweep",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4d",
+        "B1"
+      ],
+      "seed": 971003,
+      "slot": 3,
+      "tokens": 457,
+      "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires."
+    },
+    {
+      "id": "13",
+      "source_sha256": "4f9e1645c25a958946d8f79316bd231afed5286764a7cacfe0ea9aa033954c2a",
+      "final_sha256": "4f9e1645c25a958946d8f79316bd231afed5286764a7cacfe0ea9aa033954c2a",
+      "original_checks": 8,
+      "final_checks": 8,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4d"
+      ],
+      "seed": 971004,
+      "slot": 0,
+      "tokens": 347,
+      "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield."
+    },
+    {
+      "id": "15",
+      "source_sha256": "577a46f3357f206c454d7eb2d0299414acb12e4723d89f4cc1f084aafdd7ac7c",
+      "final_sha256": "577a46f3357f206c454d7eb2d0299414acb12e4723d89f4cc1f084aafdd7ac7c",
+      "original_checks": 5,
+      "final_checks": 5,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "wheel_count",
+        "alignment",
+        "mount",
+        "rotation",
+        "retention",
+        "sweep",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "B1"
+      ],
+      "seed": 971004,
+      "slot": 2,
+      "tokens": 2094,
+      "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield."
+    },
+    {
+      "id": "16",
+      "source_sha256": "1a99f63909d5862340e6da748c27928059f075af240965db880675e28d81fbc2",
+      "final_sha256": "1a99f63909d5862340e6da748c27928059f075af240965db880675e28d81fbc2",
+      "original_checks": 7,
+      "final_checks": 7,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "sweep",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4a",
+        "A4d"
+      ],
+      "seed": 971004,
+      "slot": 3,
+      "tokens": 457,
+      "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield."
+    },
+    {
+      "id": "17",
+      "source_sha256": "555ad8629921bc01aa54df1b94a0f3ee139ffe5b89ad1fe3270396e9cbb4aa82",
+      "final_sha256": "c62cc7bfd536c15ba6a3257d495c008ac5e4b19dca22c98bf454c538ea2160c1",
+      "original_checks": 6,
+      "final_checks": 7,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 2,
+      "operations": [
+        "DEDUPLICATE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [
+        "static_collision",
+        "sweep",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A3",
+        "A4c",
+        "A4d",
+        "A4f"
+      ],
+      "seed": 971005,
+      "slot": 0,
+      "tokens": 1451,
+      "prompt": "A low orange racing car with a small rear wing and four black wheels."
+    },
+    {
+      "id": "18",
+      "source_sha256": "434e38a16fc21e616d0749e29cfb9ebca48051e012d44df56e35e28d5deca2fb",
+      "final_sha256": "434e38a16fc21e616d0749e29cfb9ebca48051e012d44df56e35e28d5deca2fb",
+      "original_checks": 7,
+      "final_checks": 7,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "sweep",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4b",
+        "A4c",
+        "A4d"
+      ],
+      "seed": 971005,
+      "slot": 1,
+      "tokens": 1111,
+      "prompt": "A low orange racing car with a small rear wing and four black wheels."
+    },
+    {
+      "id": "20",
+      "source_sha256": "df8d0fb31dfbf7b728635ad93d4417b20236564006504b223c8fb7e170d19ff6",
+      "final_sha256": "df8d0fb31dfbf7b728635ad93d4417b20236564006504b223c8fb7e170d19ff6",
+      "original_checks": 8,
+      "final_checks": 8,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4d"
+      ],
+      "seed": 971005,
+      "slot": 3,
+      "tokens": 569,
+      "prompt": "A low orange racing car with a small rear wing and four black wheels."
+    },
+    {
+      "id": "21",
+      "source_sha256": "024cc4fd55b3514b764e5a73b501b70554c1c13585424459afb137a23ebd1cfc",
+      "final_sha256": "024cc4fd55b3514b764e5a73b501b70554c1c13585424459afb137a23ebd1cfc",
+      "original_checks": 7,
+      "final_checks": 7,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "duplicate",
+        "static_collision",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A3",
+        "A4c",
+        "A4d"
+      ],
+      "seed": 971006,
+      "slot": 0,
+      "tokens": 747,
+      "prompt": "A compact blue car with a flat hood and a white roof on four black tires."
+    },
+    {
+      "id": "22",
+      "source_sha256": "3ff51d20db977659f32415eba12f867a3d49f89eab2f9e2ec384a624ba0d18b7",
+      "final_sha256": "3ff51d20db977659f32415eba12f867a3d49f89eab2f9e2ec384a624ba0d18b7",
+      "original_checks": 7,
+      "final_checks": 7,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "sweep",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4d",
+        "A4f"
+      ],
+      "seed": 971006,
+      "slot": 1,
+      "tokens": 1077,
+      "prompt": "A compact blue car with a flat hood and a white roof on four black tires."
+    },
+    {
+      "id": "23",
+      "source_sha256": "00871c81d19d3b8b27c88f323984981c46ef46e71d6019132c7ad72a5039c9c2",
+      "final_sha256": "00871c81d19d3b8b27c88f323984981c46ef46e71d6019132c7ad72a5039c9c2",
+      "original_checks": 6,
+      "final_checks": 6,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "wheel_count",
+        "sweep",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4d",
+        "A4f",
+        "B1"
+      ],
+      "seed": 971006,
+      "slot": 2,
+      "tokens": 1953,
+      "prompt": "A compact blue car with a flat hood and a white roof on four black tires."
+    },
+    {
+      "id": "24",
+      "source_sha256": "97eaef0a688573f41361de7d72fc5dbdf7e3c5df832771add3fb99f79f1e76b2",
+      "final_sha256": "97eaef0a688573f41361de7d72fc5dbdf7e3c5df832771add3fb99f79f1e76b2",
+      "original_checks": 7,
+      "final_checks": 7,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [
+        "DEDUPLICATE"
+      ],
+      "reverts": 1,
+      "reports": 2,
+      "unresolved": [
+        "duplicate",
+        "static_collision",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A3",
+        "A4a",
+        "A4d"
+      ],
+      "seed": 971006,
+      "slot": 3,
+      "tokens": 923,
+      "prompt": "A compact blue car with a flat hood and a white roof on four black tires."
+    },
+    {
+      "id": "25",
+      "source_sha256": "8c88199346513b2082213ff5f755786f5cf476970dd5fe8aa1535f22c805250a",
+      "final_sha256": "e5dec03d829e2c3f9544e21cada8f4f7ca66db1ec269d5f81e071b1c717b5544",
+      "original_checks": 6,
+      "final_checks": 7,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 2,
+      "operations": [
+        "DEDUPLICATE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [
+        "static_collision",
+        "sweep",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A3",
+        "A4d",
+        "A4f"
+      ],
+      "seed": 971007,
+      "slot": 0,
+      "tokens": 853,
+      "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels."
+    },
+    {
+      "id": "26",
+      "source_sha256": "9562b1291b08852ba069a58eee0bfaf0ebe0178bd13fc56e5ad284cce6c2444c",
+      "final_sha256": "9562b1291b08852ba069a58eee0bfaf0ebe0178bd13fc56e5ad284cce6c2444c",
+      "original_checks": 5,
+      "final_checks": 5,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "wheel_count",
+        "alignment",
+        "mount",
+        "rotation",
+        "retention",
+        "sweep",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "B1"
+      ],
+      "seed": 971007,
+      "slot": 1,
+      "tokens": 155,
+      "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels."
+    },
+    {
+      "id": "27",
+      "source_sha256": "096491ce17ddeda5b4babfedd4f2437b8b4ea542b706dc3889d2ff97254f95d2",
+      "final_sha256": "e0a781eaa3108eef1b9b741074c91ed851cbcb02a5894dc63c9807bddcfbba6e",
+      "original_checks": 4,
+      "final_checks": 13,
+      "original": "FAILED",
+      "final": "ELIGIBLE",
+      "status": "DELIVERED",
+      "version": 3,
+      "operations": [
+        "DEDUPLICATE",
+        "REFIT_AXLES"
+      ],
+      "reverts": 0,
+      "reports": 3,
+      "unresolved": [],
+      "diagnoses": [
+        "A4d"
+      ],
+      "seed": 971007,
+      "slot": 2,
+      "tokens": 534,
+      "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels."
+    },
+    {
+      "id": "28",
+      "source_sha256": "9797d7dd448af3d167ef343ea343da5d73cb5d2ce7416916fa62d68954184fc7",
+      "final_sha256": "9797d7dd448af3d167ef343ea343da5d73cb5d2ce7416916fa62d68954184fc7",
+      "original_checks": 4,
+      "final_checks": 4,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "alignment",
+        "mount",
+        "rotation",
+        "retention",
+        "sweep",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4d"
+      ],
+      "seed": 971007,
+      "slot": 3,
+      "tokens": 409,
+      "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels."
+    },
+    {
+      "id": "29",
+      "source_sha256": "4dfb4e40ba2accecd6ee6109828e5ab2e6b4f1771bcee41605eccb0fd4ca243e",
+      "final_sha256": "4dfb4e40ba2accecd6ee6109828e5ab2e6b4f1771bcee41605eccb0fd4ca243e",
+      "original_checks": 3,
+      "final_checks": 3,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "wheel_count",
+        "alignment",
+        "mount",
+        "rotation",
+        "retention",
+        "sweep",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4d",
+        "B1"
+      ],
+      "seed": 971008,
+      "slot": 0,
+      "tokens": 290,
+      "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires."
+    },
+    {
+      "id": "30",
+      "source_sha256": "4a4b57d8c58570f04d1715b6965f93112708846bb4321594238ff38cae1194e6",
+      "final_sha256": "4a4b57d8c58570f04d1715b6965f93112708846bb4321594238ff38cae1194e6",
+      "original_checks": 3,
+      "final_checks": 3,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "wheel_count",
+        "alignment",
+        "mount",
+        "rotation",
+        "retention",
+        "sweep",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4d",
+        "B1"
+      ],
+      "seed": 971008,
+      "slot": 1,
+      "tokens": 282,
+      "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires."
+    },
+    {
+      "id": "31",
+      "source_sha256": "ac702497c46cc2f86460c5136ee27fa4429954cab000617a132367aa1aedd1d6",
+      "final_sha256": "ac702497c46cc2f86460c5136ee27fa4429954cab000617a132367aa1aedd1d6",
+      "original_checks": 7,
+      "final_checks": 7,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "sweep",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4b",
+        "A4c",
+        "A4d",
+        "A4f"
+      ],
+      "seed": 971008,
+      "slot": 2,
+      "tokens": 1436,
+      "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires."
+    },
+    {
+      "id": "32",
+      "source_sha256": "d6a538f8d1bbf2232a4050a1e745c0007af97cf0dde384ab10d7caec8c406b7e",
+      "final_sha256": "d6a538f8d1bbf2232a4050a1e745c0007af97cf0dde384ab10d7caec8c406b7e",
+      "original_checks": 7,
+      "final_checks": 7,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "sweep",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4f"
+      ],
+      "seed": 971008,
+      "slot": 3,
+      "tokens": 687,
+      "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires."
+    },
+    {
+      "id": "33",
+      "source_sha256": "34fb83146abe747f760b032e77caa9df6192a4adcb735ca4d94ab41de317afd6",
+      "final_sha256": "cf57923856d39c92ef81bc79b1c194ca4b85abee766fa3635b9c74604ebf0e60",
+      "original_checks": 5,
+      "final_checks": 6,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 2,
+      "operations": [
+        "DEDUPLICATE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [
+        "static_collision",
+        "wheel_count",
+        "sweep",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A3",
+        "A4d",
+        "A4f",
+        "B1"
+      ],
+      "seed": 971009,
+      "slot": 0,
+      "tokens": 385,
+      "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield."
+    },
+    {
+      "id": "34",
+      "source_sha256": "628b0aa9d015038d9106783e372599d65042aa642258869c25666276a4da41d6",
+      "final_sha256": "628b0aa9d015038d9106783e372599d65042aa642258869c25666276a4da41d6",
+      "original_checks": 8,
+      "final_checks": 8,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "wheel_count",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "B1"
+      ],
+      "seed": 971009,
+      "slot": 1,
+      "tokens": 307,
+      "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield."
+    },
+    {
+      "id": "36",
+      "source_sha256": "af42c749c40076f31de8353b2909d7e75b9286d40c48a9bd26a2227bb8d5afce",
+      "final_sha256": "af42c749c40076f31de8353b2909d7e75b9286d40c48a9bd26a2227bb8d5afce",
+      "original_checks": 7,
+      "final_checks": 7,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "wheel_count",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4d",
+        "B1"
+      ],
+      "seed": 971009,
+      "slot": 3,
+      "tokens": 728,
+      "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield."
+    },
+    {
+      "id": "37",
+      "source_sha256": "72dde5ac9dbbe723092e768eb9e86cf1bfe46437b9ce33c801cbd568acd2fa58",
+      "final_sha256": "011e2bc465f7946075801558f413ac5338ce8759542bd4616307859ef3d2243a",
+      "original_checks": 6,
+      "final_checks": 7,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 2,
+      "operations": [
+        "DEDUPLICATE"
+      ],
+      "reverts": 0,
+      "reports": 2,
+      "unresolved": [
+        "static_collision",
+        "sweep",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A3",
+        "A4d",
+        "A4f"
+      ],
+      "seed": 971010,
+      "slot": 0,
+      "tokens": 933,
+      "prompt": "A low orange racing car with a small rear wing and four black wheels."
+    },
+    {
+      "id": "38",
+      "source_sha256": "df952b72c13dc3e8f6825a55ec9be75a199f418833f4d694841f8fb06fbca245",
+      "final_sha256": "df952b72c13dc3e8f6825a55ec9be75a199f418833f4d694841f8fb06fbca245",
+      "original_checks": 6,
+      "final_checks": 6,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "wheel_count",
+        "sweep",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4a",
+        "A4d",
+        "A4e",
+        "A4f",
+        "B1"
+      ],
+      "seed": 971010,
+      "slot": 1,
+      "tokens": 1304,
+      "prompt": "A low orange racing car with a small rear wing and four black wheels."
+    },
+    {
+      "id": "39",
+      "source_sha256": "ca04b419e103741eeb8a777863d6c3121fb2370c2cab85935abb08ef97840c7c",
+      "final_sha256": "ca04b419e103741eeb8a777863d6c3121fb2370c2cab85935abb08ef97840c7c",
+      "original_checks": 7,
+      "final_checks": 7,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "sweep",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4d",
+        "A4f"
+      ],
+      "seed": 971010,
+      "slot": 2,
+      "tokens": 1090,
+      "prompt": "A low orange racing car with a small rear wing and four black wheels."
+    },
+    {
+      "id": "40",
+      "source_sha256": "913c68822a78ef2e995a216d35c68b2d3c30d05b7f2ca07adf0905d576e95a91",
+      "final_sha256": "913c68822a78ef2e995a216d35c68b2d3c30d05b7f2ca07adf0905d576e95a91",
+      "original_checks": 7,
+      "final_checks": 7,
+      "original": "FAILED",
+      "final": "FAILED",
+      "status": "STOPPED",
+      "version": 1,
+      "operations": [],
+      "reverts": 0,
+      "reports": 1,
+      "unresolved": [
+        "static_collision",
+        "sweep",
+        "retention",
+        "stability",
+        "ground_contact",
+        "straight_roll"
+      ],
+      "diagnoses": [
+        "A4d",
+        "A4f"
+      ],
+      "seed": 971010,
+      "slot": 3,
+      "tokens": 1739,
+      "prompt": "A low orange racing car with a small rear wing and four black wheels."
+    }
+  ],
+  "skipped": [
+    {
+      "id": "14",
+      "seed": 971004,
+      "slot": 1,
+      "tokens": 963,
+      "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield.",
+      "error": "INVALID_SEQUENCE"
+    },
+    {
+      "id": "19",
+      "seed": 971005,
+      "slot": 2,
+      "tokens": 1521,
+      "prompt": "A low orange racing car with a small rear wing and four black wheels.",
+      "error": "INVALID_SEQUENCE"
+    },
+    {
+      "id": "35",
+      "seed": 971009,
+      "slot": 2,
+      "tokens": 281,
+      "prompt": "A simple green four-wheeled vehicle with two axles and a sloped windshield.",
+      "error": "INVALID_SEQUENCE"
+    }
+  ]
+}

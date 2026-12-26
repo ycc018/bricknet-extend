@@ -24,6 +24,9 @@ def parser(integrated=True):
         description="四轮车生成、验证与修复" if integrated else "BrickNet 四轮车决策器"
     )
     commands = root.add_subparsers(dest="command", required=True)
+    if integrated:
+        from .doctor import arguments
+        arguments(commands.add_parser("doctor", help="离线检查依赖、模型路径和可用功能"))
     run = commands.add_parser("run", help="新建任务并处理一批生成结果")
     run.add_argument("paths", nargs="*", type=Path, help="一个或多个 .path / .ldr / .jsonl")
     run.add_argument("--out", type=Path, help="新建的任务目录")
@@ -34,7 +37,7 @@ def parser(integrated=True):
     run.set_defaults(integrated=integrated, external_first=integrated)
     if integrated:
         run.add_argument("--count", type=int, dest="initial", help="首批采样次数，只有描述时默认 1 次")
-        run.add_argument("--generator", metavar="NAME", help="bricknet 或可信的 Python 模块名:工厂函数")
+        run.add_argument("--generator", metavar="NAME", help="bricknet、builder 或可信的 Python 模块名:工厂函数")
         run.add_argument("--body-color", help="车身主色偏好，覆盖从描述中识别的颜色")
         run.add_argument("--min-score", type=float, help="图文匹配参考阈值，默认 0.5")
         run.add_argument("--no-visual", action="store_true", help="仅运行 13 项必检")
@@ -50,6 +53,8 @@ def parser(integrated=True):
     run.add_argument("--resamples", type=int, default=0, help="允许整车补采样的次数")
     run.add_argument("--seed", type=int, default=7201)
     run.add_argument("--objective", choices=("per_token", "one_try"), default="per_token")
+    run.add_argument("--mechanical", action="store_true", help="允许新建机械改装版本并整车复验，保留原车")
+    run.add_argument("--paint", action="store_true", help="允许按指定主色给可识别车身件换色，复验后选优")
     run.add_argument("--keep-tyres", action="store_true", help="保持轮胎型号")
     run.add_argument("--min-studs", action="store_true", help="禁止减少任一支座原有凸点连接数")
     run.add_argument("--protected", type=int, nargs="+", default=[], help="不得随子树移动的原车零件号")
@@ -62,11 +67,16 @@ def parser(integrated=True):
     resume.add_argument("--weights", type=Path)
     resume.add_argument("--generator", help="继续调用自定义生成器时需再次明确指定")
     resume.add_argument("--compare", action="store_true", help="从已保存的候选重建三维对照页")
+    page = commands.add_parser("report", help="从已保存的任务重建离线结果页和入选车辆的 GLB")
+    page.add_argument("folder", type=Path)
+    gallery = commands.add_parser("gallery", help="为目录下所有任务创建离线总览，保留未通过的任务")
+    gallery.add_argument("folder", type=Path)
+    gallery.add_argument("--zip", dest="archive", type=Path, help="同时导出一个新的离线展示压缩包")
     review = commands.add_parser("review", help="从已结束的任务更新待实物验证名单，不调用生成器或重检")
     review.add_argument("folder", type=Path)
     refit = None
     if integrated:
-        refit = commands.add_parser("refit", help="保留车身，给适配的卡扣轮换双轴，在新任务中整车复验")
+        refit = commands.add_parser("refit", help="保留车身，给适配的卡扣轮或销轴轮换双轴，在新任务中整车复验")
         refit.add_argument("folder", type=Path)
         refit.add_argument("--out", type=Path, help="独立的改装复验目录")
         refit.set_defaults(compare=False)
@@ -116,11 +126,20 @@ def _bind(engine, spec, weights):
     prior = engine.state.get("generator")
     if prior:
         require(
-            spec == prior["name"] or spec is None and prior["name"] == "bricknet",
+            spec == prior["name"] or spec is None and prior["name"] in ("bricknet", "builder"),
             "继续任务需用 --generator 明确指定原生成器",
         )
-    name = spec or "bricknet"
+    name = spec or (prior["name"] if prior else "bricknet")
     sampler = resolve(name, weights)
+    if name == "builder":
+        from generators.builder import Builder, describe
+        from requirements_parser import PALETTE
+
+        describe(engine.pool.state["prompt"])
+        color = (engine.pool.state.get("preferences") or {}).get("body_color", {}).get("value")
+        sampler = Builder(color=color)
+        require(not color or sampler.color in PALETTE, "结构化生成仅支持红、黄、蓝、绿、黑、白、灰、橙")
+        require(limits.initial + limits.resamples <= 2, "结构化生成支持长、短两种轴距，首批与补采样总数不能超过 2")
     if limits.rollbacks:
         require(sampler.supports_prefix, "该生成器不支持回滚续写，请使用 --resamples 补采样")
     if prior:
@@ -159,9 +178,8 @@ def _start(args):
     fallback = DEFAULT_PROMPT
     if args.integrated:
         fallback = "四轮小车，能在平地直行滚动。"
-        preferred = preferences(
-            prompt, color=args.body_color, min_score=args.min_score, no_visual=args.no_visual
-        )
+        preferred = preferences(prompt, color=args.body_color,
+                                min_score=args.min_score, no_visual=args.no_visual)
     engine = Engine(task, prompt or fallback, limits=limits, preferences=preferred)
     if args.paths:
         engine.state["input_files"] = [path.name for path in args.paths]
@@ -186,6 +204,11 @@ def _progress(event):
         print(f"综合报告　{car}　{event['outcome']}", flush=True)
     elif action == "LOCAL_REPAIR":
         print(f"局部试装　{car}　共 {event['trials']} 次，保留 {event['variants']} 个版本", flush=True)
+    elif action == "MECHANICAL_EDIT":
+        from decision.catalog import ACTIONS
+        print(f"新版本　{car}　{ACTIONS[event['operation']]}，重新验证", flush=True)
+    elif action == "REVERT_EDIT":
+        print(f"复验未改善，恢复　{car}", flush=True)
 
 
 def _print_display(folder, items):
@@ -215,12 +238,40 @@ def _print_review(folder, result):
         _print_display(folder, [result["review_preview"]])
 
 
+def _publish_page(folder):
+    # A missing local mesh or read-only output should not invalidate a completed check.
+    from pipeline.dashboard import publish
+
+    try:
+        print("离线结果页", publish(folder))
+    except (OSError, ValueError, KeyError, TypeError, ImportError, RuntimeError) as exc:
+        print(f"未能更新结果页，请查看 README.md。{exc}", file=sys.stderr)
+
+
 def main(argv=None, *, integrated=True):
     args = parser(integrated).parse_args(argv)
     try:
+        if args.command == "doctor":
+            from .doctor import report
+            return report(args)
         if args.command == "assess":
             data = report_diagnosis(read(args.request), read(args.report))
             print(json.dumps(data, ensure_ascii=False, indent=2))
+            return 0
+        if args.command == "gallery":
+            from pipeline.gallery import build as build_gallery
+
+            if args.archive:
+                from pipeline.portable import package
+                print(package(args.folder, args.archive))
+                print((args.folder / "index.html").resolve())
+                return 0
+            print(build_gallery(args.folder))
+            return 0
+        if args.command == "report":
+            from pipeline.dashboard import publish
+
+            print(publish(args.folder))
             return 0
         renderer = resolve_renderer(args)
         if args.command in ("render", "preview"):
@@ -232,6 +283,8 @@ def main(argv=None, *, integrated=True):
                 require(engine.state["status"] == "DELIVERED", "尚未完成最终选优，没有可渲染的交付版本")
                 result = present(folder, engine, renderer=renderer, retry=True, force=args.force)
                 items = result["display"]
+                if integrated:
+                    _publish_page(folder)
             _print_display(folder, items)
             return 0 if all(item["status"] == "READY" for item in items) else 2
         if args.command == "review":
@@ -240,6 +293,8 @@ def main(argv=None, *, integrated=True):
             require(engine.state["status"] == "STOPPED", "仅适用于已停止且未完成正式交付的任务")
             result = present(folder, engine, renderer=renderer)
             _print_review(folder, result)
+            if integrated:
+                _publish_page(folder)
             print((folder / "README.md").resolve())
             return 2 if result.get("review_preview", {}).get("status") == "FAILED" else 0
         if args.command == "run":
@@ -299,6 +354,8 @@ def main(argv=None, *, integrated=True):
         _print_display(folder, result.get("display", []))
         if result["review_candidates"]:
             _print_review(folder, result)
+        if integrated:
+            _publish_page(folder)
         print((folder / "README.md").resolve())
         if result["generator_error"]:
             print(result["generator_error"], file=sys.stderr)

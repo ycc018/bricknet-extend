@@ -3,6 +3,7 @@
 from .contract import FULL_SCOPES, REQUIRED
 
 CLIP_REVIEW = "CLIP_RETENTION_UNVERIFIED"
+PIN_REVIEW = "PIN_RETENTION_UNVERIFIED"
 
 
 def next_check(pending):
@@ -25,6 +26,13 @@ def candidates(pool):
         decision, scope = classify(model)
         state = decision.get("outcome")
         pending = decision.get("pending", [])
+        visual = {}
+        if scope in FULL_SCOPES:
+            for item in model["report"]["results"]:
+                if item["check"] == "appearance" and item.get("evidence"):
+                    score = item["evidence"][0].get("score")
+                    if type(score) in (int, float) and 0 <= score <= 1:
+                        visual["appearance_score"] = score
         rows.append(
             {
                 "candidate_id": cid,
@@ -38,6 +46,7 @@ def candidates(pool):
                 "pending": pending,
                 "preferences": model.get("preferences", {}) if scope in FULL_SCOPES else {},
                 "next_check": next_check(pending) if state == "INCOMPLETE" else None,
+                **visual,
             }
         )
     return rows
@@ -59,16 +68,17 @@ def select(rows, target):
         key=lambda x: (
             -sum(s == "PASS" for s in x["preferences"].values()),
             sum(s == "FAIL" for s in x["preferences"].values()),
+            -x.get("appearance_score", -1),
             x["candidate_id"],
         ),
     )[:target]
 
 
-def _only_clip_retention(report):
+def _only_retention(report, code, module):
     """The verifier aggregates by first unknown. Inspect all wheels for other gaps."""
     checks = {item["check"]: item for item in report["results"]}
     retention = checks.get("retention", {})
-    if retention.get("status") != "UNKNOWN" or retention.get("code") != CLIP_REVIEW:
+    if retention.get("status") != "UNKNOWN" or retention.get("code") != code:
         return False
     if any(checks.get(k, {}).get("status") != "PASS" for k in REQUIRED if k != "retention"):
         return False
@@ -77,16 +87,16 @@ def _only_clip_retention(report):
         return False
     remaining = set(wheels[0]["part_ids"])
     targets = set()
-    has_clip = False
+    has_gap = False
     for detail in retention["evidence"]:
         target = detail.get("target_id")
         if not isinstance(target, str) or not target.strip() or target.strip() in targets:
             return False
         targets.add(target.strip())
         if detail.get("status") == "UNKNOWN":
-            if detail.get("code") != CLIP_REVIEW or detail.get("module") != "wheel_clip":
+            if detail.get("code") != code or detail.get("module") != module:
                 return False
-            has_clip = True
+            has_gap = True
         elif detail.get("status") != "PASS":
             return False
         ids = detail.get("wheel_ids")
@@ -96,7 +106,22 @@ def _only_clip_retention(report):
             if type(wheel) is not int or wheel not in remaining:
                 return False
             remaining.remove(wheel)
-    return has_clip and not remaining
+    return has_gap and not remaining
+
+
+def _only_clip_retention(report):
+    return _only_retention(report, CLIP_REVIEW, "wheel_clip")
+
+
+def refit_candidates(rows, pool):
+    """A pin axle may be replaceable but cannot enter the clip-preview list."""
+    for row in rows:
+        if (row["scope"] not in FULL_SCOPES or row["outcome"] != "INCOMPLETE" or
+                row["awaiting"] or row["failed"] or row["pending"] != ["retention"]):
+            continue
+        report = pool.current(row["candidate_id"])["report"]
+        if _only_clip_retention(report) or _only_retention(report, PIN_REVIEW, "single_axle"):
+            yield row
 
 
 def review_candidates(rows, pool, reports):

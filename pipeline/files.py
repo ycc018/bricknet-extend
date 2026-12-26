@@ -57,8 +57,11 @@ def inputs(paths):
 
 
 def _write(path, text):
+    _write_bytes(path, text.encode("utf-8"))
+
+
+def _write_bytes(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
-    data = text.encode("utf-8")
     if path.is_file() and path.read_bytes() == data:
         return
     with NamedTemporaryFile(dir=path.parent, delete=False) as f:

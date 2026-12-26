@@ -6,6 +6,26 @@
 
 在仓库根目录运行。Windows 可把 `python -m pipeline` 换成 `.\run-pipeline.cmd`。
 
+### 根据车型搭建
+
+~~~powershell
+python -m pipeline run --generator builder --prompt "一辆白色警车，四个黑色轮胎" --count 2 --seed 7202
+python -m pipeline run --generator builder --prompt "A green pickup truck" --no-visual
+~~~
+
+[builder.py](builder.py) 识别车型与主色，由[双轴底盘](../assembly/axles.py)、座舱、灯组和车型专属部件组成平铺 LDraw。警车加警灯，卡丁车使用开放座舱和方向盘，皮卡保留货斗，跑车带尾翼。它与 BrickNet 自由采样共用验证器，前者不会调用语言模型，后者不会在失败后偷偷替换为规则车。
+
+| 选项 | 取值 |
+| --- | --- |
+| 车型 | 轿车、警车、卡丁车、皮卡、跑车 |
+| 车身 | 红、蓝、绿、黄、白、黑、灰、橙。描述有歧义时可用 `--body-color` 单独指定 |
+| 轴距 | 偶数种子为 120 LDU，奇数为 80 LDU，对应 48 mm 和 32 mm |
+| 数量 | 首批与补采样合计至多两次，不支持回滚续写。想交付两个版本须加 `--target 2` |
+
+只解析支持的属性。描述中的细节不保证逐项实现，如指定座位数、任意花纹、转向或齿轮传动。语言模型采样和参数化搭建的成绩应分开报告。
+
+### 固定底盘示例与自由采样
+
 ~~~powershell
 python -m pipeline run --generator generators.chassis:create --prompt "A blue car" --no-visual
 python -m pipeline run --generator bricknet --prompt "A blue car" --count 2 --resamples 1

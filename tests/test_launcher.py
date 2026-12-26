@@ -11,6 +11,74 @@ from pipeline import cli, launcher
 
 
 class Launcher(unittest.TestCase):
+    def test_import_requires_files_and_explicitly_selects_verification_options(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            model = root / "中文 & 100%.ldr"
+            model.write_text("0 test")
+            args = launcher.import_arguments(
+                [model],
+                prompt="一辆红色跑车",
+                mechanical=True,
+                paint=True,
+                compare=True,
+                visual=True,
+                render="off",
+            )
+            parsed = cli.parser().parse_args(args)
+            self.assertEqual(parsed.paths, [model])
+            self.assertEqual(parsed.prompt, "一辆红色跑车")
+            self.assertTrue(parsed.mechanical and parsed.paint and parsed.compare)
+            self.assertIsNone(parsed.initial)
+            parsed = cli.parser().parse_args(
+                launcher.import_arguments(
+                    [model],
+                    prompt="",
+                    mechanical=False,
+                    paint=True,
+                    compare=False,
+                    visual=False,
+                    render="cpu",
+                )
+            )
+            self.assertTrue(parsed.no_visual)
+            self.assertFalse(parsed.paint or parsed.mechanical or parsed.compare)
+            self.assertIsNone(parsed.prompt)
+            self.assertEqual(parsed.render_device, "cpu")
+            for files in ([], [root / "missing.ldr"], [model, model]):
+                with self.assertRaises(ValueError):
+                    launcher.import_arguments(files, prompt="", render="off")
+
+    def test_renderer_is_separate_from_visual_checks(self):
+        args = cli.parser().parse_args(
+            launcher.arguments("一辆蓝色轿车", generator="builder", render="cpu", visual=False, paint=True)
+        )
+        self.assertEqual(args.renderer, "renderer")
+        self.assertTrue(args.no_visual)
+        self.assertFalse(args.paint)
+
+    def test_builder_mode_is_distinct_and_never_uses_prefix_sampling(self):
+        args = cli.parser().parse_args(
+            launcher.arguments("一辆蓝色的皮卡", generator="builder", render="off", seed="2", count="2")
+        )
+        self.assertEqual(args.generator, "builder")
+        self.assertEqual((args.initial, args.resamples, args.rollbacks), (2, 0, 0))
+        self.assertIsNone(args.renderer)
+        self.assertTrue(args.mechanical)
+        self.assertTrue(args.paint)
+        args = cli.parser().parse_args(
+            launcher.arguments("A red car", generator="bricknet", mechanical=False, paint=False)
+        )
+        self.assertFalse(args.mechanical)
+        self.assertFalse(args.paint)
+        self.assertEqual(args.generator, "bricknet")
+        with self.assertRaises(ValueError):
+            launcher.arguments("A red car", generator="builder", count="3")
+        with self.assertRaises(ValueError):
+            launcher.arguments("A red car", generator="untrusted:plugin")
+        with self.assertRaises(ValueError):
+            launcher.arguments("An airplane", generator="builder")
+
     def test_windows_entry_loads_project_environment_then_launches_form(self):
         entry = Path(__file__).parents[1] / "启动小车生成.cmd"
         lines = entry.read_text(encoding="ascii").splitlines()
@@ -118,6 +186,15 @@ class Launcher(unittest.TestCase):
     def test_numbers_obey_the_spinbox_limits_even_when_pasted(self):
         with self.assertRaisesRegex(ValueError, "999"):
             launcher.arguments("car", count="1000")
+
+    def test_prefers_review_page_with_folder_fallback(self):
+        with TemporaryDirectory() as td, patch.object(launcher.os, "startfile", create=True) as start:
+            root = Path(td).resolve()
+            launcher.open_folder(root)
+            start.assert_called_once_with(root)
+            (root / "index.html").touch()
+            launcher.open_folder(root)
+            start.assert_called_with(root / "index.html")
 
     def test_opens_only_this_run_and_handles_cancel(self):
         with (

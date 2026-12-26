@@ -53,9 +53,13 @@ def resolve(spec: str, weights: Path | None = None) -> Generator:
         from .bricknet import BrickNetSampler
 
         return BrickNetSampler(weights)
+    if spec == "builder":
+        from .builder import create
+
+        return create(weights=weights)
     module, sep, name = spec.partition(":")
     if not sep or not name.isidentifier() or not all(part.isidentifier() for part in module.split(".")):
-        raise ValueError("生成器名称应为 bricknet 或 模块名:工厂函数")
+        raise ValueError("生成器名称应为 bricknet、builder 或 模块名:工厂函数")
     factory = getattr(import_module(module), name, None)
     if not callable(factory):
         raise ValueError(f"找不到生成器工厂 {spec}")

@@ -22,6 +22,8 @@ class Limits:
     tokens: int | None = None
     seed: int = 7201
     external_first: bool = False
+    mechanical: bool = False
+    paint: bool = False
     keep_tyres: bool = False
     min_studs: bool = False
     protected: tuple = ()
@@ -43,7 +45,7 @@ class Limits:
         )
         require(self.seed + self.initial + self.rollbacks + self.resamples < 2**63, "种子越界")
         require(self.objective in ("per_token", "one_try"), "收益目标")
-        for flag in (self.keep_tyres, self.min_studs, self.external_first):
+        for flag in (self.keep_tyres, self.min_studs, self.external_first, self.mechanical, self.paint):
             require(type(flag) is bool, "开关无效")
         require(
             all(type(x) is int and x >= 0 for ids in (self.protected, self.removable) for x in ids)
@@ -233,12 +235,13 @@ class Engine:
         require(self._issue(cid, evidence), "没有补检预算")
         self.state.update(status="ACTIVE", reason=None)
 
-    def _repair(self, cid, model):
+    def _repair(self, cid, model, *, contenders=1):
         from repair.search import search
 
         v = model["version"]
         limits = self.limits
-        room = limits.trials - self.used["trials"]
+        remaining = limits.trials - self.used["trials"]
+        room = max(1, remaining // contenders) if remaining else 0
         if room <= 0 or not model["sequence"] or model["action"] != "ORIGINAL":
             return False
         if [cid, v] in self.state["explored"]:
@@ -264,7 +267,8 @@ class Engine:
         )
         self.used["trials"] += len(result.trials)
         trace = dict(
-            candidate_id=cid, parent_version=v, source_request=model["active_request_id"], **result.summary()
+            candidate_id=cid, parent_version=v, source_request=model["active_request_id"],
+            allocated=room, contenders=contenders, **result.summary()
         )
         self.state["searches"].append(trace)
         versions = []
@@ -367,6 +371,8 @@ class Engine:
             return False
         self.used["tokens"] += raw["tokens"]
         row.update(tokens=raw["tokens"], truncated=raw["truncated"])
+        if self.state.get("generator", {}).get("name") == "builder" and raw.get("design"):
+            row["design"] = dict(raw["design"])
         if "continuation" in raw:
             row["continuation"] = raw["continuation"]
         else:
@@ -430,10 +436,128 @@ class Engine:
             if not self._issue(cid):
                 return
 
+    def _submit_edit(self, cid, model, proposed):
+        if self.expired() or self.pool.find(proposed.ldr):
+            return False
+        self._switch(cid)
+        v = model["version"]
+        new = self.pool.revise(cid, v, proposed.ldr, None, "LOCAL_REPAIR")
+        self.used["trials"] += 1
+        self.state.setdefault("edits", []).append(dict(
+            action=proposed.action, candidate_id=cid, parent_version=v, version=new,
+            source_request=model["active_request_id"], source_sha256=model["sha256"], **proposed.details,
+        ))
+        self._event("MECHANICAL_EDIT", cid, operation=proposed.action, parent_version=v)
+        if not self._issue(cid):
+            self.pool.select(cid, v)
+            self._event("REVERT_EDIT", cid, rejected_version=new)
+            return False
+        return True
+
+    def _paint(self, selected):
+        limits = self.limits
+        if (not limits.paint or limits.protected or limits.removable or not selected
+                or self.used["trials"] >= limits.trials or self.used["checks"] >= limits.checks
+                or self.expired()):
+            return False
+        from repair.mechanical import match_paint, Proposal, should_color_seats
+
+        target = (self.pool.state.get("preferences") or {}).get("body_color", {}).get("value")
+        for row in selected:
+            cid = row["candidate_id"]
+            if row["preferences"].get("body_color") == "PASS" or not target:
+                continue
+            model = self.pool.current(cid)
+            include_seats=should_color_seats(model,self.pool.state["prompt"],target)
+            text, changed = match_paint(model["ldr"], target,include_seats=include_seats)
+            if changed and self._submit_edit(cid, model, Proposal("PAINT_BODY", text,
+                                                                dict(changed=changed, color=target,
+                                                                     include_seats=include_seats))):
+                return True
+        return False
+
+    def _mechanical(self, rows):
+        """Only one pending edit at a time. It must receive an entirely fresh report."""
+        limits = self.limits
+        if (not limits.mechanical or limits.keep_tyres or limits.protected or limits.min_studs
+                or limits.removable or self.used["trials"] >= limits.trials
+                or self.used["checks"] >= limits.checks or self.expired()):
+            return False
+        from repair.chassis import exchange
+        from repair.mechanical import Proposal, propose
+        from .refit import _convert
+
+        previous = self.state.get("edits", [])
+        done = {(r["candidate_id"], r["parent_version"], r["action"]) for r in previous}
+        refits = {r["candidate_id"] for r in policy.refit_candidates(rows, self.pool)}
+        # Candidates one report away from delivery go before speculative searches.
+        for row in sorted(rows, key=lambda r: r["candidate_id"] not in refits):
+            cid, v = row["candidate_id"], row["version"]
+            if row["scope"] not in FULL_SCOPES or row["awaiting"]:
+                continue
+            model = self.pool.current(cid)
+            if cid in refits:
+                try:
+                    text, info = _convert(model, flat=True)
+                except ValueError:
+                    proposed = exchange(model)
+                else:
+                    proposed = Proposal("REFIT_AXLES", text, info)
+            elif row["outcome"] == "FAILED":
+                proposed = propose(model)
+                if proposed is None and (not model["sequence"] or not policy.actionable(row)
+                        or [cid, v] in self.state["explored"]):
+                    proposed = exchange(model)
+            elif row["outcome"] == "INCOMPLETE":
+                proposed = exchange(model)
+            else:
+                continue
+            if not proposed or (cid, v, proposed.action) in done or self.pool.find(proposed.ldr):
+                continue
+            if self._submit_edit(cid, model, proposed):
+                return True
+        return False
+
+    def _revert_failed_edits(self, rows):
+        # A poor edit must not hide a better original or its remaining alternatives.
+        if not self.state.get("edits"):
+            return False
+        for row in rows:
+            cid = row["candidate_id"]
+            edit = next((e for e in reversed(self.state["edits"]) if e["candidate_id"] == cid
+                         and e["version"] == row["version"]), None)
+            if not edit:
+                continue
+            if row["scope"] not in FULL_SCOPES:
+                if row["awaiting"] and self.expired():
+                    self.pool.select(cid, edit["parent_version"])
+                    self._event("REVERT_EDIT", cid, rejected_version=row["version"],reason="TIME_BUDGET")
+                    return True
+                continue
+            if row["outcome"] == "ELIGIBLE" and (
+                edit["action"] != "PAINT_BODY" or row["preferences"].get("body_color") == "PASS"
+            ):
+                continue
+            old = self.pool.candidates[cid]["versions"][str(edit["parent_version"])]
+            source = old["requests"][edit["source_request"]]["classification"]
+            if (set(row["failed"]) <= set(source["failed"]) and
+                    (len(row["failed"]), len(row["pending"])) <
+                    (len(source["failed"]), len(source["pending"]))):
+                continue
+            self.pool.select(cid, edit["parent_version"])
+            self._event("REVERT_EDIT", cid, rejected_version=row["version"])
+            return True
+        return False
+
     def _cycle(self):
         while True:
             rows = policy.candidates(self.pool)
+            if self._revert_failed_edits(rows):
+                continue
             accepted = policy.select(rows, self.limits.target)
+            if (len(accepted) >= self.limits.target and not any(r["awaiting"] for r in rows)
+                    and self._paint(accepted)):
+                continue
             for entry in accepted:
                 if entry not in self.state["accepted"]:
                     self._event("ACCEPT", entry["candidate_id"], request_id=entry["request_id"])
@@ -450,6 +574,8 @@ class Engine:
                 return self._finish("WAITING", "FULL_REPORT")
             if self.used["checks"] >= self.limits.checks:
                 return self._finish("STOPPED", "CHECK_BUDGET")
+            if self._mechanical(rows):
+                continue
             # All existing candidates have been considered. Try an already screened
             # alternative before spending more search or sampling budget.
             failed = [
@@ -482,7 +608,13 @@ class Engine:
                         if not self._local(cid):
                             continue
                         model = self.pool.current(cid)
-                    if self._repair(cid, model):
+                    contenders = sum(
+                        policy.actionable(r) and bool(self.pool.current(r["candidate_id"])["sequence"])
+                        and self.pool.current(r["candidate_id"])["action"] == "ORIGINAL"
+                        and [r["candidate_id"], r["version"]] not in self.state["explored"]
+                        for r in failed
+                    )
+                    if self._repair(cid, model, contenders=max(1, contenders)):
                         continue
                     if self._can_draw("rollbacks") and self._draw(cid):
                         continue
@@ -544,17 +676,20 @@ class Engine:
         return self.result()
 
     def result(self):
+        from decision.catalog import diagnostics
         rows = policy.candidates(self.pool)
         requests = [self.pool.current(r["candidate_id"])["request"] for r in rows if r["awaiting"]]
         # Rebuild short diagnostics from the matching immutable versions, including
         # old snapshots where only the raw reports were saved.
         reports = {}
+        diagnoses = {}
         for car in self.pool.candidates.values():
             for version in car["versions"].values():
                 for rid, entry in version["requests"].items():
                     report = entry["report"]
                     if report is None:
                         continue
+                    diagnoses[rid] = diagnostics(entry["findings"], report)
                     details = {}
                     for item in report["results"]:
                         detail = {key: item[key] for key in ("status", "code", "reason")}
@@ -562,6 +697,10 @@ class Engine:
                             score = item["evidence"][0].get("score")
                             if type(score) in (int, float) and 0 <= score <= 1:
                                 detail["score"] = score
+                        if item["check"] == "body_color" and item["evidence"]:
+                            share = item["evidence"][0].get("expected_share")
+                            if type(share) in (int, float) and 0 <= share <= 1:
+                                detail["expected_share"] = share
                         details[item["check"]] = detail
                     for key in report.get("unsupported", []):
                         details[key] = dict(status="UNKNOWN", code="UNSUPPORTED", reason="未支持此检查")
@@ -573,6 +712,7 @@ class Engine:
             candidates=rows,
             review_candidates=policy.review_candidates(rows, self.pool, reports),
             requests=requests,
+            diagnoses=diagnoses,
             reports=reports,
             **deepcopy(self.state),
         )
@@ -591,6 +731,9 @@ class Engine:
         state.setdefault("reference", [])
         state["used"].setdefault("initial", 0)
         state["limits"].setdefault("initial", 0)
+        for flag in ("protected", "removable"):
+            if isinstance(state["limits"].get(flag), list):
+                state["limits"][flag] = tuple(state["limits"][flag])
         e = cls(
             pool.state["task_id"], pool.state["prompt"], limits=Limits(**state["limits"]), sampler=sampler
         )

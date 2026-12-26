@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title} · BrickNet</title>
+<style>
+*{{box-sizing:border-box}}
+body{{font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;color:#18283a;background:#f4f6fa;margin:0}}
+main{{max-width:1170px;margin:auto;padding:3em 4vw}}
+h1{{font-size:clamp(1.5rem,3vw,2.2rem);margin:0}}
+header{{color:#294962;letter-spacing:.14em;font-weight:700}}
+section{{border:1px solid #dde3ea;border-radius:14px;background:#fff;padding:22px;overflow:auto}}
+a{{color:#17549e;text-underline-offset:4px}}
+p{{color:#506078}} strong{{font-size:1.6em;display:block;color:#0a684e}}
+b{{color:#0c735a}}
+table{{width:100%;border-collapse:collapse;text-align:left;min-width:740px;font-size:14px}}
+th,td{{padding:10px 12px;border-bottom:1px solid #e5e8ed;min-width:74px}}
+th{{background:#edf3fb}}tr:hover{{background:#f2f6fe}}td:nth-child(-n+3){{white-space:nowrap}}
+meter{{width:4.3em;vertical-align:middle}}
+</style>
+<main>
+<header>BRICKNET &nbsp; / &nbsp; 机械验证</header>
+<h1>{title}</h1>
+<p>{note} 同一辆车先测原始装配，再按固定预算尝试改装。表中列出所有尝试过的动作，包括已撤回的动作。主色和图文匹配不计入这组实验。</p>
+<section>
+<strong>原车通过 {original_pass}/{total}　→　修复后通过 {final_pass}/{total}</strong>
+<p>在 {n} 份可解析装配中，原车共通过 {original_passed_items} 项必检，改装后共通过 {final_passed_items} 项。每辆车都要独立通过全部 13 项才计为整车合格。</p>
+<p>共 {total} 个样本，其中 {skipped} 个未解码，{attempted} 辆尝试改装。必检通过项增加 {improved} 辆，减少 {regressed} 辆。共 {reports} 份综合报告，撤回 {reverts} 次。</p>
+<p>点击编号查看原车、每次改装和复验结果。　<a href="results.csv">下载表格</a>　<a href="results.json">查看实验数据</a></p>
+<table><thead><tr><th>样本</th><th>原车</th><th>最终</th><th>尝试的改装</th><th>结果或未通过项</th></tr></thead><tbody>{rows}</tbody></table>
+</section></main></html>

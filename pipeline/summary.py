@@ -1,6 +1,7 @@
 """Chinese lab log. All values come from this run."""
 
 from html import escape
+from decision.catalog import ACTIONS
 
 from decision.contract import REQUIRED
 
@@ -65,6 +66,14 @@ def _plain(value):
 
 def _steps(items):
     return "、".join(f"#{k}" for k in items) or "—"
+
+
+def selected_cost(plan):
+    """Only the chosen rollback has an estimate. A missing estimate is not zero."""
+    return next(
+        (item["cost"] for item in plan.get("estimates", []) if item["keep"] == plan.get("keep")),
+        None,
+    )
 
 
 def _estimates(lines, row):
@@ -167,6 +176,21 @@ def _search(lines, search):
     ]
 
 
+def _edits(lines, result):
+    if not result.get("edits"):
+        return
+    lines.extend(["## 逐版修改", ""])
+    reverted = {(e["candidate_id"], e["rejected_version"]) for e in result.get("events", [])
+                if e["action"] == "REVERT_EDIT"}
+    for edit in result["edits"]:
+        cid, v = edit["candidate_id"], edit["version"]
+        label = ACTIONS.get(edit["action"], edit["action"])
+        note = "（已退回上版）" if (cid, v) in reverted else ""
+        lines.append(f"- {cid} v{edit['parent_version']} → [v{v}]({cid}/v{v}/model.ldr)　"
+                     f"{_plain(label)}{note}　[原报告](reports/{edit['source_request']}.json)")
+    lines.append("")
+
+
 def _external_reports(lines, result, views):
     reports = [e for e in result["events"] if e["action"] == "REPORT"]
     if not reports:
@@ -189,6 +213,12 @@ def _external_reports(lines, result, views):
             lines.append(
                 "  - 查看渲染　" + " · ".join(f"[视角 {i}]({name})" for i, name in enumerate(views[rid], 1))
             )
+        seen = set()
+        for entry in result.get("diagnoses", {}).get(rid, []):
+            if entry["rule"] in seen:
+                continue
+            seen.add(entry["rule"])
+            lines.append(f"  - {entry['rule']} · {entry['title']}。{entry['advice']}。")
         for key, detail in checks_data.items():
             if key in REQUIRED and detail["status"] in ("FAIL", "UNKNOWN"):
                 lines.append(
@@ -275,7 +305,8 @@ def markdown(result, *, views=None):
         source.append("文件复验　" + "、".join(map(_plain, result["input_files"])))
     if result.get("generator"):
         name = result["generator"]["name"]
-        source.append("BrickNet 自由生成" if name == "bricknet" else "生成器　" + _plain(name))
+        source.append({"bricknet": "BrickNet 自由生成", "builder": "结构化生成 · 本地装配规则"}.get(
+            name, "生成器　" + _plain(name)))
     lines = [
         "# 四轮小车决策记录",
         "",
@@ -291,7 +322,7 @@ def markdown(result, *, views=None):
     for row in result.get("axle_refits", []):
         lines.append(
             f"- 原车 {row['source_candidate']} v{row['source_version']} → {row['candidate_id']}　"
-            f"保留 {row['preserved']} 件，替换 2 个轮架，拆除 4 对轮毂和轮胎，"
+            f"保留 {row['preserved']} 件，替换 {len(row['holders'])} 个轮架或底板，拆除 4 对轮毂和轮胎，"
             f"增加 {row['added']} 件，垫高 {row['spacer_ldu']} LDU。原请求 {_plain(row['source_request'])}。"
         )
     for x in result["accepted"]:
@@ -334,6 +365,7 @@ def markdown(result, *, views=None):
             f"| {link} | {evidence} | {STATES[r['outcome']]} | {_list(r['failed'])} | {_list(r['pending'])} |"
         )
     lines.append("")
+    _edits(lines, result)
     _external_reports(lines, result, views or {})
     if result["requests"]:
         lines += [
@@ -360,8 +392,8 @@ def markdown(result, *, views=None):
                 "",
                 f"起始随机种子　{result['limits']['seed']}。复跑时请使用相同描述、模型和参数。",
                 "",
-                "| 动作 | 种子 | 保留件数 | 新增 token | 结果 |",
-                "| --- | ---: | ---: | ---: | --- |",
+                "| 动作 | 种子 | 保留件数 | 预计 token | 实际 token | 结果 |",
+                "| --- | ---: | ---: | ---: | ---: | --- |",
             ]
         )
         for row in result["generations"]:
@@ -374,7 +406,7 @@ def markdown(result, *, views=None):
             )
             lines.append(
                 f"| {action} | {row['seed']} | {row['plan'].get('keep', 0)} | "
-                f"{row.get('tokens', '—')} | {status} |"
+                f"{selected_cost(row['plan']) or '—'} | {row.get('tokens', '—')} | {status} |"
             )
         lines.append("")
         for row in result["generations"]:

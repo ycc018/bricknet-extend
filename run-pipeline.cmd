@@ -8,7 +8,7 @@ set "CODE=%ERRORLEVEL%"
 goto end
 :demo
 echo Running the go-kart repair and full verification. Results go to output\pipeline.
-"%PY%" -B -m pipeline run tests\models\n10-12101-0.path --compare --prompt "A small blue go-kart with a steering wheel and four rubber tires."
+"%PY%" -B -m pipeline run tests\models\n10-12101-0.path --mechanical --paint --compare --prompt "A small blue go-kart with a steering wheel and four rubber tires."
 set "CODE=%ERRORLEVEL%"
 pause
 :end

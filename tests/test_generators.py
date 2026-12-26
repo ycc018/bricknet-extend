@@ -190,6 +190,7 @@ class Adapter(unittest.TestCase):
             r = drive(e, Path(out))
             self.assertEqual(r["reason"], "NO_VALID_CANDIDATE")
             self.assertIn("NO_EOS", (Path(out) / "README.md").read_text(encoding="utf-8"))
+            self.assertIn("预计 token | 实际 token", (Path(out) / "README.md").read_text(encoding="utf-8"))
 
     def test_generated_prefix_uses_the_same_adapter_and_full_report_on_progress(self):
         from test_decision_engine import partially_repaired
