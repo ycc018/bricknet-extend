@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BrickNet · 回滚与整车复验</title>
+<style>
+:root{--paper:#f5f7fa;--ink:#152a42;--blue:#2055be;--green:#006953;--muted:#52667b;--line:#d7e1eb;--amber:#8b4b14}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.65 "Segoe UI","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1170px;margin:auto;padding:34px clamp(14px,4vw,44px) 44px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3.8vw,40px);line-height:1.3;margin:.36em 0}
+h2{font-size:22px;line-height:1.4}h3{font-size:17px}p,small{color:var(--muted)}p{margin:7px 0 13px}
+b{font-weight:650}small{font-size:13px}.mast{font-weight:700;color:var(--blue);letter-spacing:1px}
+section{background:white;border:1px solid var(--line);border-radius:14px;padding:clamp(14px,3vw,24px);margin-top:19px}
+.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:18px}
+.metrics div{padding:0 20px;border-left:1px solid var(--line)}
+.metrics div:first-child{border:none;padding-left:0}.metrics strong{display:block;font-size:clamp(24px,3vw,33px);line-height:1.55}
+.good{color:var(--green)}.muted{color:var(--muted)}.warn{color:var(--amber)}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}
+th,td{padding:10px 12px;border-bottom:1px solid #e1e8ee;white-space:nowrap}
+th{background:#f0f5fa;font-weight:600;color:#324b63}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border:none}tr:hover td{background:#f4f8ff}
+.scroll{overflow:auto;border:1px solid var(--line);border-radius:9px;margin:14px 0}
+button,select{font:inherit;font-size:14px;cursor:pointer;min-height:36px;border:1px solid #bdcce1;border-radius:7px;color:var(--blue);background:white;padding:6px 12px;max-width:100%}
+button:hover,select:hover{background:#f3f8ff}button[aria-pressed=true]{background:#203e62;color:white;border-color:#203e62}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #6094fb;outline-offset:2px}
+nav{display:flex;gap:5px;flex-wrap:wrap}
+.rule{color:var(--blue);font-size:19px;display:block;margin:15px 0 9px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:14px 0}
+.probe{padding:16px 18px;border:1px solid var(--line);border-radius:10px;min-width:0}
+.probe.selected{border-color:#90ace5;background:#f7faff}.picked{color:var(--blue);font-weight:650}
+.value{font-size:22px;font-weight:650}.probe p{margin:4px 0;font-size:14px}
+.probe hr{border:0;border-top:1px solid var(--line);margin:13px 0}
+summary{cursor:pointer;font-weight:600}summary+div{font-size:14px}details{padding-top:7px}
+.rows button{font-weight:600;border:none;min-height:28px;padding:3px 5px;color:var(--blue);background:none;text-decoration:underline;text-underline-offset:4px}
+#controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#all{max-height:540px}#all thead{position:sticky;top:0}
+footer{font-size:13px;line-height:1.7;color:var(--muted);padding:19px 0}
+@media(max-width:720px){.cols{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr;gap:10px}.metrics div,.metrics div:first-child{padding:0;border:0}.probe{padding:13px}h2{font-size:19px}main{padding-top:22px}.line{gap:7px}th,td{font-size:13px;padding:8px}}
+@media print{main{padding:0}.scroll,#all{max-height:none;overflow:visible}.probe,section{break-inside:avoid}button{border:0}body{background:white}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="mast">BRICKNET　 /　 决策器实验</div>
+<h1>回滚到哪里，修完能通过吗？</h1>
+<p id="intro"></p>
+</header>
+<section aria-label="整车复验">
+<div class="metrics" id="totals"></div>
+<div class="line"><h2>同一批原车，两种处理方式</h2><small>每辆原车只计一次</small></div>
+<div class="scroll"><table><thead><tr><th>处理方式</th><th>有合格结果的原车</th><th>新词元</th><th>综合报告</th></tr></thead><tbody id="paths"></tbody></table></div>
+<p id="union"></p>
+<small>两条路线的预算不同。每份送检装配最多尝试五次机械修改，不再生成新车。这里只评估水平面仿真下的 13 项机械必检，没有核对外观或实物性能。</small>
+</section>
+<section>
+<div class="line">
+<h2>两个回滚位置的实测结果</h2>
+<nav id="limits" aria-label="每个位置使用的前几次续写"></nav>
+</div>
+<p>按归档顺序取每个位置的前几次尝试，对比同一辆车、同一种子下的两个位置。每辆车有 12 或 24 对记录。以下统计包含截断和无法解析的续写。</p>
+<div class="scroll"><table><thead><tr><th>位置</th><th>续写次数</th><th>初筛命中</th><th>改装后合格</th><th>覆盖原车</th><th>实际新词元</th></tr></thead><tbody id="positions"></tbody></table></div>
+<small id="aggregate"></small>
+</section>
+<section id="inspect">
+<div class="line"><h2>看一辆车的决策过程</h2><div id="controls"><label for="vehicle">原车编号</label><select id="vehicle"></select></div></div>
+<p id="issue"></p>
+<b class="rule">每千个新词元的预计初筛命中数 = 1,000 × P ÷ C</b>
+<p>P 取其他车辆在同一组故障、同一重写起点类型下的初筛命中比例，至少要有两辆参考车。C 是本车从该位置起要重写的词元数估计，含结束符，上限 640。实际开销用模型返回的新增词元计数。</p>
+<div id="selection" aria-live="polite"></div>
+<div class="cols" id="cards"></div>
+<details id="audit"><summary>查看这辆车全部命中记录</summary>
+<div id="evidence"></div>
+</details>
+</section>
+<section>
+<div class="line"><h2>逐辆核对</h2><label>显示　<select id="filter"><option value="all">所有原车</option><option value="parent">原车改装合格</option><option value="suffix">有合格续写版本</option><option value="empty">两条路线都没有合格版本</option></select></label></div>
+<p>点击编号查看该车的估算依据和每次复验。以下按全部归档统计，不受上方次数切换影响。</p>
+<div class="scroll" id="all"><table><thead><tr><th>原车编号</th><th>原车必检变化</th><th>A 命中 / 尝试</th><th>B 命中 / 尝试</th><th>续写改装合格</th><th>优先保留</th></tr></thead><tbody id="rows" class="rows"></tbody></table></div>
+<small id="filterInfo"></small>
+</section>
+<footer>仅覆盖含初始碰撞的原车。初筛要求原故障消失、已通过项保持、没有新增明确失败，并识别四组轮毂与轮胎。整车复验另看防脱、静置、接地与推行。本页的参考数据已排除正在评价的原车。</footer>
+</main>
+<script id="review" type="application/json">__ROLLBACK_DATA__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),doc=JSON.parse($('review').textContent),s=doc.summary,rows=doc.rows;
+const num=n=>n.toLocaleString('en-US');
+const scopes={base:'底板',body:'车身',tyre:'轮胎',rim:'轮毂',guard:'挡泥板',mount:'轮架'};
+const defects={static_collision:'初始穿插',duplicate:'重复放置',sweep:'转动受阻'};
+const outcomes={direct:'直接合格',recovered:'改装后合格',failed:'有明确失败',incomplete:'证据不足'};
+const stop={NO_EOS:'生成到上限',STATIC_COLLISION:'初始穿插',DUPLICATES:'重复件',WHEEL_COUNT:'轮位数量',INVALID_SEQUENCE:'序列无法解析',FAILED_RECHECK:'其他初筛失败',PROGRESS:'初筛命中'};
+function node(parent,tag,text,cls){let x=document.createElement(tag);if(text!=null)x.textContent=text;if(cls)x.className=cls;parent.appendChild(x);return x}
+function row(parent,values){const tr=node(parent,'tr');for(const x of values)node(tr,'td',x);return tr}
+function passed(x){return x.status==='DELIVERED'}
+function success(c){return c.followups.filter(passed).length}
+$('intro').textContent=rows.length+' 辆有初始碰撞的车，每辆选两个回滚位置，重新生成后面的装配步骤。仅对初筛命中的续写继续做整车复验。';
+for(const [name,n,cls] of [['回滚续写',s.sampled],['初筛命中',s.progress],['直接通过整车复验',s.direct],['再经机械改装通过',s.recovered,'good']]){
+ const item=node($('totals'),'div');node(item,'small',name);node(item,'strong',num(n),cls)
+}
+row($('paths'),['直接改装原车',s.parent+' / '+rows.length,0,s.parent_reports]);
+row($('paths'),['回滚续写后再改装',s.suffix+' / '+rows.length,num(s.tokens),s.suffix_reports]);
+$('union').textContent='合计有 '+s.either+' 辆原车找到合格版本。'+(s.both?'两种方式都能修好的有 '+s.both+' 辆。':'两种方式修好的原车没有重叠。')+'续写路线的 '+(s.direct+s.recovered)+' 条合格记录对应 '+s.unique_models+' 份不同的装配文件，另有 '+s.suffix_reverts+' 次改装被撤回。';
+function limit(n){
+ for(const b of $('limits').children)b.setAttribute('aria-pressed',Number(b.value)===n);
+ $('positions').replaceChildren();
+ for(const i of [0,1]){
+  const all=rows.map(r=>r.choices[i]),traces=all.map(c=>c.trials.slice(0,n||c.n)),t=traces.flat();
+  row($('positions'),[i?'B · 多重写一些':'A · 保留较多零件',t.length,t.filter(v=>v.hit).length,t.filter(v=>v.ok).length,traces.filter(x=>x.some(v=>v.ok)).length+' / '+rows.length,num(t.reduce((acc,v)=>acc+v.tokens,0))]);
+ }
+}
+for(const n of [1,2,4,8,12,0]){
+ const b=node($('limits'),'button',n?'前 '+n+' 次':'全部');b.value=n;b.onclick=()=>limit(n)
+}
+limit(0);
+$('aggregate').textContent='逐辆排除本车历史后，'+s.supported+' 辆有正收益估计，另 '+(rows.length-s.supported)+' 辆沿用默认顺序。'+(s.changed?'P/C 改变了 '+s.changed+' 辆的首选位置。':'两种策略都优先保留更多零件，这一批尚未观察到 P/C 的排序优势。');
+for(const r of rows)$('vehicle').add(new Option(r.case,r.case));
+function inspect(id){
+ const r=rows.find(x=>x.case===id)||rows[0];$('vehicle').value=r.case;
+ $('issue').textContent='原车问题为'+r.failed.map(k=>defects[k]||k).join('、')+'。直接改装时，必检通过数为 '+r.parent.original_checks+' → '+r.parent.final_checks+' / 13。';
+ $('selection').textContent=(r.supported?'按估计优先':'正收益证据不足，默认')+'保留前 '+r.preferred+' 件，从第 '+(r.preferred+1)+' 件开始续写。';
+ $('cards').replaceChildren();$('evidence').replaceChildren();
+ const all=[];
+ for(const c of r.choices){
+  const chosen=r.preferred===c.keep,block=node($('cards'),'div',null,'probe'+(chosen?' selected':''));
+  const line=node(block,'div',null,'line');node(line,'h3',c.arm+'　保留 '+c.keep+' 件');node(line,'small',(chosen?'首选 · ':'')+'从'+scopes[c.scope]+'开始',chosen?'picked':'');
+  node(block,'p',(c.attempts?'其他 '+c.cars+' 辆车的初筛命中为 '+c.hits+' / '+c.attempts:'没有同组历史样本')+'，预计重写 '+c.cost+' 个词元。');
+  node(block,'div',c.probability===null?'参考车辆不足':'1,000 × '+(c.probability*100).toFixed(2)+'% ÷ '+c.cost+' ≈ '+c.per_1000.toFixed(3),'value');
+  node(block,'hr');
+  node(block,'b','本车实测　初筛命中 '+c.progress+' / '+c.n+'　整车合格 '+success(c)+' / '+c.n);
+  node(block,'p','实际消耗 '+num(c.tokens)+' 个新词元，每次平均 '+(c.tokens/c.n).toFixed(1)+' 个。');
+  node(block,'small',Object.entries(c.results).map(([k,v])=>(stop[k]||k)+' '+v).join(' · '));
+  all.push(...c.followups);
+ }
+ const e=$('evidence');
+ if(!all.length){node(e,'p','两个位置均无初筛命中，没有进入整车复验。');return}
+ const table=node(node(e,'div',null,'scroll'),'table'),head=node(node(table,'thead'),'tr');
+ for(const title of ['样本','位置','随机种子','词元数','必检变化','结果','报告数'])node(head,'th',title);
+ const body=node(table,'tbody');
+ for(const x of all)row(body,[x.id,x.arm,x.seed,x.tokens,x.original_checks+' → '+x.final_checks,outcomes[x.transition]+(x.reverts?' · 已撤回':''),x.reports]);
+}
+$('vehicle').onchange=e=>inspect(e.target.value);inspect('c05-3701-1');
+function filter(){
+ const f=$('filter').value;$('rows').replaceChildren();
+ for(const r of rows){
+  const good=r.choices.reduce((n,c)=>n+success(c),0);
+  if(f==='parent'&&!passed(r.parent)||f==='suffix'&&!good||f==='empty'&&(good||passed(r.parent)))continue;
+  const tr=row($('rows'),['',r.parent.original_checks+' → '+r.parent.final_checks,...r.choices.map(c=>c.progress+' / '+c.n),good,r.preferred+' 件']);
+  const b=node(tr.cells[0],'button',r.case);b.onclick=()=>{inspect(r.case);$('vehicle').focus({preventScroll:true});$('inspect').scrollIntoView({block:'start'})};
+  if(passed(r.parent))tr.cells[1].className='good';
+  if(good)tr.cells[4].className='good';
+ }
+ $('filterInfo').textContent='显示 '+$('rows').children.length+' / '+rows.length+' 辆原车。';
+}
+$('filter').onchange=filter;filter();
+</script>
+</body>
+</html>

@@ -25,3 +25,31 @@ python -m decision.evaluate_groups --out output/leave-one-out.json
 运行时只读已复验的 `stage-one.json.gz`，校验摘要和验证器参数。更改验收条件后应先重跑实验，审查结果后更新归档和摘要。两个命令默认都不会修改运行时数据。
 
 本机复验得到 65/768 次阶段一命中，228 次截断，累计 333989 个生成 token。留一车评估在 18/22 辆车上找到可用的正收益数据，四辆沿用默认探索。在这 22 辆车的两个已测切点之间，分组策略和保留最长前缀策略的选择一致，均命中 41/384 次，花费 157548 个 token。现有样本尚未证明分组收益能提升选点效果。后续实验应加入更多不同故障与回滚位置，并按原车划分训练和评价样本。
+
+## 阶段一命中后，能交付整车吗
+
+以下结果来自[原车对照](../experiments/rollback-parents.example.json)、[续写后整车复验](../experiments/rollback-suffix.example.json)和[留一车预测](../experiments/rollback-estimates.example.json)。先对 768 条续写做阶段一筛查，只把命中的 65 条送去完整验证。每条最多试 5 次机械修改。未命中的 703 条没有做整车复验。
+
+| 切点 | 续写次数 | 新增词元 | 阶段一命中 | 直接通过 13 项 | 机械修复后通过 13 项 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A，保留较长前缀 | 384 | 157,548 | 41 | 0 | 18 |
+| B，保留较短前缀 | 384 | 176,441 | 24 | 0 | 6 |
+
+65 条命中来自 15 辆原车，全都缺少轮组防脱证据。后续共生成 103 份完整报告，38 次尝试更换轴系，24 次得到合格车，14 次撤销修改。24 次成功对应 22 个不同的最终装配文件摘要，集中在 5 辆原车上。同一辆车的多次成功不能当作多辆原车。
+
+另将最初的 22 辆原车直接交给机械修复，不生成新词元。共 27 份报告，1 辆合格，与上述 5 辆互不重叠。两条路线合并覆盖 6 辆。两组的总预算不同，不能直接据此比较策略优劣。这里的合格只指同一版整车的 13 项机械检查通过。
+
+要查看每一辆原车的切点、分组依据、实际消耗、最终证据和不同尝试次数下的结果，可用仓库自带的三份记录生成本地网页。网页生成无需加载模型。
+
+```powershell
+python -m experiments.rollback_review --out output/rollback.html
+```
+
+如需从原车和已保存的续写序列重新验证，使用已配置网格和分词器的环境。请指定新目录，意外中断时可对前两条命令添加 `--resume`。
+
+```powershell
+python -m experiments.rollback_outcomes --control --out output/parents
+python -m experiments.rollback_outcomes --out output/suffix
+python -m decision.evaluate_groups --out output/cuts.json
+python -m experiments.rollback_review --parents output/parents/results.json --suffix output/suffix/results.json --estimates output/cuts.json --out output/full.html
+```

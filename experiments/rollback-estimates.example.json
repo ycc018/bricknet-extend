@@ -1,0 +1,1228 @@
+{
+  "predictions": [
+    {
+      "case": "c00-3607-0",
+      "source": "d959bcfd07fe3f7af1a4d0d0df0197fd61dbe638259588a7e3d14ef232c546b8",
+      "longest": 5,
+      "supported": true,
+      "grouped": 5,
+      "choices": [
+        {
+          "keep": 5,
+          "cost": 640,
+          "tried": 0,
+          "training": [
+            "3f456e89876fd1b50298c07545487dba4d6eda88c40115d4b2f718922288ca7e",
+            "dee356da44b59a3932d0f7d4ca31916e4ca35d0fcd5d03b82837018c807ce0f9"
+          ],
+          "per_1000": 0.08680555555555555,
+          "scope": "body",
+          "cars": 2,
+          "attempts": 36,
+          "hits": 2,
+          "support": "OBSERVED",
+          "probability": 0.05555555555555555,
+          "held_out": {
+            "hits": 0,
+            "n": 24,
+            "tokens": 14154
+          }
+        },
+        {
+          "keep": 3,
+          "cost": 640,
+          "tried": 0,
+          "training": [
+            "3f456e89876fd1b50298c07545487dba4d6eda88c40115d4b2f718922288ca7e",
+            "dee356da44b59a3932d0f7d4ca31916e4ca35d0fcd5d03b82837018c807ce0f9"
+          ],
+          "per_1000": 0.08680555555555555,
+          "scope": "body",
+          "cars": 2,
+          "attempts": 36,
+          "hits": 2,
+          "support": "OBSERVED",
+          "probability": 0.05555555555555555,
+          "held_out": {
+            "hits": 0,
+            "n": 24,
+            "tokens": 14239
+          }
+        }
+      ]
+    },
+    {
+      "case": "c06-3607-0",
+      "source": "26a75a65780779f3ebb12cadd1ded11fbc04dd426bbd3fa9081dc3722a07d066",
+      "longest": 5,
+      "supported": true,
+      "grouped": 5,
+      "choices": [
+        {
+          "keep": 5,
+          "cost": 577,
+          "tried": 0,
+          "training": [
+            "1e337af7cf7737e15c2c7a1324ecd50f0c37d35bb88b8a8b4f95368ac1ede979",
+            "2173f92ed721da1a760f530f1d53d67f2e3b5e23169c0236f3942d10ec80ecbd",
+            "5793058e24404640d1e69ce685e14fdd24c15646fd8ccc96ff1810aadc7a732b",
+            "6196448fca60339ad1fe2652e9706f5ca89073e58db1868984b1245c9a32735c",
+            "76d9180b892d96d8abb15f1267c3780acd101f68d03725c0beb2a78466db85e8",
+            "deb7e486abaf6b5796c643ae30a7c3b5f74f51497230706ab0c338b0d9ff7f3e"
+          ],
+          "per_1000": 0.31106963515975644,
+          "scope": "body",
+          "cars": 6,
+          "attempts": 156,
+          "hits": 28,
+          "support": "OBSERVED",
+          "probability": 0.1794871794871795,
+          "held_out": {
+            "hits": 0,
+            "n": 24,
+            "tokens": 12649
+          }
+        },
+        {
+          "keep": 1,
+          "cost": 640,
+          "tried": 0,
+          "training": [
+            "1e337af7cf7737e15c2c7a1324ecd50f0c37d35bb88b8a8b4f95368ac1ede979",
+            "deb7e486abaf6b5796c643ae30a7c3b5f74f51497230706ab0c338b0d9ff7f3e"
+          ],
+          "per_1000": 0.06510416666666666,
+          "scope": "base",
+          "cars": 2,
+          "attempts": 48,
+          "hits": 2,
+          "support": "OBSERVED",
+          "probability": 0.041666666666666664,
+          "held_out": {
+            "hits": 1,
+            "n": 24,
+            "tokens": 11202
+          }
+        }
+      ]
+    },
+    {
+      "case": "c09-3607-0",
+      "source": "59138decd1223df28a31bc1727b80a8eb9120dd6b636d4892f0a4d51d95ff2b0",
+      "longest": 5,
+      "supported": true,
+      "grouped": 5,
+      "choices": [
+        {
+          "keep": 5,
+          "cost": 533,
+          "tried": 0,
+          "training": [
+            "31567f8ba463ec43133e73140467fbc17e5cd8a2f907c5130c0500e6fb3c42fd",
+            "36650512fec787d8c81f63551eb6b41f2eee199b87182ab5d9d9ea242f79591b",
+            "5fc0ef6c9f0515a0b8c0ae116b9f3c55c82294e9275e1d82a150479f21a707fe",
+            "947b4f0f413972fcf330fbaa54cc87591ddb2564f8576bf7a6d7a293d55ef2da",
+            "bcd1845b9caa9c6124150a6d0a0a463ff570f75ad2fd41b04a4e61c75d50033f",
+            "e0b8ff3b864036d593d920b1e30cdac77e9886424164080fe0256f26c76ab0f2",
+            "e11bbe3de5fdaece05124273e9bf5af8cd6e3cd91109ed98403aff7d20605f95"
+          ],
+          "per_1000": 0.14592453616843862,
+          "scope": "body",
+          "cars": 7,
+          "attempts": 180,
+          "hits": 14,
+          "support": "OBSERVED",
+          "probability": 0.07777777777777778,
+          "held_out": {
+            "hits": 1,
+            "n": 24,
+            "tokens": 7787
+          }
+        },
+        {
+          "keep": 4,
+          "cost": 556,
+          "tried": 0,
+          "training": [
+            "ee70fe61d19854852611f4758ee265d7ab021e6cbaf490aa3fff0e296ebb8f21"
+          ],
+          "per_1000": null,
+          "scope": "tyre",
+          "cars": 1,
+          "attempts": 12,
+          "hits": 0,
+          "support": "LOW_SUPPORT",
+          "probability": null,
+          "held_out": {
+            "hits": 2,
+            "n": 24,
+            "tokens": 7346
+          }
+        }
+      ]
+    },
+    {
+      "case": "c03-3607-1",
+      "source": "5fc0ef6c9f0515a0b8c0ae116b9f3c55c82294e9275e1d82a150479f21a707fe",
+      "longest": 24,
+      "supported": true,
+      "grouped": 24,
+      "choices": [
+        {
+          "keep": 24,
+          "cost": 371,
+          "tried": 0,
+          "training": [
+            "31567f8ba463ec43133e73140467fbc17e5cd8a2f907c5130c0500e6fb3c42fd",
+            "36650512fec787d8c81f63551eb6b41f2eee199b87182ab5d9d9ea242f79591b",
+            "59138decd1223df28a31bc1727b80a8eb9120dd6b636d4892f0a4d51d95ff2b0",
+            "947b4f0f413972fcf330fbaa54cc87591ddb2564f8576bf7a6d7a293d55ef2da",
+            "bcd1845b9caa9c6124150a6d0a0a463ff570f75ad2fd41b04a4e61c75d50033f",
+            "e0b8ff3b864036d593d920b1e30cdac77e9886424164080fe0256f26c76ab0f2",
+            "e11bbe3de5fdaece05124273e9bf5af8cd6e3cd91109ed98403aff7d20605f95"
+          ],
+          "per_1000": 0.12094823415578132,
+          "scope": "body",
+          "cars": 7,
+          "attempts": 156,
+          "hits": 7,
+          "support": "OBSERVED",
+          "probability": 0.04487179487179487,
+          "held_out": {
+            "hits": 5,
+            "n": 24,
+            "tokens": 7737
+          }
+        },
+        {
+          "keep": 23,
+          "cost": 389,
+          "tried": 0,
+          "training": [
+            "31567f8ba463ec43133e73140467fbc17e5cd8a2f907c5130c0500e6fb3c42fd",
+            "36650512fec787d8c81f63551eb6b41f2eee199b87182ab5d9d9ea242f79591b",
+            "59138decd1223df28a31bc1727b80a8eb9120dd6b636d4892f0a4d51d95ff2b0",
+            "947b4f0f413972fcf330fbaa54cc87591ddb2564f8576bf7a6d7a293d55ef2da",
+            "bcd1845b9caa9c6124150a6d0a0a463ff570f75ad2fd41b04a4e61c75d50033f",
+            "e0b8ff3b864036d593d920b1e30cdac77e9886424164080fe0256f26c76ab0f2",
+            "e11bbe3de5fdaece05124273e9bf5af8cd6e3cd91109ed98403aff7d20605f95"
+          ],
+          "per_1000": 0.1153516577681102,
+          "scope": "body",
+          "cars": 7,
+          "attempts": 156,
+          "hits": 7,
+          "support": "OBSERVED",
+          "probability": 0.04487179487179487,
+          "held_out": {
+            "hits": 3,
+            "n": 24,
+            "tokens": 8124
+          }
+        }
+      ]
+    },
+    {
+      "case": "c04-3607-1",
+      "source": "1e337af7cf7737e15c2c7a1324ecd50f0c37d35bb88b8a8b4f95368ac1ede979",
+      "longest": 10,
+      "supported": true,
+      "grouped": 10,
+      "choices": [
+        {
+          "keep": 10,
+          "cost": 640,
+          "tried": 0,
+          "training": [
+            "2173f92ed721da1a760f530f1d53d67f2e3b5e23169c0236f3942d10ec80ecbd",
+            "26a75a65780779f3ebb12cadd1ded11fbc04dd426bbd3fa9081dc3722a07d066",
+            "5793058e24404640d1e69ce685e14fdd24c15646fd8ccc96ff1810aadc7a732b",
+            "6196448fca60339ad1fe2652e9706f5ca89073e58db1868984b1245c9a32735c",
+            "76d9180b892d96d8abb15f1267c3780acd101f68d03725c0beb2a78466db85e8",
+            "deb7e486abaf6b5796c643ae30a7c3b5f74f51497230706ab0c338b0d9ff7f3e"
+          ],
+          "per_1000": 0.2704326923076923,
+          "scope": "body",
+          "cars": 6,
+          "attempts": 156,
+          "hits": 27,
+          "support": "OBSERVED",
+          "probability": 0.17307692307692307,
+          "held_out": {
+            "hits": 1,
+            "n": 24,
+            "tokens": 9625
+          }
+        },
+        {
+          "keep": 1,
+          "cost": 640,
+          "tried": 0,
+          "training": [
+            "26a75a65780779f3ebb12cadd1ded11fbc04dd426bbd3fa9081dc3722a07d066",
+            "deb7e486abaf6b5796c643ae30a7c3b5f74f51497230706ab0c338b0d9ff7f3e"
+          ],
+          "per_1000": 0.06510416666666666,
+          "scope": "base",
+          "cars": 2,
+          "attempts": 48,
+          "hits": 2,
+          "support": "OBSERVED",
+          "probability": 0.041666666666666664,
+          "held_out": {
+            "hits": 1,
+            "n": 24,
+            "tokens": 14264
+          }
+        }
+      ]
+    },
+    {
+      "case": "c05-3701-1",
+      "source": "deb7e486abaf6b5796c643ae30a7c3b5f74f51497230706ab0c338b0d9ff7f3e",
+      "longest": 12,
+      "supported": true,
+      "grouped": 12,
+      "choices": [
+        {
+          "keep": 12,
+          "cost": 133,
+          "tried": 0,
+          "training": [
+            "1e337af7cf7737e15c2c7a1324ecd50f0c37d35bb88b8a8b4f95368ac1ede979",
+            "2173f92ed721da1a760f530f1d53d67f2e3b5e23169c0236f3942d10ec80ecbd",
+            "26a75a65780779f3ebb12cadd1ded11fbc04dd426bbd3fa9081dc3722a07d066",
+            "5793058e24404640d1e69ce685e14fdd24c15646fd8ccc96ff1810aadc7a732b",
+            "6196448fca60339ad1fe2652e9706f5ca89073e58db1868984b1245c9a32735c",
+            "76d9180b892d96d8abb15f1267c3780acd101f68d03725c0beb2a78466db85e8"
+          ],
+          "per_1000": 0.8193560825139773,
+          "scope": "body",
+          "cars": 6,
+          "attempts": 156,
+          "hits": 17,
+          "support": "OBSERVED",
+          "probability": 0.10897435897435898,
+          "held_out": {
+            "hits": 11,
+            "n": 24,
+            "tokens": 4585
+          }
+        },
+        {
+          "keep": 2,
+          "cost": 369,
+          "tried": 0,
+          "training": [
+            "1e337af7cf7737e15c2c7a1324ecd50f0c37d35bb88b8a8b4f95368ac1ede979",
+            "26a75a65780779f3ebb12cadd1ded11fbc04dd426bbd3fa9081dc3722a07d066"
+          ],
+          "per_1000": 0.11291779584462511,
+          "scope": "base",
+          "cars": 2,
+          "attempts": 48,
+          "hits": 2,
+          "support": "OBSERVED",
+          "probability": 0.041666666666666664,
+          "held_out": {
+            "hits": 1,
+            "n": 24,
+            "tokens": 12874
+          }
+        }
+      ]
+    },
+    {
+      "case": "c07-3821-1",
+      "source": "947b4f0f413972fcf330fbaa54cc87591ddb2564f8576bf7a6d7a293d55ef2da",
+      "longest": 3,
+      "supported": true,
+      "grouped": 3,
+      "choices": [
+        {
+          "keep": 3,
+          "cost": 640,
+          "tried": 0,
+          "training": [
+            "31567f8ba463ec43133e73140467fbc17e5cd8a2f907c5130c0500e6fb3c42fd",
+            "36650512fec787d8c81f63551eb6b41f2eee199b87182ab5d9d9ea242f79591b",
+            "59138decd1223df28a31bc1727b80a8eb9120dd6b636d4892f0a4d51d95ff2b0",
+            "5fc0ef6c9f0515a0b8c0ae116b9f3c55c82294e9275e1d82a150479f21a707fe",
+            "bcd1845b9caa9c6124150a6d0a0a463ff570f75ad2fd41b04a4e61c75d50033f",
+            "e0b8ff3b864036d593d920b1e30cdac77e9886424164080fe0256f26c76ab0f2",
+            "e11bbe3de5fdaece05124273e9bf5af8cd6e3cd91109ed98403aff7d20605f95"
+          ],
+          "per_1000": 0.10416666666666667,
+          "scope": "body",
+          "cars": 7,
+          "attempts": 180,
+          "hits": 12,
+          "support": "OBSERVED",
+          "probability": 0.06666666666666667,
+          "held_out": {
+            "hits": 3,
+            "n": 24,
+            "tokens": 10571
+          }
+        },
+        {
+          "keep": 2,
+          "cost": 640,
+          "tried": 0,
+          "training": [
+            "87c9e3cc15be7207ecb67a2b87f5fa0b08f2bf91a8551a5a900a82c495d3bc04"
+          ],
+          "per_1000": null,
+          "scope": "base",
+          "cars": 1,
+          "attempts": 24,
+          "hits": 3,
+          "support": "LOW_SUPPORT",
+          "probability": null,
+          "held_out": {
+            "hits": 1,
+            "n": 24,
+            "tokens": 9248
+          }
+        }
+      ]
+    },
+    {
+      "case": "c08-3907-1",
+      "source": "2173f92ed721da1a760f530f1d53d67f2e3b5e23169c0236f3942d10ec80ecbd",
+      "longest": 6,
+      "supported": true,
+      "grouped": 6,
+      "choices": [
+        {
+          "keep": 6,
+          "cost": 277,
+          "tried": 0,
+          "training": [
+            "1e337af7cf7737e15c2c7a1324ecd50f0c37d35bb88b8a8b4f95368ac1ede979",
+            "26a75a65780779f3ebb12cadd1ded11fbc04dd426bbd3fa9081dc3722a07d066",
+            "5793058e24404640d1e69ce685e14fdd24c15646fd8ccc96ff1810aadc7a732b",
+            "6196448fca60339ad1fe2652e9706f5ca89073e58db1868984b1245c9a32735c",
+            "76d9180b892d96d8abb15f1267c3780acd101f68d03725c0beb2a78466db85e8",
+            "deb7e486abaf6b5796c643ae30a7c3b5f74f51497230706ab0c338b0d9ff7f3e"
+          ],
+          "per_1000": 0.6290340225358276,
+          "scope": "body",
+          "cars": 6,
+          "attempts": 132,
+          "hits": 23,
+          "support": "OBSERVED",
+          "probability": 0.17424242424242425,
+          "held_out": {
+            "hits": 2,
+            "n": 24,
+            "tokens": 9983
+          }
+        },
+        {
+          "keep": 4,
+          "cost": 317,
+          "tried": 0,
+          "training": [
+            "1e337af7cf7737e15c2c7a1324ecd50f0c37d35bb88b8a8b4f95368ac1ede979",
+            "26a75a65780779f3ebb12cadd1ded11fbc04dd426bbd3fa9081dc3722a07d066",
+            "5793058e24404640d1e69ce685e14fdd24c15646fd8ccc96ff1810aadc7a732b",
+            "6196448fca60339ad1fe2652e9706f5ca89073e58db1868984b1245c9a32735c",
+            "76d9180b892d96d8abb15f1267c3780acd101f68d03725c0beb2a78466db85e8",
+            "deb7e486abaf6b5796c643ae30a7c3b5f74f51497230706ab0c338b0d9ff7f3e"
+          ],
+          "per_1000": 0.5496606442978683,
+          "scope": "body",
+          "cars": 6,
+          "attempts": 132,
+          "hits": 23,
+          "support": "OBSERVED",
+          "probability": 0.17424242424242425,
+          "held_out": {
+            "hits": 3,
+            "n": 24,
+            "tokens": 10047
+          }
+        }
+      ]
+    },
+    {
+      "case": "c02-4051-1",
+      "source": "3f456e89876fd1b50298c07545487dba4d6eda88c40115d4b2f718922288ca7e",
+      "longest": 18,
+      "supported": true,
+      "grouped": 18,
+      "choices": [
+        {
+          "keep": 18,
+          "cost": 179,
+          "tried": 0,
+          "training": [
+            "05f957bb9ef29d1a33ed336df7881d2740263fa8ced9e75a9d0a8b902fc71f05",
+            "dee356da44b59a3932d0f7d4ca31916e4ca35d0fcd5d03b82837018c807ce0f9"
+          ],
+          "per_1000": 0.23277467411545621,
+          "scope": "guard",
+          "cars": 2,
+          "attempts": 24,
+          "hits": 1,
+          "support": "OBSERVED",
+          "probability": 0.041666666666666664,
+          "held_out": {
+            "hits": 0,
+            "n": 24,
+            "tokens": 6763
+          }
+        },
+        {
+          "keep": 17,
+          "cost": 197,
+          "tried": 0,
+          "training": [
+            "d959bcfd07fe3f7af1a4d0d0df0197fd61dbe638259588a7e3d14ef232c546b8",
+            "dee356da44b59a3932d0f7d4ca31916e4ca35d0fcd5d03b82837018c807ce0f9"
+          ],
+          "per_1000": 0.0,
+          "scope": "body",
+          "cars": 2,
+          "attempts": 60,
+          "hits": 0,
+          "support": "OBSERVED",
+          "probability": 0.0,
+          "held_out": {
+            "hits": 2,
+            "n": 24,
+            "tokens": 7959
+          }
+        }
+      ]
+    },
+    {
+      "case": "c01-4153-0",
+      "source": "87c9e3cc15be7207ecb67a2b87f5fa0b08f2bf91a8551a5a900a82c495d3bc04",
+      "longest": 5,
+      "supported": false,
+      "grouped": 5,
+      "choices": [
+        {
+          "keep": 5,
+          "cost": 564,
+          "tried": 0,
+          "training": [
+            "947b4f0f413972fcf330fbaa54cc87591ddb2564f8576bf7a6d7a293d55ef2da"
+          ],
+          "per_1000": null,
+          "scope": "base",
+          "cars": 1,
+          "attempts": 24,
+          "hits": 1,
+          "support": "LOW_SUPPORT",
+          "probability": null,
+          "held_out": {
+            "hits": 3,
+            "n": 24,
+            "tokens": 12867
+          }
+        },
+        {
+          "keep": 2,
+          "cost": 640,
+          "tried": 0,
+          "training": [
+            "c845ffde8309b4d67d58c8c45c2da95291cfde23c101c66e3e3a26edcc05658c"
+          ],
+          "per_1000": null,
+          "scope": "mount",
+          "cars": 1,
+          "attempts": 12,
+          "hits": 1,
+          "support": "LOW_SUPPORT",
+          "probability": null,
+          "held_out": {
+            "hits": 0,
+            "n": 24,
+            "tokens": 14810
+          }
+        }
+      ]
+    },
+    {
+      "case": "c00-3607-1",
+      "source": "c845ffde8309b4d67d58c8c45c2da95291cfde23c101c66e3e3a26edcc05658c",
+      "longest": 4,
+      "supported": false,
+      "grouped": 4,
+      "choices": [
+        {
+          "keep": 4,
+          "cost": 222,
+          "tried": 0,
+          "training": [
+            "e0b8ff3b864036d593d920b1e30cdac77e9886424164080fe0256f26c76ab0f2"
+          ],
+          "per_1000": null,
+          "scope": "guard",
+          "cars": 1,
+          "attempts": 12,
+          "hits": 2,
+          "support": "LOW_SUPPORT",
+          "probability": null,
+          "held_out": {
+            "hits": 3,
+            "n": 12,
+            "tokens": 4593
+          }
+        },
+        {
+          "keep": 1,
+          "cost": 294,
+          "tried": 0,
+          "training": [
+            "87c9e3cc15be7207ecb67a2b87f5fa0b08f2bf91a8551a5a900a82c495d3bc04"
+          ],
+          "per_1000": null,
+          "scope": "mount",
+          "cars": 1,
+          "attempts": 24,
+          "hits": 0,
+          "support": "LOW_SUPPORT",
+          "probability": null,
+          "held_out": {
+            "hits": 1,
+            "n": 12,
+            "tokens": 6554
+          }
+        }
+      ]
+    },
+    {
+      "case": "c00-3821-0",
+      "source": "dee356da44b59a3932d0f7d4ca31916e4ca35d0fcd5d03b82837018c807ce0f9",
+      "longest": 14,
+      "supported": true,
+      "grouped": 14,
+      "choices": [
+        {
+          "keep": 14,
+          "cost": 541,
+          "tried": 0,
+          "training": [
+            "3f456e89876fd1b50298c07545487dba4d6eda88c40115d4b2f718922288ca7e",
+            "d959bcfd07fe3f7af1a4d0d0df0197fd61dbe638259588a7e3d14ef232c546b8"
+          ],
+          "per_1000": 0.05134524543027315,
+          "scope": "body",
+          "cars": 2,
+          "attempts": 72,
+          "hits": 2,
+          "support": "OBSERVED",
+          "probability": 0.027777777777777776,
+          "held_out": {
+            "hits": 0,
+            "n": 12,
+            "tokens": 6710
+          }
+        },
+        {
+          "keep": 13,
+          "cost": 561,
+          "tried": 0,
+          "training": [
+            "05f957bb9ef29d1a33ed336df7881d2740263fa8ced9e75a9d0a8b902fc71f05",
+            "3f456e89876fd1b50298c07545487dba4d6eda88c40115d4b2f718922288ca7e"
+          ],
+          "per_1000": 0.04951475539710833,
+          "scope": "guard",
+          "cars": 2,
+          "attempts": 36,
+          "hits": 1,
+          "support": "OBSERVED",
+          "probability": 0.027777777777777776,
+          "held_out": {
+            "hits": 0,
+            "n": 12,
+            "tokens": 6629
+          }
+        }
+      ]
+    },
+    {
+      "case": "c03-3821-0",
+      "source": "ee70fe61d19854852611f4758ee265d7ab021e6cbaf490aa3fff0e296ebb8f21",
+      "longest": 14,
+      "supported": false,
+      "grouped": 14,
+      "choices": [
+        {
+          "keep": 14,
+          "cost": 216,
+          "tried": 0,
+          "training": [
+            "59138decd1223df28a31bc1727b80a8eb9120dd6b636d4892f0a4d51d95ff2b0"
+          ],
+          "per_1000": null,
+          "scope": "tyre",
+          "cars": 1,
+          "attempts": 24,
+          "hits": 2,
+          "support": "LOW_SUPPORT",
+          "probability": null,
+          "held_out": {
+            "hits": 0,
+            "n": 12,
+            "tokens": 3433
+          }
+        },
+        {
+          "keep": 13,
+          "cost": 249,
+          "tried": 0,
+          "training": [],
+          "per_1000": null,
+          "scope": "rim",
+          "cars": 0,
+          "attempts": 0,
+          "hits": 0,
+          "support": "NO_DATA",
+          "probability": null,
+          "held_out": {
+            "hits": 0,
+            "n": 12,
+            "tokens": 3390
+          }
+        }
+      ]
+    },
+    {
+      "case": "c04-3821-0",
+      "source": "e11bbe3de5fdaece05124273e9bf5af8cd6e3cd91109ed98403aff7d20605f95",
+      "longest": 11,
+      "supported": true,
+      "grouped": 11,
+      "choices": [
+        {
+          "keep": 11,
+          "cost": 568,
+          "tried": 0,
+          "training": [
+            "31567f8ba463ec43133e73140467fbc17e5cd8a2f907c5130c0500e6fb3c42fd",
+            "36650512fec787d8c81f63551eb6b41f2eee199b87182ab5d9d9ea242f79591b",
+            "59138decd1223df28a31bc1727b80a8eb9120dd6b636d4892f0a4d51d95ff2b0",
+            "5fc0ef6c9f0515a0b8c0ae116b9f3c55c82294e9275e1d82a150479f21a707fe",
+            "947b4f0f413972fcf330fbaa54cc87591ddb2564f8576bf7a6d7a293d55ef2da",
+            "bcd1845b9caa9c6124150a6d0a0a463ff570f75ad2fd41b04a4e61c75d50033f",
+            "e0b8ff3b864036d593d920b1e30cdac77e9886424164080fe0256f26c76ab0f2"
+          ],
+          "per_1000": 0.11737089201877936,
+          "scope": "body",
+          "cars": 7,
+          "attempts": 180,
+          "hits": 12,
+          "support": "OBSERVED",
+          "probability": 0.06666666666666667,
+          "held_out": {
+            "hits": 2,
+            "n": 12,
+            "tokens": 4755
+          }
+        },
+        {
+          "keep": 10,
+          "cost": 586,
+          "tried": 0,
+          "training": [
+            "31567f8ba463ec43133e73140467fbc17e5cd8a2f907c5130c0500e6fb3c42fd",
+            "36650512fec787d8c81f63551eb6b41f2eee199b87182ab5d9d9ea242f79591b",
+            "59138decd1223df28a31bc1727b80a8eb9120dd6b636d4892f0a4d51d95ff2b0",
+            "5fc0ef6c9f0515a0b8c0ae116b9f3c55c82294e9275e1d82a150479f21a707fe",
+            "947b4f0f413972fcf330fbaa54cc87591ddb2564f8576bf7a6d7a293d55ef2da",
+            "bcd1845b9caa9c6124150a6d0a0a463ff570f75ad2fd41b04a4e61c75d50033f",
+            "e0b8ff3b864036d593d920b1e30cdac77e9886424164080fe0256f26c76ab0f2"
+          ],
+          "per_1000": 0.11376564277588169,
+          "scope": "body",
+          "cars": 7,
+          "attempts": 180,
+          "hits": 12,
+          "support": "OBSERVED",
+          "probability": 0.06666666666666667,
+          "held_out": {
+            "hits": 1,
+            "n": 12,
+            "tokens": 5261
+          }
+        }
+      ]
+    },
+    {
+      "case": "c09-3821-0",
+      "source": "05f957bb9ef29d1a33ed336df7881d2740263fa8ced9e75a9d0a8b902fc71f05",
+      "longest": 5,
+      "supported": false,
+      "grouped": 5,
+      "choices": [
+        {
+          "keep": 5,
+          "cost": 557,
+          "tried": 0,
+          "training": [
+            "3f456e89876fd1b50298c07545487dba4d6eda88c40115d4b2f718922288ca7e",
+            "dee356da44b59a3932d0f7d4ca31916e4ca35d0fcd5d03b82837018c807ce0f9"
+          ],
+          "per_1000": 0.0,
+          "scope": "guard",
+          "cars": 2,
+          "attempts": 36,
+          "hits": 0,
+          "support": "OBSERVED",
+          "probability": 0.0,
+          "held_out": {
+            "hits": 1,
+            "n": 12,
+            "tokens": 6050
+          }
+        },
+        {
+          "keep": 2,
+          "cost": 637,
+          "tried": 0,
+          "training": [],
+          "per_1000": null,
+          "scope": "base",
+          "cars": 0,
+          "attempts": 0,
+          "hits": 0,
+          "support": "NO_DATA",
+          "probability": null,
+          "held_out": {
+            "hits": 0,
+            "n": 12,
+            "tokens": 6899
+          }
+        }
+      ]
+    },
+    {
+      "case": "c00-3821-1",
+      "source": "e0b8ff3b864036d593d920b1e30cdac77e9886424164080fe0256f26c76ab0f2",
+      "longest": 8,
+      "supported": true,
+      "grouped": 8,
+      "choices": [
+        {
+          "keep": 8,
+          "cost": 520,
+          "tried": 0,
+          "training": [
+            "31567f8ba463ec43133e73140467fbc17e5cd8a2f907c5130c0500e6fb3c42fd",
+            "36650512fec787d8c81f63551eb6b41f2eee199b87182ab5d9d9ea242f79591b",
+            "59138decd1223df28a31bc1727b80a8eb9120dd6b636d4892f0a4d51d95ff2b0",
+            "5fc0ef6c9f0515a0b8c0ae116b9f3c55c82294e9275e1d82a150479f21a707fe",
+            "947b4f0f413972fcf330fbaa54cc87591ddb2564f8576bf7a6d7a293d55ef2da",
+            "bcd1845b9caa9c6124150a6d0a0a463ff570f75ad2fd41b04a4e61c75d50033f",
+            "e11bbe3de5fdaece05124273e9bf5af8cd6e3cd91109ed98403aff7d20605f95"
+          ],
+          "per_1000": 0.1502403846153846,
+          "scope": "body",
+          "cars": 7,
+          "attempts": 192,
+          "hits": 15,
+          "support": "OBSERVED",
+          "probability": 0.078125,
+          "held_out": {
+            "hits": 0,
+            "n": 12,
+            "tokens": 5604
+          }
+        },
+        {
+          "keep": 7,
+          "cost": 544,
+          "tried": 0,
+          "training": [
+            "c845ffde8309b4d67d58c8c45c2da95291cfde23c101c66e3e3a26edcc05658c"
+          ],
+          "per_1000": null,
+          "scope": "guard",
+          "cars": 1,
+          "attempts": 12,
+          "hits": 3,
+          "support": "LOW_SUPPORT",
+          "probability": null,
+          "held_out": {
+            "hits": 2,
+            "n": 12,
+            "tokens": 3953
+          }
+        }
+      ]
+    },
+    {
+      "case": "c00-3907-0",
+      "source": "bcd1845b9caa9c6124150a6d0a0a463ff570f75ad2fd41b04a4e61c75d50033f",
+      "longest": 15,
+      "supported": true,
+      "grouped": 15,
+      "choices": [
+        {
+          "keep": 15,
+          "cost": 519,
+          "tried": 0,
+          "training": [
+            "31567f8ba463ec43133e73140467fbc17e5cd8a2f907c5130c0500e6fb3c42fd",
+            "36650512fec787d8c81f63551eb6b41f2eee199b87182ab5d9d9ea242f79591b",
+            "59138decd1223df28a31bc1727b80a8eb9120dd6b636d4892f0a4d51d95ff2b0",
+            "5fc0ef6c9f0515a0b8c0ae116b9f3c55c82294e9275e1d82a150479f21a707fe",
+            "947b4f0f413972fcf330fbaa54cc87591ddb2564f8576bf7a6d7a293d55ef2da",
+            "e0b8ff3b864036d593d920b1e30cdac77e9886424164080fe0256f26c76ab0f2",
+            "e11bbe3de5fdaece05124273e9bf5af8cd6e3cd91109ed98403aff7d20605f95"
+          ],
+          "per_1000": 0.16056518946692355,
+          "scope": "body",
+          "cars": 7,
+          "attempts": 180,
+          "hits": 15,
+          "support": "OBSERVED",
+          "probability": 0.08333333333333333,
+          "held_out": {
+            "hits": 0,
+            "n": 12,
+            "tokens": 5415
+          }
+        },
+        {
+          "keep": 2,
+          "cost": 640,
+          "tried": 0,
+          "training": [
+            "31567f8ba463ec43133e73140467fbc17e5cd8a2f907c5130c0500e6fb3c42fd",
+            "36650512fec787d8c81f63551eb6b41f2eee199b87182ab5d9d9ea242f79591b",
+            "59138decd1223df28a31bc1727b80a8eb9120dd6b636d4892f0a4d51d95ff2b0",
+            "5fc0ef6c9f0515a0b8c0ae116b9f3c55c82294e9275e1d82a150479f21a707fe",
+            "947b4f0f413972fcf330fbaa54cc87591ddb2564f8576bf7a6d7a293d55ef2da",
+            "e0b8ff3b864036d593d920b1e30cdac77e9886424164080fe0256f26c76ab0f2",
+            "e11bbe3de5fdaece05124273e9bf5af8cd6e3cd91109ed98403aff7d20605f95"
+          ],
+          "per_1000": 0.13020833333333331,
+          "scope": "body",
+          "cars": 7,
+          "attempts": 180,
+          "hits": 15,
+          "support": "OBSERVED",
+          "probability": 0.08333333333333333,
+          "held_out": {
+            "hits": 0,
+            "n": 12,
+            "tokens": 7274
+          }
+        }
+      ]
+    },
+    {
+      "case": "c07-3907-0",
+      "source": "36650512fec787d8c81f63551eb6b41f2eee199b87182ab5d9d9ea242f79591b",
+      "longest": 9,
+      "supported": true,
+      "grouped": 9,
+      "choices": [
+        {
+          "keep": 9,
+          "cost": 355,
+          "tried": 0,
+          "training": [
+            "31567f8ba463ec43133e73140467fbc17e5cd8a2f907c5130c0500e6fb3c42fd",
+            "59138decd1223df28a31bc1727b80a8eb9120dd6b636d4892f0a4d51d95ff2b0",
+            "5fc0ef6c9f0515a0b8c0ae116b9f3c55c82294e9275e1d82a150479f21a707fe",
+            "947b4f0f413972fcf330fbaa54cc87591ddb2564f8576bf7a6d7a293d55ef2da",
+            "bcd1845b9caa9c6124150a6d0a0a463ff570f75ad2fd41b04a4e61c75d50033f",
+            "e0b8ff3b864036d593d920b1e30cdac77e9886424164080fe0256f26c76ab0f2",
+            "e11bbe3de5fdaece05124273e9bf5af8cd6e3cd91109ed98403aff7d20605f95"
+          ],
+          "per_1000": 0.23474178403755866,
+          "scope": "body",
+          "cars": 7,
+          "attempts": 180,
+          "hits": 15,
+          "support": "OBSERVED",
+          "probability": 0.08333333333333333,
+          "held_out": {
+            "hits": 0,
+            "n": 12,
+            "tokens": 4619
+          }
+        },
+        {
+          "keep": 4,
+          "cost": 456,
+          "tried": 0,
+          "training": [
+            "31567f8ba463ec43133e73140467fbc17e5cd8a2f907c5130c0500e6fb3c42fd",
+            "59138decd1223df28a31bc1727b80a8eb9120dd6b636d4892f0a4d51d95ff2b0",
+            "5fc0ef6c9f0515a0b8c0ae116b9f3c55c82294e9275e1d82a150479f21a707fe",
+            "947b4f0f413972fcf330fbaa54cc87591ddb2564f8576bf7a6d7a293d55ef2da",
+            "bcd1845b9caa9c6124150a6d0a0a463ff570f75ad2fd41b04a4e61c75d50033f",
+            "e0b8ff3b864036d593d920b1e30cdac77e9886424164080fe0256f26c76ab0f2",
+            "e11bbe3de5fdaece05124273e9bf5af8cd6e3cd91109ed98403aff7d20605f95"
+          ],
+          "per_1000": 0.18274853801169588,
+          "scope": "body",
+          "cars": 7,
+          "attempts": 180,
+          "hits": 15,
+          "support": "OBSERVED",
+          "probability": 0.08333333333333333,
+          "held_out": {
+            "hits": 0,
+            "n": 12,
+            "tokens": 4546
+          }
+        }
+      ]
+    },
+    {
+      "case": "c09-3907-1",
+      "source": "5793058e24404640d1e69ce685e14fdd24c15646fd8ccc96ff1810aadc7a732b",
+      "longest": 15,
+      "supported": true,
+      "grouped": 15,
+      "choices": [
+        {
+          "keep": 15,
+          "cost": 191,
+          "tried": 0,
+          "training": [
+            "1e337af7cf7737e15c2c7a1324ecd50f0c37d35bb88b8a8b4f95368ac1ede979",
+            "2173f92ed721da1a760f530f1d53d67f2e3b5e23169c0236f3942d10ec80ecbd",
+            "26a75a65780779f3ebb12cadd1ded11fbc04dd426bbd3fa9081dc3722a07d066",
+            "6196448fca60339ad1fe2652e9706f5ca89073e58db1868984b1245c9a32735c",
+            "76d9180b892d96d8abb15f1267c3780acd101f68d03725c0beb2a78466db85e8",
+            "deb7e486abaf6b5796c643ae30a7c3b5f74f51497230706ab0c338b0d9ff7f3e"
+          ],
+          "per_1000": 0.939723452812458,
+          "scope": "body",
+          "cars": 6,
+          "attempts": 156,
+          "hits": 28,
+          "support": "OBSERVED",
+          "probability": 0.1794871794871795,
+          "held_out": {
+            "hits": 0,
+            "n": 12,
+            "tokens": 5043
+          }
+        },
+        {
+          "keep": 14,
+          "cost": 209,
+          "tried": 0,
+          "training": [
+            "1e337af7cf7737e15c2c7a1324ecd50f0c37d35bb88b8a8b4f95368ac1ede979",
+            "2173f92ed721da1a760f530f1d53d67f2e3b5e23169c0236f3942d10ec80ecbd",
+            "26a75a65780779f3ebb12cadd1ded11fbc04dd426bbd3fa9081dc3722a07d066",
+            "6196448fca60339ad1fe2652e9706f5ca89073e58db1868984b1245c9a32735c",
+            "76d9180b892d96d8abb15f1267c3780acd101f68d03725c0beb2a78466db85e8",
+            "deb7e486abaf6b5796c643ae30a7c3b5f74f51497230706ab0c338b0d9ff7f3e"
+          ],
+          "per_1000": 0.858790332474543,
+          "scope": "body",
+          "cars": 6,
+          "attempts": 156,
+          "hits": 28,
+          "support": "OBSERVED",
+          "probability": 0.1794871794871795,
+          "held_out": {
+            "hits": 0,
+            "n": 12,
+            "tokens": 7219
+          }
+        }
+      ]
+    },
+    {
+      "case": "c07-4051-1",
+      "source": "31567f8ba463ec43133e73140467fbc17e5cd8a2f907c5130c0500e6fb3c42fd",
+      "longest": 5,
+      "supported": true,
+      "grouped": 5,
+      "choices": [
+        {
+          "keep": 5,
+          "cost": 583,
+          "tried": 0,
+          "training": [
+            "36650512fec787d8c81f63551eb6b41f2eee199b87182ab5d9d9ea242f79591b",
+            "59138decd1223df28a31bc1727b80a8eb9120dd6b636d4892f0a4d51d95ff2b0",
+            "5fc0ef6c9f0515a0b8c0ae116b9f3c55c82294e9275e1d82a150479f21a707fe",
+            "947b4f0f413972fcf330fbaa54cc87591ddb2564f8576bf7a6d7a293d55ef2da",
+            "bcd1845b9caa9c6124150a6d0a0a463ff570f75ad2fd41b04a4e61c75d50033f",
+            "e0b8ff3b864036d593d920b1e30cdac77e9886424164080fe0256f26c76ab0f2",
+            "e11bbe3de5fdaece05124273e9bf5af8cd6e3cd91109ed98403aff7d20605f95"
+          ],
+          "per_1000": 0.1429388221841052,
+          "scope": "body",
+          "cars": 7,
+          "attempts": 180,
+          "hits": 15,
+          "support": "OBSERVED",
+          "probability": 0.08333333333333333,
+          "held_out": {
+            "hits": 0,
+            "n": 12,
+            "tokens": 7208
+          }
+        },
+        {
+          "keep": 3,
+          "cost": 622,
+          "tried": 0,
+          "training": [
+            "36650512fec787d8c81f63551eb6b41f2eee199b87182ab5d9d9ea242f79591b",
+            "59138decd1223df28a31bc1727b80a8eb9120dd6b636d4892f0a4d51d95ff2b0",
+            "5fc0ef6c9f0515a0b8c0ae116b9f3c55c82294e9275e1d82a150479f21a707fe",
+            "947b4f0f413972fcf330fbaa54cc87591ddb2564f8576bf7a6d7a293d55ef2da",
+            "bcd1845b9caa9c6124150a6d0a0a463ff570f75ad2fd41b04a4e61c75d50033f",
+            "e0b8ff3b864036d593d920b1e30cdac77e9886424164080fe0256f26c76ab0f2",
+            "e11bbe3de5fdaece05124273e9bf5af8cd6e3cd91109ed98403aff7d20605f95"
+          ],
+          "per_1000": 0.1339764201500536,
+          "scope": "body",
+          "cars": 7,
+          "attempts": 180,
+          "hits": 15,
+          "support": "OBSERVED",
+          "probability": 0.08333333333333333,
+          "held_out": {
+            "hits": 0,
+            "n": 12,
+            "tokens": 6536
+          }
+        }
+      ]
+    },
+    {
+      "case": "c06-4153-1",
+      "source": "6196448fca60339ad1fe2652e9706f5ca89073e58db1868984b1245c9a32735c",
+      "longest": 18,
+      "supported": true,
+      "grouped": 18,
+      "choices": [
+        {
+          "keep": 18,
+          "cost": 202,
+          "tried": 0,
+          "training": [
+            "1e337af7cf7737e15c2c7a1324ecd50f0c37d35bb88b8a8b4f95368ac1ede979",
+            "2173f92ed721da1a760f530f1d53d67f2e3b5e23169c0236f3942d10ec80ecbd",
+            "26a75a65780779f3ebb12cadd1ded11fbc04dd426bbd3fa9081dc3722a07d066",
+            "5793058e24404640d1e69ce685e14fdd24c15646fd8ccc96ff1810aadc7a732b",
+            "76d9180b892d96d8abb15f1267c3780acd101f68d03725c0beb2a78466db85e8",
+            "deb7e486abaf6b5796c643ae30a7c3b5f74f51497230706ab0c338b0d9ff7f3e"
+          ],
+          "per_1000": 0.7298806803757298,
+          "scope": "body",
+          "cars": 6,
+          "attempts": 156,
+          "hits": 23,
+          "support": "OBSERVED",
+          "probability": 0.14743589743589744,
+          "held_out": {
+            "hits": 3,
+            "n": 12,
+            "tokens": 5014
+          }
+        },
+        {
+          "keep": 12,
+          "cost": 354,
+          "tried": 0,
+          "training": [
+            "1e337af7cf7737e15c2c7a1324ecd50f0c37d35bb88b8a8b4f95368ac1ede979",
+            "2173f92ed721da1a760f530f1d53d67f2e3b5e23169c0236f3942d10ec80ecbd",
+            "26a75a65780779f3ebb12cadd1ded11fbc04dd426bbd3fa9081dc3722a07d066",
+            "5793058e24404640d1e69ce685e14fdd24c15646fd8ccc96ff1810aadc7a732b",
+            "76d9180b892d96d8abb15f1267c3780acd101f68d03725c0beb2a78466db85e8",
+            "deb7e486abaf6b5796c643ae30a7c3b5f74f51497230706ab0c338b0d9ff7f3e"
+          ],
+          "per_1000": 0.4164855859771114,
+          "scope": "body",
+          "cars": 6,
+          "attempts": 156,
+          "hits": 23,
+          "support": "OBSERVED",
+          "probability": 0.14743589743589744,
+          "held_out": {
+            "hits": 2,
+            "n": 12,
+            "tokens": 4483
+          }
+        }
+      ]
+    },
+    {
+      "case": "c08-4153-1",
+      "source": "76d9180b892d96d8abb15f1267c3780acd101f68d03725c0beb2a78466db85e8",
+      "longest": 21,
+      "supported": true,
+      "grouped": 21,
+      "choices": [
+        {
+          "keep": 21,
+          "cost": 436,
+          "tried": 0,
+          "training": [
+            "1e337af7cf7737e15c2c7a1324ecd50f0c37d35bb88b8a8b4f95368ac1ede979",
+            "2173f92ed721da1a760f530f1d53d67f2e3b5e23169c0236f3942d10ec80ecbd",
+            "26a75a65780779f3ebb12cadd1ded11fbc04dd426bbd3fa9081dc3722a07d066",
+            "5793058e24404640d1e69ce685e14fdd24c15646fd8ccc96ff1810aadc7a732b",
+            "6196448fca60339ad1fe2652e9706f5ca89073e58db1868984b1245c9a32735c",
+            "deb7e486abaf6b5796c643ae30a7c3b5f74f51497230706ab0c338b0d9ff7f3e"
+          ],
+          "per_1000": 0.30034949759720403,
+          "scope": "body",
+          "cars": 6,
+          "attempts": 168,
+          "hits": 22,
+          "support": "OBSERVED",
+          "probability": 0.13095238095238096,
+          "held_out": {
+            "hits": 6,
+            "n": 12,
+            "tokens": 2383
+          }
+        },
+        {
+          "keep": 15,
+          "cost": 568,
+          "tried": 0,
+          "training": [],
+          "per_1000": null,
+          "scope": "guard",
+          "cars": 0,
+          "attempts": 0,
+          "hits": 0,
+          "support": "NO_DATA",
+          "probability": null,
+          "held_out": {
+            "hits": 4,
+            "n": 12,
+            "tokens": 3584
+          }
+        }
+      ]
+    }
+  ],
+  "supported": 18,
+  "changed": 0,
+  "longest": {
+    "hits": 41,
+    "n": 384,
+    "tokens": 157548,
+    "per_1000": 0.2602381496432833
+  },
+  "grouped": {
+    "hits": 41,
+    "n": 384,
+    "tokens": 157548,
+    "per_1000": 0.2602381496432833
+  }
+}
