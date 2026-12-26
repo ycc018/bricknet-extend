@@ -450,6 +450,8 @@ function choose(m){
   const groups={0:'几何与装配',5:'轮组与运动',10:'重力与推行'};
   r.required.forEach((key,i)=>{if(groups[i])checks.append(node('div',groups[i],'group'));checks.append(checkRow(key,m.checks[key]))});
   const prefs=byId('prefs');prefs.replaceChildren(node('h3','外观偏好'));
+  const caption=r.preferences?.appearance?.description;
+  if(caption&&caption!==r.prompt)prefs.append(node('p','图文评分用语　'+caption,'muted'));
   let count=0;for(const k of ['body_color','appearance']){if(m.checks[k]){prefs.append(checkRow(k,m.checks[k]));count++}}
   if(!count)prefs.append(node('div','本版本没有外观结果','muted'));
   if(m.details?.length){

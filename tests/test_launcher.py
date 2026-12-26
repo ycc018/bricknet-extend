@@ -11,6 +11,36 @@ from pipeline import cli, launcher
 
 
 class Launcher(unittest.TestCase):
+    def test_optional_visual_caption_keeps_the_actual_input_and_constraints(self):
+        text = "一辆蓝色轿车，带白色车顶。"
+        caption = "A blue car with a white roof."
+        args = launcher.arguments(text, generator="builder", render="off", visual_prompt=caption)
+        _, engine = cli._start(cli.parser().parse_args(args))
+        req = engine.run()["requests"][0]
+        self.assertEqual(req["prompt"], text)
+        self.assertEqual(req["preferred"]["body_color"]["value"], "blue")
+        self.assertEqual(req["preferred"]["appearance"], dict(description=caption, min_score=0.5))
+        self.assertEqual(engine.pool.state["prompt"], text)
+        for opt in ("", "  ", text):
+            argv = launcher.arguments(text, generator="builder", render="off", visual_prompt=opt)
+            self.assertIsNone(cli.parser().parse_args(argv).visual_prompt)
+        argv = launcher.arguments(text, generator="builder", visual=False, visual_prompt=caption)
+        self.assertIsNone(cli.parser().parse_args(argv).visual_prompt)
+        for extra in (["--no-visual", "--visual-prompt", caption], ["--visual-prompt", "   "]):
+            with self.assertRaises(ValueError):
+                cli._start(cli.parser().parse_args(["run", "--generator", "builder", "--prompt", text, *extra]))
+
+    def test_only_an_exact_example_can_suggest_a_translated_visual_description(self):
+        for kind, (zh, en) in launcher.EXAMPLES.items():
+            caption = launcher.example_caption(zh)
+            self.assertTrue(caption and caption.isascii())
+            self.assertEqual(launcher.example_caption(en), "")
+            self.assertEqual(launcher.example_caption(zh + "带一面旗子"), "")
+            if kind == "轿车":
+                self.assertIn("white roof", caption)
+                self.assertNotIn("hood", caption)
+        self.assertEqual(launcher.example_caption("一辆白色的皮卡"), "")
+
     def test_all_prompt_presets_are_editable_text_and_select_the_intended_vehicle(self):
         from generators.builder import describe
         from requirements_parser.details import seat_count

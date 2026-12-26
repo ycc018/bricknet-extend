@@ -40,6 +40,7 @@ def parser(integrated=True):
         run.add_argument("--generator", metavar="NAME", help="bricknet、builder、hybrid、guided 或可信的 Python 模块名:工厂函数")
         run.add_argument("--body-color", help="车身主色偏好，覆盖从描述中识别的颜色")
         run.add_argument("--min-score", type=float, help="图文匹配参考阈值，默认 0.5")
+        run.add_argument("--visual-prompt", help="单独指定图文评分描述，例如原需求的英语译文")
         run.add_argument("--no-visual", action="store_true", help="仅运行 13 项必检")
         run.add_argument("--prefer-visual", action="store_true", help="外观不符或视角分歧时，用剩余补采样次数选优")
     else:
@@ -187,6 +188,10 @@ def _start(args):
         fallback = "四轮小车，能在平地直行滚动。"
         preferred = preferences(prompt, color=args.body_color,
                                 min_score=args.min_score, no_visual=args.no_visual)
+        if args.visual_prompt is not None:
+            require(not args.no_visual, "--visual-prompt 需要启用图文评分")
+            require(prompt and prompt.strip() and args.visual_prompt.strip(), "原始描述与图文描述都不能为空")
+            preferred["appearance"]["description"] = args.visual_prompt.strip()
     engine = Engine(task, prompt or fallback, limits=limits, preferences=preferred)
     if args.paths:
         engine.state["input_files"] = [path.name for path in args.paths]

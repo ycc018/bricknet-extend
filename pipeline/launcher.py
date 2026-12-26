@@ -34,6 +34,20 @@ def prompt_example(key, generator):
     return EXAMPLES[key][int(generator == "bricknet")]
 
 
+def example_caption(text):
+    """Only suggest a translation for an unedited built-in example."""
+    for kind, (zh, en) in EXAMPLES.items():
+        if text.strip() == zh:
+            if kind == "轿车":
+                return "A small blue sedan with a white roof and four black tires."
+            if kind == "跑车":
+                return "An orange sports car with a black rear spoiler and four black wheels."
+            if kind == "皮卡":
+                return "A yellow pickup truck with a windshield, an open cargo bed and four black wheels."
+            return en
+    return ""
+
+
 def _render_options(render):
     return [] if render == "off" else ["--render", "--render-device", render]
 
@@ -92,6 +106,7 @@ def arguments(
     paint=True,
     visual=True,
     prefer_visual=False,
+    visual_prompt="",
 ):
     prompt = prompt.strip()
     if not prompt:
@@ -109,6 +124,8 @@ def arguments(
         if count.strip() not in {"1", "2"}:
             raise ValueError("结构化生成的首批候选请填 1 或 2。")
     args = ["run", f"--prompt={prompt}", "--generator", generator]
+    if visual and visual_prompt.strip() and visual_prompt.strip() != prompt:
+        args.append("--visual-prompt=" + visual_prompt.strip())
     if prefer_visual and visual and generator != "builder" and resamples.strip() != "0":
         args.append("--prefer-visual")
     if mechanical:
@@ -186,6 +203,21 @@ def ask():
     quick.pack(fill="x", pady=(7, 0))
     tk.Label(quick, text="填入示例", font=font, bg="white", fg="#52627a").pack(side="left")
     preset = None
+    visual_caption = tk.StringVar()
+    last_input = EXAMPLE
+
+    def edited(*_):
+        nonlocal last_input
+        value = prompt.get("1.0", "end-1c")
+        if last_input != value:
+            # A custom translation for a previous request cannot score a new one.
+            visual_caption.set(example_caption(value))
+            last_input = value
+        if prompt.edit_modified():
+            prompt.edit_modified(False)
+
+    prompt.edit_modified(False)
+    prompt.bind("<<Modified>>", edited)
 
     def set_prompt(key):
         nonlocal preset
@@ -193,12 +225,20 @@ def ask():
         prompt.delete("1.0", "end")
         prompt.insert("1.0", prompt_example(key, mode.get()))
         prompt.edit_separator()
+        edited()
         preset = key
         prompt.focus_set()
 
     for title in EXAMPLES:
         tk.Button(quick, text=title, command=lambda k=title: set_prompt(k), font=font, bg="white",
                   fg="#215dcc", activebackground="#eef3fa", bd=0, padx=8, cursor="hand2").pack(side="left")
+
+    scoring = tk.Frame(root, bg="white")
+    scoring.pack(fill="x", pady=(6, 0))
+    tk.Label(scoring, text="图文评分", font=font, bg="white", fg="#52627a").pack(side="left")
+    caption_input = ttk.Entry(scoring, textvariable=visual_caption, font=font, width=34)
+    caption_input.pack(side="left", fill="x", expand=True, padx=(8, 9))
+    tk.Label(scoring, text="可填英文，留空用原文", font=font, bg="white", fg="#52627a").pack(side="right")
 
     options = tk.Frame(root, bg="white")
     numbers = {}
@@ -241,6 +281,7 @@ def ask():
 
     def refresh_visual():
         paint_control.configure(state="normal" if visual.get() else "disabled")
+        caption_input.configure(state="normal" if visual.get() else "disabled")
         retry_control.configure(state="normal" if visual.get() and mode.get() != "builder" else "disabled")
 
     tk.Checkbutton(
@@ -305,6 +346,7 @@ def ask():
 
     def submit(event=None):
         nonlocal result
+        edited()
         try:
             result = arguments(
                 prompt.get("1.0", "end-1c"),
@@ -313,6 +355,7 @@ def ask():
                 seed=seed.get(),
                 generator=mode.get(),
                 prefer_visual=prefer_visual.get(),
+                visual_prompt=visual_caption.get(),
                 mechanical=mechanical.get(),
                 paint=paint.get(),
                 visual=visual.get(),

@@ -350,6 +350,7 @@ def selection_counts(result):
 
 def markdown(result, *, views=None):
     used = result["used"]
+    caption = (result.get("preferences") or {}).get("appearance", {}).get("description")
     source = []
     if result.get("axle_refits"):
         source.append("双轴改装 · 按原描述独立复验")
@@ -367,6 +368,7 @@ def markdown(result, *, views=None):
         *(["来源　" + " · ".join(source), ""] if source else []),
         f"任务描述　{_plain(result['prompt'])}",
         "",
+        *([f"图文评分用语　{_plain(caption)}", ""] if caption and caption != result["prompt"] else []),
         f"**{REASONS[result['reason']]}**　{selection_counts(result)}。",
         "",
         "只有同一版本、同一次综合报告中的 13 个必检项全部通过，才可交付。阶段一不覆盖重力稳定性、四轮接地和平地直行。",
