@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>故障与修复记录 · BrickNet Extend</title>
+<style>
+:root{--ink:#132d47;--muted:#526980;--blue:#1555bc;--green:#00755e;--paper:#f5f7fa;--line:#d7e1ed;--tint:#e8f1ff}
+*{box-sizing:border-box}
+body{font:15px/1.65 "Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif;background:var(--paper);color:var(--ink);margin:0;font-variant-numeric:tabular-nums}
+main{width:min(92%,1260px);margin:auto;padding-bottom:40px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,4vw,45px);letter-spacing:-.04em;line-height:1.25;margin:30px 0 10px}
+h2{font-size:25px;line-height:1.4;letter-spacing:-.025em}h3{font-size:19px;line-height:1.5}
+p,small,footer{color:var(--muted)}small{font-size:14px}
+button,select{font:inherit;color:var(--ink);cursor:pointer}
+select{border:1px solid #b8c9da;padding:6px 10px;background:#fff;border-radius:6px}
+button{border:0;background:none;text-align:left;padding:0}
+a,.link{color:var(--blue);text-decoration:none}a:hover,.link:hover{text-decoration:underline;text-underline-offset:4px}
+:is(select,a,button,summary):focus-visible{outline:3px solid #1b6abb;outline-offset:3px}
+header,.brand,nav,.line,.filters,.title,.swatch,.tags,.step{display:flex;align-items:center;gap:12px}
+header,.line,.title,.step{justify-content:space-between;flex-wrap:wrap}
+header{min-height:70px;padding:12px 0;border-bottom:1px solid var(--line)}
+.brand{font-size:19px;font-weight:700;letter-spacing:-.6px}
+.logo{display:grid;grid-template-columns:repeat(3,7px);gap:3px;transform:skewY(-12deg)}
+.logo i{background:var(--blue);width:7px;height:8px;border-radius:1.7px}.logo i:nth-child(3n){background:#8dabec}
+nav{font-size:15px;gap:22px;flex-wrap:wrap}
+nav a{font-weight:600}
+#summary{margin:22px 0 0;padding:17px 0 20px;border-block:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+#summary div{border-left:1px solid var(--line);padding:0 18px}
+#summary div:first-child{border:0;padding-left:0}
+#summary strong{display:block;font-size:37px;font-weight:700;color:var(--ink);line-height:1.25}
+#summary span{display:block;font-weight:600;margin-top:4px;font-size:16px}
+section{margin-top:34px;scroll-margin-top:20px}
+.line{margin-bottom:13px}
+.filters,.tags{flex-wrap:wrap;font-size:14px}
+.filters label{display:flex;align-items:center;gap:8px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(330px,1fr);gap:18px;align-items:start}
+.paper{background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.title{padding:17px 21px 13px;border-bottom:1px solid var(--line);font-weight:600}
+.title span{color:var(--muted);font-weight:500}
+#bars{padding:10px}
+#bars button{width:100%;display:grid;align-items:center;grid-template-columns:56px minmax(140px,1fr) minmax(90px,1.7fr) 46px;gap:9px;border-radius:6px;padding:9px 10px;line-height:1.4}
+#bars button:hover{background:#f1f5fa}
+#bars button[aria-pressed="true"]{background:var(--tint);color:var(--blue)}
+code{font-size:14px;color:#416486;font-family:Consolas,monospace}
+#bars em{height:10px;background:#eef2f8;border-radius:2px;overflow:hidden}
+#bars i{display:block;height:100%;background:#4a82d3;border-radius:2px}
+#bars button[aria-pressed="true"] i{background:#0d55c3}
+#bars b{text-align:right;font-weight:660}
+#bars button[data-code="pending"]{border-top:1px solid var(--line);margin-top:5px;color:#755006}
+#bars button[data-code="pending"] i{background:#b88827}
+.note{font-size:14px;line-height:1.75;padding:14px 20px;border-top:1px solid var(--line);background:#fafbfd}
+.body{padding:20px}
+#label{color:var(--blue);font-weight:650;font-size:15px;margin-bottom:7px}
+#issue{font-size:25px;letter-spacing:-.03em;margin-bottom:10px}
+#hint{color:var(--ink);line-height:1.8}
+#options{margin:11px 0 18px;font-size:14px}
+#detail label{display:block;font-size:14px;color:var(--muted);margin:14px 0 7px}
+#sample{width:100%;font-size:15px}
+#transition{font-size:28px;font-weight:680;letter-spacing:-.02em;margin:12px 0 4px}
+#actions{color:var(--ink)}#together{margin-top:8px;font-size:14px}
+#files{margin-top:15px;display:flex;gap:15px;flex-wrap:wrap}
+#files:empty{display:none}
+[hidden]{display:none!important}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:left}
+th,td{padding:12px 17px;border-bottom:1px solid #e5ebf1;vertical-align:top}
+th{background:#f9fbfe;color:var(--muted);font-size:14px;font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600}
+.nums td:not(:first-child),.nums th:not(:first-child){text-align:right;white-space:nowrap}
+.good{color:var(--green);font-weight:650}
+#rules td:nth-child(1){width:84px}
+#rules td:nth-child(2){width:185px}
+#rules td:nth-child(3),#rules td:nth-child(4){width:85px;text-align:right}
+#rules th:nth-child(3),#rules th:nth-child(4){text-align:right}
+#rules td:nth-child(5){width:320px}
+#rules td:nth-child(6){color:var(--muted)}
+#catalog table{min-width:950px}
+#rules tr.selected{background:#eff6ff}
+#allops{margin-top:12px;color:var(--muted);line-height:1.8}
+summary{cursor:pointer;color:var(--blue);font-weight:600}
+details{padding:16px 20px;margin-top:14px}
+footer{border-top:1px solid var(--line);margin-top:30px;padding:16px 0 0;font-size:14px}
+#samples,.subtle{font-size:14px;margin-top:10px}
+@media(max-width:960px){.grid{grid-template-columns:1fr}#summary{grid-template-columns:1fr 1fr;gap:14px}#summary div:nth-child(odd){border-left:0;padding-left:0}#summary strong{font-size:30px}.nums{min-width:670px}h2{font-size:23px}}
+@media(max-width:600px){header{gap:8px}nav{gap:16px;font-size:14px}h1{margin-top:22px;font-size:30px}#summary{gap:15px 10px}#summary div{padding:0 0 0 13px}#summary strong{font-size:26px}#summary span{font-size:15px}#summary small{font-size:13px}.filters{gap:10px}.filters label{flex:1 1 145px;justify-content:space-between}.filters select{width:calc(100% - 40px);padding-inline:5px}#bars{padding:6px}#bars button{grid-template-columns:34px minmax(110px,1.8fr) minmax(28px,1fr) 27px;gap:6px;font-size:14px;padding:10px 6px}.body{padding:16px}.note,.title{padding:12px 14px}.title{font-size:14px}h2{font-size:22px}#issue{font-size:22px}section{margin-top:26px}td,th{font-size:14px;padding:10px 12px}}
+@media print{body{background:white}main{width:100%}nav,.filters,#files{display:none}.grid{grid-template-columns:1fr 1fr}.scroll{overflow:visible}#catalog table,.nums{min-width:0}td,th{font-size:11px;padding:5px}tr{break-inside:avoid}}
+</style></head>
+<body><main>
+<header id="top"><div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>BrickNet Extend</div>
+<nav><a href="#frequency">实际故障</a><a href="#controlled">单故障对照</a><a href="#catalog">规则目录</a></nav></header>
+<h1>小车为什么没通过？</h1>
+<p>从首份验证报告找出故障，再看决策器试了什么，以及最终保留的版本通过了几项检查。</p>
+<div id="summary"></div>
+<section id="frequency">
+<div class="line"><h2>首份报告中的机械故障</h2>
+<div class="filters"><label>批次<select id="group"><option value="">全部批次</option></select></label><label>方式<select id="mode"><option value="">全部方式</option></select></label></div></div>
+<div class="grid">
+<div class="paper"><div class="title">检出该故障的装配数<span id="count"></span></div><div id="bars"></div><p class="note" id="denom"></p></div>
+<div class="paper" id="detail" aria-live="polite"><div class="body">
+<div id="label"></div><h3 id="issue"></h3><p id="hint"></p><p id="options"></p>
+<div id="case"><label for="sample">选择原始样本</label><select id="sample"></select>
+<div id="transition"></div><p id="actions"></p><p id="together"></p><div id="files"></div></div></div>
+<p class="note">同一份装配可能有多个故障。逐车记录列出本次尝试的全部机械动作，不能把整车结果归因于某一个标签。</p></div>
+</div>
+<p id="samples"></p>
+</section>
+<section id="controlled">
+<div class="line"><h2>给正常车只改一处，能修回来吗？</h2><small>每份最多修一次，未提供故障答案</small></div>
+<div class="paper"><div class="scroll"><table class="nums"><thead><tr><th>人工设置</th><th>检查次数</th><th>不同输入</th><th>选对动作</th><th>恢复原装配</th><th>最终通过 13 项</th></tr></thead><tbody id="controls"></tbody></table></div>
+<p class="note" id="controlnote"></p></div>
+<p class="subtle">同一系列底盘覆盖五种车型、两种轴距。四组测试分别改变故障位置。复原要求零件、颜色、位置、方向与数量一致，忽略文件内的排列顺序。该结果只反映指定的单故障测试。</p>
+</section>
+<section id="catalog">
+<div class="line"><h2>故障与修复规则目录</h2><div class="filters"><label>范围<select id="scope"><option value="">全部</option><option value="A">A · 基础装配</option><option value="B">B · 安装配合</option><option value="C">C · 转动限位</option><option value="D">D · 稳定与推行</option></select></label></div></div>
+<div class="paper"><div class="scroll"><table><thead><tr><th>编号</th><th>故障</th><th>生成样本</th><th>人工对照</th><th>可尝试的操作</th><th>检查依据</th></tr></thead><tbody id="rules"></tbody></table></div>
+<p class="note" id="catalogNote"></p></div>
+<details class="paper"><summary id="operationTitle"></summary><p id="allops"></p></details>
+</section>
+<footer class="step"><span>报告只把 13 项机械检查同时通过的版本算作合格。视觉偏好、模型续写和单故障测试分别统计。</span><a href="#top">回到顶部 ↑</a></footer>
+</main>
+<script id="records" type="application/json">__FAULT_DATA__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),data=JSON.parse($('records').textContent);
+const node=(kind,text,cls)=>{const v=document.createElement(kind);v.textContent=text??'';if(cls)v.className=cls;return v};
+const addOptions=(id,dict)=>Object.entries(dict).forEach(([k,v])=>$(id).add(new Option(v,k)));
+addOptions('group',data.groups);addOptions('mode',data.modes);
+const unique=(rows,k)=>new Set(rows.map(r=>r[k])).size;
+const coded=rows=>rows.filter(r=>r.codes.length);
+const count=(rows,key)=>rows.reduce((n,r)=>n+Number(r.codes.includes(key)),0);
+const measured=data.draws.filter(x=>x.before!==null),observed=new Set(measured.flatMap(r=>r.codes));
+const faults=data.controls.filter(x=>x.fault!=='CONTROL'),clean=data.controls.filter(x=>x.fault==='CONTROL');
+const success=r=>r.after===13;
+const inventory=Object.keys(data.rules);
+for(const [n,t,desc] of [
+ [data.draws.length+' 次','模型生成尝试',measured.length+' 份形成待检装配'],
+ [coded(measured).length+' 份','首检有明确诊断',observed.size+' 种故障实际出现'],
+ [inventory.length+' 种','机械故障分类',Object.keys(data.operators).length+' 种局部修复操作'],
+ [faults.filter(r=>success(r)&&r.restored).length+' / '+faults.length,'单故障复原且合格',unique(clean,'source')+' 辆正常车作为对照']]){
+ const item=node('div');item.append(node('strong',n),node('span',t),node('small',desc));$('summary').append(item);
+}
+let selected=null,current=[],choices=[];
+function groupName(r){return data.groups[r.group]+' '+r.id+' 号 · '+r.label+' · '+data.modes[r.mode]}
+function showCar(){
+ const r=choices[$('sample').selectedIndex];if(!r)return;
+ $('transition').textContent=r.before+' / 13   →   '+r.after+' / 13';
+ $('transition').className=success(r)?'good':'';
+ const actions=r.operations.map(op=>data.actions[op]).join(' → ');
+ $('actions').textContent=(actions?'实际尝试　'+actions:'没有执行机械修改')+(r.reverts?'，其中撤销 '+r.reverts+' 次。':'');
+ const extra=r.codes.filter(k=>k!==selected).map(k=>data.rules[k].title);
+ $('together').textContent=(extra.length?'同时检出'+extra.join('、')+'。':'')+'种子 '+r.seed+'，批内第 '+r.slot+' 个。';
+ $('files').replaceChildren();
+ if(r.link){const a=node('a','查看装配与报告 ↗');a.href=r.link;$('files').append(a)}
+ if(r.comparison){const a=node('a','同组对照 ↗');a.href=r.comparison;$('files').append(a)}
+}
+function pick(code){
+ selected=code;
+ for(const b of $('bars').children)b.setAttribute('aria-pressed',String(b.dataset.code===code));
+ const pending=code==='pending',info=pending?{title:'必检证据不足',actions:[],
+   advice:'首份报告没有明确失败，但存在未确认或跳过的必检项。请核对限位、静置及推行证据。'}:data.rules[code];
+ choices=code?current.filter(r=>pending?r.initial==='INCOMPLETE':r.codes.includes(code)):[];
+ $('label').textContent=code?(pending?'单独记录':code)+'　·　'+choices.length+' 份原始装配':'当前筛选范围';
+ $('issue').textContent=info?info.title:'首检没有明确故障标签';
+ $('hint').textContent=info?info.advice:'未形成装配的输出没有机械报告。请结合待检数、必检结果和未确认项判断。';
+ $('options').textContent=pending?'不计入机械故障类型。改装合格只适用于复验通过的新版本。':info?(info.actions.length?'规则建议　'+info.actions.map(k=>data.actions[k]).join('、'):'目录提供诊断建议，暂无对应的局部自动操作。'):'';
+ $('case').hidden=!choices.length;$('sample').replaceChildren();
+ choices.forEach((r,i)=>$('sample').add(new Option(groupName(r),String(i))));
+ showCar();catalog();
+}
+function refresh(){
+ const group=$('group').value,mode=$('mode').value;
+ const all=data.draws.filter(r=>(!group||r.group===group)&&(!mode||r.mode===mode));
+ current=all.filter(r=>r.before!==null);
+ const dist=inventory.map(k=>[k,count(current,k)]).filter(([,n])=>n).sort((a,b)=>b[1]-a[1]);
+ const incomplete=current.filter(r=>r.initial==='INCOMPLETE').length;
+ $('count').textContent=dist.length+' 种 · '+coded(current).length+' 份有标签';
+ $('bars').replaceChildren();
+ const options=incomplete?[...dist,['pending',incomplete]]:dist;
+ const largest=Math.max(1,...options.map(x=>x[1]));
+ for(const [k,n] of options){
+  const b=node('button'),bar=node('em'),fill=node('i');b.type='button';b.dataset.code=k;
+  fill.style.width=100*n/largest+'%';bar.append(fill);
+  b.append(node('code',k==='pending'?'—':k),node('span',k==='pending'?'必检证据不足':data.rules[k].title),bar,node('b',n));b.onclick=()=>pick(k);$('bars').append(b);
+ }
+ const errors={INVALID_SEQUENCE:'无法解析',INSUFFICIENT_BODY:'可装入的新件不足',NO_EOS:'达到生成上限'};
+ const reasons=Object.entries(errors).map(([code,name])=>[name,all.filter(r=>r.error===code).length]).filter(([,n])=>n);
+ $('denom').textContent=all.length+' 次生成中，'+current.length+' 份有装配，'+(all.length-current.length)+' 份未能送检。'+reasons.map(([name,n])=>name+' '+n+' 份').join('，')+(reasons.length?'。':'');
+ $('samples').textContent='首检通过 '+current.filter(r=>r.before===13).length+' 份，复验后通过 '+current.filter(success).length+' 份。同一份装配的同类故障只计一次。横条以最高频次为基准。';
+ pick(options.some(([k])=>k===selected)?selected:options[0]?.[0]||null);
+}
+function catalog(){
+ const scope=$('scope').value;
+ $('rules').replaceChildren();
+ for(const k of inventory.filter(k=>k.startsWith(scope))){
+  const row=data.rules[k],tr=node('tr'),n=count(measured,k),m=count(faults,k);
+  tr.className=k===selected?'selected':'';
+  const td=node('td'),name=node(n?'button':'span',row.title,n?'link':'');
+  if(n)name.onclick=()=>{$('group').value='';$('mode').value='';selected=k;refresh();$('frequency').scrollIntoView()};
+  td.append(name);
+  tr.append(node('td',k),td,node('td',n),node('td',m),
+            node('td',row.actions.map(a=>data.actions[a]).join('、')||'仅诊断'),node('td',row.advice));
+  $('rules').append(tr);
+ }
+}
+for(const [key,title] of Object.entries(data.tests)){
+ const rows=data.controls.filter(x=>x.fault===key),tr=node('tr'),first=node('td');
+ const link=rows.find(r=>r.link)?.link, name=node(link?'a':'span',title+(link?' ↗':''));
+ if(link)name.href=link;first.append(name);tr.append(first);
+ for(const n of [rows.length,unique(rows,'source'),rows.filter(r=>r.expected).length,rows.filter(r=>r.restored).length,rows.filter(success).length]){
+  tr.append(node('td',n));
+ }
+ $('controls').append(tr);
+}
+$('controlnote').textContent='正常车共检查 '+clean.length+' 次，来自 '+unique(clean,'source')+' 辆原车。正常车的预期动作是保留原装配。下方规则表不把这些重复检查计入人工故障。';
+$('catalogNote').textContent='全部批次按初次诊断计数，不受上方筛选影响。点击蓝色故障名称可查看生成样本。0 表示这批记录没有检出该类故障。';
+$('operationTitle').textContent='查看 '+Object.keys(data.operators).length+' 种局部修复操作和整车操作';
+$('allops').textContent='局部操作包括'+Object.values(data.operators).join('、')+'。另有整组双通轴改装和车身主色修正。每个新版本都要重新验证。';
+$('group').onchange=$('mode').onchange=refresh;$('sample').onchange=showCar;$('scope').onchange=catalog;refresh();
+</script></body></html>

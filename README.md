@@ -45,6 +45,8 @@ Windows 用户双击 [启动小车生成.cmd](启动小车生成.cmd)，点「�
 
 **回滚实验**　想看为什么局部故障消失后仍要重新验车，可以运行 `python -m experiments.rollback_review --out output/rollback.html`，按原车对照两个回滚位置和直接改装的结果。详见[收益函数与完整复验](decision/experience.md)。
 
+**故障对照**　运行 `python -m experiments.fault_review --out output/faults.html`，按批次和生成方式查看原始故障、缺失证据、实际操作与复验结果。页面另列 30 种机械故障、10 种局部操作和 4 类单故障对照。可在「规则目录」里点有记录的故障名定位样本。详见[如何统计](experiments/vehicle-study.md#从故障目录追到原始样本)。
+
 在仓库根目录运行，跨平台可把 `.\run-pipeline.cmd` 换成 `python -m pipeline`。
 
 ~~~powershell
