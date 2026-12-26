@@ -60,3 +60,29 @@ class Holdout(unittest.TestCase):
             self.assertEqual(data["summary"]["decode_errors"], {"NO_EOS": 40})
             with self.assertRaises(ValueError):
                 study.run(root / "result", data=raw, resume=True)
+
+    def test_index_verifies_the_new_archive_and_refuses_to_pool_unequal_prompts(self):
+        from experiments import vehicle_visuals as comparison
+        from experiments.vehicle_cohorts import Cohort, HOLDOUT
+
+        with TemporaryDirectory() as td, patch.object(study, "_draw", _failed):
+            root = Path(td)
+            free, hybrid = root / "free", root / "hybrid"
+            source = root / "free.gz"
+            study.save(source, study.generate(None, None, cohort="holdout"), cohort="holdout")
+            result = study.run(free, data=source, cohort="holdout")
+            with patch.object(Cohort, "archive", return_value=source):
+                self.assertEqual(len(comparison.index(result, "bricknet")), 40)
+                other = result | {"manifest": result["manifest"] | {"cohort": "dev"}}
+                with self.assertRaises(ValueError):
+                    comparison.index(other, "bricknet")
+            source2 = root / "dev.gz"
+            study.save(source2, study.generate(None, None, hybrid=True), hybrid=True)
+            study.run(hybrid, data=source2, hybrid=True)
+            with self.assertRaisesRegex(ValueError, "设置不同"):
+                comparison.run(free, hybrid, root / "out")
+            self.assertFalse((root / "out").exists())
+            self.assertEqual(result["manifest"]["prompts"], list(HOLDOUT.prompts))
+            comparison.page(dict(manifests={"bricknet": result["manifest"]}, pairs=[]), root)
+            self.assertIn("白色警车", (root / "index.html").read_text("utf8"))
+            self.assertNotIn("蓝色小车", (root / "index.html").read_text("utf8"))

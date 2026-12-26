@@ -10,19 +10,8 @@ from decision.contract import REQUIRED, read, require
 from pipeline.files import _json, _write, load
 from requirements_parser import preferences
 from requirements_parser.details import inspect_details
-from .fresh_vehicles import (
-    ARCHIVE,
-    BATCH,
-    BODY_CAP,
-    DRAWS,
-    FULL_CAP,
-    GUIDED_ARCHIVE,
-    HYBRID_ARCHIVE,
-    PARAMS,
-    PROMPTS,
-    REFERENCE_FILES,
-    read_draws,
-)
+from .fresh_vehicles import BATCH, BODY_CAP, FULL_CAP, PARAMS, REFERENCE_FILES, read_draws
+from .vehicle_cohorts import cohort
 from .vehicle_study import summarize
 
 MODES = ("bricknet", "hybrid", "guided")
@@ -37,20 +26,22 @@ def index(doc, mode):
     require(mode in MODES, "生成方式未知")
     hybrid = mode == "hybrid"
     guided = mode == "guided"
-    archive = GUIDED_ARCHIVE if guided else HYBRID_ARCHIVE if hybrid else ARCHIVE
     m = doc["manifest"]
+    name = m.get("cohort", "dev")
+    batch = cohort(name)
+    archive = batch.archive(mode)
     require(
         m["generator"] == mode
         and m["archive_sha256"] == sha256(archive.read_bytes()).hexdigest()
         and m["weights"] == REFERENCE_FILES
         and m["params"] == PARAMS
-        and m["prompts"] == list(PROMPTS)
-        and m["seeds"] == [s for s, _ in DRAWS]
+        and m["prompts"] == list(batch.prompts)
+        and m["seeds"] == [s for s, _ in batch.draws]
         and m["batch_size"] == BATCH
         and m["cap"] == (BODY_CAP if hybrid or guided else FULL_CAP),
         "请使用同一套固定原始采样归档与配置",
     )
-    draws = read_draws(archive, hybrid=hybrid, guided=guided)
+    draws = read_draws(archive, hybrid=hybrid, guided=guided, cohort=name)
     keys = [f"{i:02}" for i in range(1, len(draws) + 1)]
     all_rows = doc["cases"] + doc["skipped"]
     require(
@@ -73,7 +64,8 @@ def index(doc, mode):
     for i, (key, raw) in enumerate(zip(keys, draws, strict=True)):
         r = rows[key]
         require(
-            r["prompt"] == DRAWS[i // BATCH][1] and all(r[k] == raw[k] for k in ("seed", "slot", "tokens")),
+            r["prompt"] == batch.draws[i // BATCH][1]
+            and all(r[k] == raw[k] for k in ("seed", "slot", "tokens")),
             "样本与原始生成输入不一致",
         )
     require(
@@ -190,8 +182,9 @@ def page(data, out, *, models=None):
                 require(sha256(raw).hexdigest() == view["sha256"], "视图内容已改变")
                 images[view["sha256"]] = base64.b64encode(raw).decode("ascii")
     files = downloads(data, models) if models is not None else {}
+    labels = cohort(data["manifests"]["bricknet"].get("cohort", "dev")).labels
     payload = json.dumps(
-        dict(**data, images=images, files=files), ensure_ascii=False, allow_nan=False
+        dict(**data, images=images, files=files, labels=labels), ensure_ascii=False, allow_nan=False
     ).replace("<", r"\u003c")
     template = Path(__file__).with_name("visuals.html").read_text("utf8")
     _write(out / "index.html", template.replace("__VEHICLE_DATA__", payload))
@@ -208,7 +201,8 @@ def run(free, hybrid, out, *, guided=None):
     for m, path in bases.items():
         require(read(path / "study.json") == manifests[m], "实验清单不一致")
     require(
-        all(
+        len({m.get("cohort", "dev") for m in manifests.values()}) == 1
+        and all(
             all(manifests["bricknet"][k] == m[k] for m in manifests.values())
             for k in ("version", "code", "evaluation", "trials", "weights", "params", "prompts", "seeds")
         ),

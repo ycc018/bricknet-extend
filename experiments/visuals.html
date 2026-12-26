@@ -50,7 +50,7 @@ dialog{width:min(450px,94%);border:0;box-shadow:0 18px 72px #11223840;border-rad
 <p>每车最多尝试五次机械修改。没有补采样、回滚续写或重新上色。机械合格要求同一版本通过 13 项必检，包含仿真推行。未形成装配、必检失败和证据不足均计入分母。</p>
 <p>只对机械合格版本补做外观评估。车身主色按可见像素判断。四张图来自 PyBullet，图文分数由 SigLIP 2 计算。四面均达到 0.5 才算图文通过，四面都低于 0.5 记为未通过，其余记为视角分歧。分数未经人工标注校准，不当作真实概率。</p>
 <p>固定底盘时要求模型至少新装入四个车身件，预装件不计入这个数量。「部件有证据」要求已识别的需求逐项匹配已知零件或组合。最后一行同时要求机械、主色、图文和指定部件均通过。部件识别覆盖有限，缺少证据不等于模型上没有这个部件。</p>
-<p>各组的生成条件、输出长度和结构约束不同，序号仅用于对齐需求和采样位置。预装方案参考了前两组的失败例子，属于开发复测。这些结果限于本次小样本，不能推断任意车型的通过率，也没有验证实物性能。</p>
+<p>各组的生成条件、输出长度和结构约束不同，序号仅用于对齐需求和采样位置。<span id="cohort">预装方案参考了前两组的失败例子，属于开发复测。</span>这些结果限于本次小样本，不能推断任意车型的通过率，也没有验证实物性能。</p>
 </details>
 </section>
 <section><h2>逐车对照</h2>
@@ -75,7 +75,13 @@ const $=id=>document.getElementById(id),modes=['bricknet','hybrid','guided'].fil
 const fields=[['assembled','形成装配'],['first','首次机械合格'],['mechanical','修复后机械合格'],['color','机械与主色通过'],['appearance','机械与图文通过'],['matched','机械合格且部件有证据'],['both','机械及两项外观通过'],['complete','四项均通过']];
 const dict={INSUFFICIENT_BODY:'装上的车身件不足四个',INVALID_SEQUENCE:'序列未能解码成装配',NO_EOS:'达到生成上限，序列未结束'};
 const actions={DEDUPLICATE:'去除重复件',REFIT_AXLES:'改装双轴',ADD_TYRE:'补胎',RESEAT_PANELS:'调整面板',REPLACE_BEARING:'更换轴承',ADD_WHEEL:'补轮组'};
-const types=['蓝色小车','黄色皮卡','红色卡丁车','绿色四轮车','橙色赛车'];
+const types=data.labels||data.manifests.bricknet.prompts;
+if(data.manifests.bricknet.cohort==='holdout'){
+ document.querySelector('.eyebrow').textContent='BRICKNET　 /　 新描述复测';
+ document.title='BrickNet · 新描述复测';
+ document.querySelector('h1').textContent='换一组需求，结果如何？';
+ $('cohort').textContent='本组在规则定稿后另选五条描述和十个种子。车型和部件都在现有支持范围内，预装拼法和部件检查共享部分规则。';
+}
 function node(parent,tag,txt,cls){
  const el=document.createElement(tag); if(txt!=null)el.textContent=txt; if(cls)el.className=cls;parent.appendChild(el);return el;
 }
