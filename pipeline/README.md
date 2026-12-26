@@ -47,11 +47,19 @@ python -m pipeline gallery output/pipeline --zip output/demo.zip
 
 [演示包](portable.py)按文件清单收集页面、模型、报告、清单和已有渲染，排除任务状态文件和无关日志。分享前检查描述与模型是否适合公开。接收者须先完整解压，然后用浏览器打开根目录的 `index.html`。要继续修复请保留原任务目录。
 
-要从头制作七个演示任务，可以运行[演示脚本](../experiments/showcase.py)。下面两条分别适合基础机械环境与完整生成、视觉、渲染环境。目标目录必须尚不存在。
+要从头制作演示任务，可以运行[演示脚本](../experiments/showcase.py)。第一条使用文件复验和结构化生成，第二条用神经网络生成蓝色小车，第三条还会加入混合生成、预装部件和双座卡丁车。目标目录必须尚不存在。
 
 ~~~powershell
 python -m experiments.showcase --out output/demo-basic --no-visual
 python -m experiments.showcase --out output/demo-gpu --neural --render-device gpu --zip output/demo-gpu.zip
+python -m experiments.showcase --out output/demo-all --neural --extended --render-device gpu
+~~~
+
+需要把[生成对照实验](../experiments/vehicle-study.md)也放入演示包时，将本版实验输出的 `index.html` 复制到演示总目录并命名为 `comparison.html`，再显式加上 `--include-study`。压缩包只包含展示用文件，不能用于恢复计算。常规打包不会搜集其他网页。
+
+~~~powershell
+Copy-Item -LiteralPath output/comparison/index.html -Destination output/demo-all/comparison.html
+python -m pipeline gallery output/demo-all --include-study --zip output/demo-all.zip
 ~~~
 
 ## 在任务里启用改装

@@ -11,6 +11,36 @@ MODELS = Path(__file__).parent / "models"
 
 
 class Gallery(TestCase):
+    def test_comparison_is_opt_in_and_must_be_the_published_study(self):
+        from zipfile import ZipFile
+        from pipeline.cli import main
+        from pipeline.portable import package
+        from pipeline.gallery import build
+
+        self.run_case(self.root / "example", "two-axles-tyres.ldr")
+        study = self.root / "comparison.html"
+        study.write_text("unrelated", encoding="utf8")
+        self.assertNotIn('href="comparison.html"', build(self.root).read_text("utf8"))
+        with self.assertRaises(ValueError):
+            package(self.root, self.root / "invalid.zip", include_study=True)
+        self.assertFalse((self.root / "invalid.zip").exists())
+        self.assertEqual(study.read_text("utf8"), "unrelated")
+        template = Path(__file__).resolve().parents[1] / "experiments" / "visuals.html"
+        study.write_text(template.read_text("utf8").replace("__VEHICLE_DATA__", "{}"), "utf8")
+        with self.assertRaises(ValueError):
+            build(self.root, include_study=True)
+        import json
+        study_json = json.loads(template.with_name("vehicle-visuals.example.json").read_text("utf8"))
+        content = json.dumps(dict(**study_json, images={}, files={}))
+        study.write_text(template.read_text("utf8").replace("__VEHICLE_DATA__", content), "utf8")
+        target = self.root / "report.zip"
+        self.assertEqual(main(["gallery", str(self.root), "--zip", str(target), "--include-study"]), 0)
+        with ZipFile(target) as z:
+            self.assertEqual(z.read("comparison.html"), study.read_bytes())
+            self.assertIn(b'href="comparison.html"', z.read("index.html"))
+        page = build(self.root)
+        self.assertNotIn('href="comparison.html"', page.read_text(encoding="utf8"))
+
     def setUp(self):
         self.temp = TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

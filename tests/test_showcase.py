@@ -7,6 +7,22 @@ from unittest.mock import patch
 
 
 class Showcase(unittest.TestCase):
+    def test_extended_collection_keeps_all_four_generators_and_correct_sources(self):
+        from experiments.showcase import commands
+        from pipeline.cli import parser
+
+        specs = commands(Path("out"), neural=True, visual=True, render="gpu", extended=True)
+        jobs = {a.out.name: a for a in (parser().parse_args(spec) for spec in specs)}
+        self.assertEqual(len(jobs), 10)
+        self.assertEqual((jobs["two-seats"].generator, jobs["two-seats"].target), ("builder", 2))
+        for key, seed in (("hybrid", 971031), ("guided", 971003)):
+            job = jobs[key]
+            self.assertEqual((job.generator, job.seed, job.initial, job.resamples), (key, seed, 1, 2))
+            self.assertEqual(job.paths, [])
+            self.assertTrue(job.mechanical and job.paint)
+        with self.assertRaises(ValueError):
+            commands(Path("out"), neural=False, visual=True, render=None, extended=True)
+
     def test_default_builds_are_replays_and_two_real_variants(self):
         from experiments.showcase import commands
         from pipeline.cli import parser

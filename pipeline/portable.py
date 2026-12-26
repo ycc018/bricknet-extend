@@ -8,7 +8,7 @@ from zipfile import ZipFile, ZIP_DEFLATED, ZIP_STORED
 
 from decision.contract import read, require
 from .files import load
-from .gallery import build
+from .gallery import build, study_file
 from .display import _exclusive, _valid_outputs, _finals
 
 GUIDE = """BrickNet Extend · 可动积木车
@@ -75,13 +75,13 @@ def _outputs(folder, engine):
             yield record
 
 
-def package(root, target):
+def package(root, target, *, include_study=False):
     root, target = Path(root).resolve(), Path(target).absolute()
     require(
         target.suffix.lower() == ".zip" and not target.exists() and not target.is_symlink(),
         "请指定一个不存在的 .zip 文件",
     )
-    page = build(root)
+    page = build(root, include_study=include_study)
     target.parent.mkdir(parents=True, exist_ok=True)
 
     def include(path, base):
@@ -100,7 +100,11 @@ def package(root, target):
     try:
         with ZipFile(partial, "w", compression=ZIP_DEFLATED, compresslevel=5) as bundle:
             include(page, root)
-            bundle.writestr("阅读说明.txt", GUIDE.encode("utf-8-sig"))
+            guide = GUIDE
+            if include_study:
+                include(study_file(root), root)
+                guide += "\n首页右上角可打开生成对照实验，按车型筛选或下载通过机械复验的 LDraw。\n展示任务和实验样本分别统计，首页车辆数量不能用于计算实验成功率。\n"
+            bundle.writestr("阅读说明.txt", guide.encode("utf-8-sig"))
             for folder in sorted(root.iterdir()):
                 if not (folder / "state.json").is_file():
                     continue

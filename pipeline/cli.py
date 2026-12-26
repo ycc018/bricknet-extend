@@ -73,6 +73,7 @@ def parser(integrated=True):
     gallery = commands.add_parser("gallery", help="为目录下所有任务创建离线总览，保留未通过的任务")
     gallery.add_argument("folder", type=Path)
     gallery.add_argument("--zip", dest="archive", type=Path, help="同时导出一个新的离线展示压缩包")
+    gallery.add_argument("--include-study", action="store_true", help="链接并打包总览目录中的 comparison.html 对照页")
     review = commands.add_parser("review", help="从已结束的任务更新待实物验证名单，不调用生成器或重检")
     review.add_argument("folder", type=Path)
     refit = None
@@ -271,10 +272,10 @@ def main(argv=None, *, integrated=True):
 
             if args.archive:
                 from pipeline.portable import package
-                print(package(args.folder, args.archive))
+                print(package(args.folder, args.archive, include_study=args.include_study))
                 print((args.folder / "index.html").resolve())
                 return 0
-            print(build_gallery(args.folder))
+            print(build_gallery(args.folder, include_study=args.include_study))
             return 0
         if args.command == "report":
             from pipeline.dashboard import publish

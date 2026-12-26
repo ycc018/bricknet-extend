@@ -1,6 +1,7 @@
 """Build a portable, read-only index of all tasks in a results directory."""
 
 from html import escape
+import json
 from pathlib import Path
 from urllib.parse import quote
 
@@ -155,10 +156,33 @@ def _card(data, lead=False):
     <div class="detail"><span>{count}</span><span class="go" aria-hidden="true">↗</span></div></div></a>'''
 
 
-def build(root):
+def study_file(root):
+    """Accept only an explicit, local comparison that uses this version's static template."""
+    f = root / "comparison.html"
+    require(f.is_file() and f.resolve() == f and not f.is_symlink(), "请先复制对照实验网页到总览目录的 comparison.html")
+    template = Path(__file__).resolve().parents[1] / "experiments" / "visuals.html"
+    start, end = template.read_text("utf8").split("__VEHICLE_DATA__")
+    html = f.read_text("utf8")
+    require(html.startswith(start) and html.endswith(end), "comparison.html 与当前对照页模板不匹配")
+    payload = html[len(start):-len(end)]
+    data = json.loads(payload)
+    require(
+        "<" not in payload and isinstance(data, dict)
+        and isinstance(data.get("pairs"), list) and len(data["pairs"]) == 40
+        and isinstance(data.get("manifests"), dict) and {"bricknet", "hybrid"} <= set(data["manifests"])
+        and set(data["manifests"]) <= {"bricknet", "hybrid", "guided"}
+        and isinstance(data.get("images"), dict) and isinstance(data.get("files"), dict),
+        "对照实验数据无效",
+    )
+    return f
+
+
+def build(root, *, include_study=False):
     """All direct child tasks, including failures. Never write into an arbitrary HTML page."""
     root = Path(root).resolve()
     require(root.is_dir() and not (root / "state.json").exists(), "请选择包含多个任务的上级目录")
+    if include_study:
+        study_file(root)
     page = root / "index.html"
     require(
         not page.is_symlink() and (not page.exists() or page.read_text(encoding="utf8").startswith(MARK)),
@@ -197,6 +221,7 @@ def build(root):
     template = Path(__file__).with_name("gallery.html").read_text(encoding="utf8")
     html = (
         template.replace("__COUNT__", str(len(tasks)))
+        .replace("__STUDY__", '<a class="study" href="comparison.html">生成对照实验 →</a>' if include_study else "<small>离线结果集</small>")
         .replace("__FILTERS__", filters)
         .replace("__CARDS__", cards)
     )

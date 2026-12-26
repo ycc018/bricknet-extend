@@ -58,11 +58,14 @@ footer{margin-top:28px;font-size:14px;padding-top:17px;border-top:1px solid var(
 @media(max-width:760px){#grid{grid-template-columns:1fr}.lead{flex-direction:column}.lead .picture{width:100%;aspect-ratio:1.5}.lead .body{padding:18px 21px}.lead h2{font-size:23px}.lead .prompt{font-size:14px}.lead .result,.lead .result span{font-size:14px}main{padding-top:14px}button{padding:6px 9px}h1{letter-spacing:0}.top small{font-size:12px}.intro{padding:22px 0 18px}}
 .lead .picture img{object-fit:contain}
 @media(max-width:760px){.lead .picture{aspect-ratio:4/3}}
+.study{color:var(--blue);font-weight:600;text-decoration:none;font-size:14px}
+.study:hover{text-decoration:underline}
+@media(max-width:460px){.top{flex-wrap:wrap}.study{font-size:13px}}
 </style>
 </head>
 <body>
 <main>
-<div class="top"><span class="name"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>BrickNet Extend</span><small>离线结果集</small></div>
+<div class="top"><span class="name"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>BrickNet Extend</span>__STUDY__</div>
 <div class="intro"><div><h1>四轮积木车</h1><p>选择一辆车，查看装配、修复过程和推行仿真。</p></div>
 <nav aria-label="按来源筛选"><button type="button" data-choose="all" aria-pressed="true">全部 <small>__COUNT__</small></button>__FILTERS__</nav></div>
 <section id="grid" aria-label="生成与验证记录">__CARDS__</section>

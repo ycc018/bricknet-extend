@@ -19,8 +19,19 @@ FLAT_PROMPT = (
 SAMPLES = {"car": ("C03-refit.ldr", EXAMPLE), "flat": ("C03-flat.ldr", FLAT_PROMPT)}
 RENDER = {"显卡 GPU": "gpu", "处理器 CPU": "cpu", "不渲染": "off"}
 MODES = {"结构化生成": "builder", "混合生成": "hybrid", "预装部件": "guided", "BrickNet 自由生成": "bricknet"}
+EXAMPLES = {
+    "轿车": ("一辆蓝色小轿车，白色车顶，四只黑色轮胎。", "A compact blue car with a flat hood and a white roof on four black tires."),
+    "卡丁车": ("红色双座卡丁车，带方向盘和四只橡胶轮胎。", "A red two-seat go-kart with a steering wheel and four rubber tires."),
+    "皮卡": ("一辆黄色皮卡，有挡风玻璃、敞开式货斗和四个黑色车轮。", "A yellow pickup truck with a windshield, an open cargo bed and four black tires."),
+    "跑车": ("一辆橙色跑车，带黑色尾翼和四个黑色车轮。", "A small orange sports car with a black rear spoiler and four black wheels."),
+    "警车": ("一辆白色警车，带红蓝警灯和四个黑色车轮。", "A white police car with a red and blue light bar and four black wheels."),
+}
 MAX_ATTEMPTS = 999
 INITIAL, ROLLBACKS, RESAMPLES = "1", "0", "5"
+
+
+def prompt_example(key, generator):
+    return EXAMPLES[key][int(generator == "bricknet")]
 
 
 def _render_options(render):
@@ -171,6 +182,23 @@ def ask():
     )
     prompt.insert("1.0", EXAMPLE)
     prompt.pack(fill="x")
+    quick = tk.Frame(root, bg="white")
+    quick.pack(fill="x", pady=(7, 0))
+    tk.Label(quick, text="填入示例", font=font, bg="white", fg="#52627a").pack(side="left")
+    preset = None
+
+    def set_prompt(key):
+        nonlocal preset
+        prompt.edit_separator()
+        prompt.delete("1.0", "end")
+        prompt.insert("1.0", prompt_example(key, mode.get()))
+        prompt.edit_separator()
+        preset = key
+        prompt.focus_set()
+
+    for title in EXAMPLES:
+        tk.Button(quick, text=title, command=lambda k=title: set_prompt(k), font=font, bg="white",
+                  fg="#215dcc", activebackground="#eef3fa", bd=0, padx=8, cursor="hand2").pack(side="left")
 
     options = tk.Frame(root, bg="white")
     numbers = {}
@@ -235,6 +263,9 @@ def ask():
     retry_control.grid(row=4, column=3, columnspan=3, sticky="w", pady=(4, 0))
 
     def refresh(*_):
+        if (preset and prompt.get("1.0", "end-1c") in EXAMPLES[preset]
+                and prompt.get("1.0", "end-1c") != prompt_example(preset, mode.get())):
+            set_prompt(preset)
         structured = mode.get() == "builder"
         hybrid = mode.get() in ("hybrid", "guided")
         refresh_visual()

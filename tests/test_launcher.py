@@ -11,6 +11,20 @@ from pipeline import cli, launcher
 
 
 class Launcher(unittest.TestCase):
+    def test_all_prompt_presets_are_editable_text_and_select_the_intended_vehicle(self):
+        from generators.builder import describe
+        from requirements_parser.details import seat_count
+
+        self.assertEqual(len(launcher.EXAMPLES), 5)
+        for key, (zh, en) in launcher.EXAMPLES.items():
+            self.assertEqual(describe(zh), describe(en), key)
+            self.assertEqual(seat_count(zh), seat_count(en))
+            for mode in launcher.MODES.values():
+                text = launcher.prompt_example(key, mode)
+                self.assertEqual(text, en if mode == "bricknet" else zh)
+                args = cli.parser().parse_args(launcher.arguments(text, generator=mode, render="off"))
+                self.assertEqual((args.prompt, args.generator, args.paths), (text, mode, []))
+
     def test_import_requires_files_and_explicitly_selects_verification_options(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
