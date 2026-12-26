@@ -16,6 +16,28 @@ KART = (MODELS / "n10-12101-0.path").read_text(encoding="utf-8")
 
 
 class NativeContract(unittest.TestCase):
+    def test_disconnected_components_match_in_memory_and_file_based_reports(self):
+        import json
+
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            split = GOOD.rstrip() + "\n1 4 500 0 0 1 0 0 0 1 0 0 0 1 3022.dat\n"
+            (root / "split.ldr").write_text(split, encoding="utf8")
+            request = dict(self.q, model_path="split.ldr")
+            path = root / "split.json"
+            path.write_text(json.dumps(request), encoding="utf8")
+            report = verify_request(path)
+            row = next(c for c in report["results"] if c["check"] == "connectivity")
+            self.assertEqual(row["code"], "DISCONNECTED")
+            self.assertEqual(row["evidence"][0]["component_count"], 2)
+            ids = [e["part_ids"] for e in row["evidence"][1:]]
+            self.assertTrue(all(isinstance(group, list) for group in ids))
+            self.assertIn([len([s for s in GOOD.splitlines() if s.startswith("1 ")])], ids)
+            memory = contract.report_diagnosis(request, report)
+            self.assertEqual(memory, contract.report_diagnosis(request, json.loads(json.dumps(report))))
+            self.assertIn("connectivity", memory["classification"]["failed"])
+            self.assertEqual(memory["classification"]["outcome"], "FAILED")
+
     @classmethod
     def setUpClass(cls):
         path = MODELS / "straight-roll.request.json"

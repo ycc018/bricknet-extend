@@ -90,7 +90,8 @@ def basic_result(name, checks):
         groups = item["components"]
         evidence = [dict(component_count=len(groups))]
         if status == "FAIL":
-            evidence.extend(dict(part_ids=group) for group in groups)
+            # Graph components are tuples. Match the JSON array contract in memory too.
+            evidence.extend(dict(part_ids=list(group)) for group in groups)
             return status, "DISCONNECTED", f"装配分为 {len(groups)} 个独立组件。", evidence
         return status, "OK", "全部零件位于同一连通组件。", evidence
     if name == "duplicate":
