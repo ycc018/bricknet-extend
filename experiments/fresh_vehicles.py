@@ -13,20 +13,15 @@ from generators.hybrid import BODY_CAP, assemble, prepare
 from generators.guided import prepare as prepare_guided
 from pipeline.controller import Limits
 from pipeline.files import _json, _write
+from .vehicle_cohorts import DEV, cohort as plan
 from .vehicle_study import _case, _digest, _export
 
-ARCHIVE = Path(__file__).with_name("fresh40.jsonl.gz")
-HYBRID_ARCHIVE = Path(__file__).with_name("hybrid40.jsonl.gz")
-GUIDED_ARCHIVE = Path(__file__).with_name("guided40.jsonl.gz")
-PROMPTS = (
-    "A compact blue car with a flat hood and a white roof on four black tires.",
-    "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
-    "A red two-seat go-kart with a steering wheel and four rubber tires.",
-    "A simple green four-wheeled vehicle with two axles and a sloped windshield.",
-    "A low orange racing car with a small rear wing and four black wheels.",
-)
+ARCHIVE = DEV.archive("bricknet")
+HYBRID_ARCHIVE = DEV.archive("hybrid")
+GUIDED_ARCHIVE = DEV.archive("guided")
+PROMPTS = DEV.prompts
 BATCH = 4
-DRAWS = [(971001 + i, p) for i, p in enumerate(PROMPTS * 2)]
+DRAWS = list(DEV.draws)
 
 
 def _item(seed, prompt, hybrid, guided=False):
@@ -37,8 +32,8 @@ def _item(seed, prompt, hybrid, guided=False):
     return dict(base=spec["caption"] + "\n" + spec["prefix"], forced="", prompt=prompt)
 
 
-def generate(net, tok, *, hybrid=False, guided=False):
-    for seed, prompt in DRAWS:
+def generate(net, tok, *, hybrid=False, guided=False, cohort="dev"):
+    for seed, prompt in plan(cohort).draws:
         item = _item(seed, prompt, hybrid, guided)
         items = [dict(item) for _ in range(BATCH)]
         rows = _draw(net, tok, items, seed, cap=BODY_CAP if hybrid or guided else FULL_CAP)
@@ -46,12 +41,13 @@ def generate(net, tok, *, hybrid=False, guided=False):
         yield from rows
 
 
-def _validate(rows, hybrid=False, guided=False):
-    require(len(rows) == len(DRAWS) * BATCH, "必须保留完整批次")
+def _validate(rows, hybrid=False, guided=False, cohort="dev"):
+    draws = plan(cohort).draws
+    require(len(rows) == len(draws) * BATCH, "必须保留完整批次")
     cap = BODY_CAP if hybrid or guided else FULL_CAP
-    items = [_item(s, p, hybrid, guided) for s, p in DRAWS]
+    items = [_item(s, p, hybrid, guided) for s, p in draws]
     for index, raw in enumerate(rows):
-        seed, prompt = DRAWS[index // BATCH]
+        seed, prompt = draws[index // BATCH]
         require(
             isinstance(raw, dict)
             and raw.get("seed") == seed
@@ -73,27 +69,26 @@ def _validate(rows, hybrid=False, guided=False):
     return rows
 
 
-def save(path, samples, *, hybrid=False, guided=False):
+def save(path, samples, *, hybrid=False, guided=False, cohort="dev"):
     path = Path(path)
     require(not path.exists(), "拒绝覆盖已有样本文件")
-    rows = _validate(list(samples), hybrid, guided)
+    rows = _validate(list(samples), hybrid, guided, cohort)
     raw = "".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in rows)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("xb") as f:
         f.write(gzip.compress(raw.encode(), mtime=0))
 
 
-def read_draws(path, *, hybrid=False, guided=False):
+def read_draws(path, *, hybrid=False, guided=False, cohort="dev"):
     with gzip.open(path, "rt", encoding="utf-8") as src:
-        return _validate([json.loads(line) for line in src], hybrid, guided)
+        return _validate([json.loads(line) for line in src], hybrid, guided, cohort)
 
 
-def run(folder, *, data=None, resume=False, hybrid=False, guided=False):
-    folder, data = (
-        Path(folder),
-        Path(data or (GUIDED_ARCHIVE if guided else HYBRID_ARCHIVE if hybrid else ARCHIVE)),
-    )
-    rows = read_draws(data, hybrid=hybrid, guided=guided)
+def run(folder, *, data=None, resume=False, hybrid=False, guided=False, cohort="dev"):
+    batch = plan(cohort)
+    mode = "guided" if guided else "hybrid" if hybrid else "bricknet"
+    folder, data = Path(folder), Path(data or batch.archive(mode))
+    rows = read_draws(data, hybrid=hybrid, guided=guided, cohort=cohort)
     cap = BODY_CAP if hybrid or guided else FULL_CAP
     trials = 5
     limits = Limits(external_first=True, mechanical=True, trials=trials, checks=trials + 1)
@@ -103,15 +98,19 @@ def run(folder, *, data=None, resume=False, hybrid=False, guided=False):
         batch_size=BATCH,
         params=PARAMS,
         trials=trials,
-        prompts=list(PROMPTS),
-        seeds=[s for s, _ in DRAWS],
-        generator="guided" if guided else "hybrid" if hybrid else "bricknet",
+        cohort=cohort,
+        prompts=list(batch.prompts),
+        seeds=[s for s, _ in batch.draws],
+        generator=mode,
         cap=cap,
         new_tokens=sum(r["tokens"] for r in rows),
         weights=REFERENCE_FILES,
         archive_sha256=sha256(data.read_bytes()).hexdigest(),
         code=_digest(),
-        evaluation=sha256(Path(__file__).read_text(encoding="utf8").encode()).hexdigest(),
+        evaluation=sha256(
+            Path(__file__).read_text(encoding="utf8").encode()
+            + Path(__file__).with_name("vehicle_cohorts.py").read_text(encoding="utf8").encode()
+        ).hexdigest(),
     )
     if folder.exists():
         require(
@@ -124,7 +123,7 @@ def run(folder, *, data=None, resume=False, hybrid=False, guided=False):
     cases, skipped = [], []
     for n, raw in enumerate(rows, 1):
         key = f"{n:02}"
-        prompt = DRAWS[(n - 1) // BATCH][1]
+        prompt = batch.draws[(n - 1) // BATCH][1]
         setup = prepare_guided if guided else prepare
         candidate = assemble(setup(prompt, raw["seed"]), raw) if hybrid or guided else raw
         out = decode(candidate, cap=cap)
@@ -176,13 +175,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="用固定生成记录测试机械改装，默认离线回放")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--data", type=Path)
+    parser.add_argument("--cohort", choices=("dev", "holdout"), default="dev", help="开发组或新描述复测组")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--hybrid", action="store_true", help="使用混合生成的固定批次")
     modes.add_argument("--guided", action="store_true", help="使用预装部件的固定批次")
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--generate", action="store_true", help="使用 CUDA 重新采样到指定的全新 --data 文件")
     args = parser.parse_args()
-    flags = dict(hybrid=args.hybrid, guided=args.guided)
+    flags = dict(hybrid=args.hybrid, guided=args.guided, cohort=args.cohort)
     if args.generate:
         require(
             args.data and not args.data.exists() and not args.out.exists(),
