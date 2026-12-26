@@ -584,12 +584,17 @@ class Engine:
             if self._revert_failed_edits(rows):
                 continue
             accepted = policy.select(rows, self.limits.target)
-            if (self.limits.prefer_visual and len(accepted) >= self.limits.target
-                    and not self.expired() and any(r["awaiting"] for r in rows)):
-                return self._finish("WAITING", "FULL_REPORT")
-            if (len(accepted) >= self.limits.target and not any(r["awaiting"] for r in rows)
-                    and self._paint(accepted)):
-                continue
+            if len(accepted) >= self.limits.target and not self.expired():
+                pending = {(r["candidate_id"], r["version"]) for r in rows if r["awaiting"]}
+                # A verified spare must not cancel the colour check we just requested for
+                # the front runner. Other speculative work may still stop immediately.
+                if pending and (self.limits.prefer_visual or any(
+                    e["action"] == "PAINT_BODY" and (e["candidate_id"], e["version"]) in pending
+                    for e in self.state.get("edits", [])
+                )):
+                    return self._finish("WAITING", "FULL_REPORT")
+                if not pending and self._paint(accepted):
+                    continue
             if len(accepted) >= self.limits.target and self._visual_retry(accepted):
                 continue
             for entry in accepted:

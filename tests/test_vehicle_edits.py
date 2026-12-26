@@ -195,6 +195,44 @@ class MechanicalActions(unittest.TestCase):
                 self.assertEqual(result["accepted"][0]["version"], 2 if conclusion == "PASS" else 1)
                 self.assertEqual(result["used"]["trials"], 1)
 
+    def test_repaint_of_front_runner_is_not_cancelled_by_a_spare_vehicle(self):
+        from test_display import report
+
+        for reply in ("PASS", "FAIL", "TIMEOUT"):
+            with self.subTest(reply=reply):
+                e = Engine(
+                    "batch-paint", "A blue car", preferences={"body_color": {"value": "blue"}},
+                    limits=Limits(external_first=True, paint=True, checks=3, seconds=50),
+                )
+                source = (MODELS / "two-axles-tyres.ldr").read_text()
+                e.add("first", source)
+                e.add("backup", source.replace("1 4 ", "1 14 "))
+                batch = e.run()
+                self.assertEqual(len(batch["requests"]), 2)
+                for req in batch["requests"]:
+                    self.assertTrue(e.receive(report(req, body_color="FAIL")))
+                waiting = e.run()
+                self.assertEqual(waiting["status"], "WAITING")
+                self.assertEqual(len(waiting["requests"]), 1)
+                changed = waiting["requests"][0]
+                self.assertEqual((changed["candidate_id"], changed["version"]), ("C01", 2))
+                self.assertEqual(waiting["accepted"], [])
+                e = Engine.restore(e.snapshot())
+                if reply == "TIMEOUT":
+                    e.used["seconds"] = 50
+                else:
+                    self.assertTrue(e.receive(report(changed, body_color=reply)))
+                final = e.run()
+                self.assertEqual(final["status"], "DELIVERED")
+                self.assertFalse(final["requests"])
+                self.assertEqual(final["used"]["checks"], 3)
+                self.assertEqual(final["used"]["trials"], 1)
+                self.assertEqual(final["accepted"][0]["candidate_id"], "C01")
+                self.assertEqual(final["accepted"][0]["version"], 2 if reply == "PASS" else 1)
+                self.assertEqual(final["candidates"][1]["outcome"], "ELIGIBLE")
+                if reply == "TIMEOUT":
+                    self.assertFalse(e.receive(report(changed, body_color="PASS")))
+
     def test_two_failed_cars_share_the_trial_budget(self):
         from decision.repairability import RepairStudy
 
