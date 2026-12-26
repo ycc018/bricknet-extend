@@ -12,7 +12,7 @@ from decision import policy
 from decision.contract import read, report_diagnosis, require
 
 from .files import _json, load, write_summary
-from .renderers import Renderer
+from .renderers import Renderer, prepare_device
 
 
 def _finals(engine):
@@ -338,8 +338,10 @@ def present(folder, engine, *, renderer=None, retry=False, force=False):
         result = engine.result()
         if not _review_pick(result):
             return result
+        prepare_device(engine, renderer)
         with _exclusive(folder):
             return _review_locked(folder, engine, result, renderer)
+    prepare_device(engine, renderer)
     with _exclusive(folder):
         return _present_locked(folder, engine, winners, renderer, retry, force)
 

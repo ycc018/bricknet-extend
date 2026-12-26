@@ -67,7 +67,7 @@ class BrickNetSampler:
 
         return count(text[:-1]) + count("\n") if text.endswith("\n") else count(text)
 
-    def __call__(self, caption, prefix, seed):
+    def _loaded(self):
         if self.network is None:
             for d in self.dirs:
                 if not d.is_dir():
@@ -77,8 +77,11 @@ class BrickNetSampler:
             if not torch.cuda.is_available():
                 raise RuntimeError("本机未提供 CUDA，无法调用 BrickNet 生成或续写")
             self.network = _network(self.root)
+        return self.network
+
+    def __call__(self, caption, prefix, seed):
         item = {"base": caption.strip() + "\n" + prefix, "forced": ""}
-        return _draw(*self.network, [item], seed, cap=CAP if prefix else self.full_cap)[0]
+        return _draw(*self._loaded(), [item], seed, cap=CAP if prefix else self.full_cap)[0]
 
 
 def trim(ids, stops, cap, paid):

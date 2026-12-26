@@ -158,9 +158,15 @@ def decode(raw, original=None, keep=0, *, cap=CAP):
     """Validate EOS independently of BrickNet's ability to parse a truncated prefix."""
     require(isinstance(raw, dict) and type(raw.get("truncated")) is bool, "生成记录无效")
     direct = "ldr" in raw
-    require(direct != ("continuation" in raw), "生成器需返回 ldr 或 continuation 其中一种")
+    require(sum(k in raw for k in ("ldr", "continuation", "rejected")) == 1,
+            "生成器需返回 ldr、continuation 或 rejected 其中一种")
     require(type(raw.get("tokens")) is int and (0 if direct else 1) <= raw["tokens"] <= cap, "生成长度越界")
     require((original is None and keep == 0) or (original and keep > 0), "无效回滚前缀")
+    if "rejected" in raw:
+        error = raw["rejected"]
+        require(not keep and error in ("NO_EOS", "INVALID_SEQUENCE", "INSUFFICIENT_BODY")
+                and raw["truncated"] == (error == "NO_EOS"), "无效的生成拒绝原因")
+        return {"error": error}
     if direct:
         require(not keep, "回滚只允许返回装配序列后缀")
         require(isinstance(raw["ldr"], str) and raw["ldr"].strip(), "空装配")

@@ -8,6 +8,7 @@ import re
 
 from assembly.axles import ACROSS, I, Layout, axles, line
 from requirements_parser import PALETTE, body_color, normalize_color
+from requirements_parser.details import roof_color, seat_count
 
 BACK = (0, 0, 1, 0, 1, 0, -1, 0, 0)
 FRONT_STUD = (0, -1, 0, 0, 0, -1, 1, 0, 0)
@@ -44,8 +45,10 @@ def describe(prompt):
 
 
 class Vehicle:
-    def __init__(self, kind, color, seed):
+    def __init__(self, kind, color, seed, *, seats=1, roof=None):
         self.kind = kind
+        self.seats = seats
+        self.roof = roof
         self.paint = PALETTE[color]
         self.trim = 0 if self.paint != 0 else 71
         self.variant = seed % 2
@@ -88,7 +91,7 @@ class Vehicle:
                 self.add("3069b", -10, -136, z, ACROSS, color=color)
         else:
             for z in (-20, 20):
-                self.add(26603, -10, -128, z)
+                self.add(26603, -10, -128, z, color=PALETTE[self.roof] if self.roof else None)
 
     def sport(self):
         self.add(3297, 50, -80, 0, ACROSS)
@@ -112,25 +115,37 @@ class Vehicle:
         self.add(2431, -90, -112, 0, ACROSS, color=0)
 
     def cockpit(self):
-        self.add(4079, -20, -64, 0, ACROSS, color=0)
-        self.add("3829c01", 10, -64, 0, ACROSS, color=0)
+        twin = self.seats == 2
+        for z in (-20, 20) if twin else (0,):
+            self.add(4079, -20, -64, z, ACROSS, color=0)
+        self.add("3829c01", 10, -64, -20 if twin else 0, ACROSS, color=0)
+        if twin:
+            # Both seats use the full width of the deck. Keep the raised side rails off.
+            self.add(3024, 10, -64, 10)
+            self.add(3024, 10, -64, 30)
+            self.add("3069b", 10, -72, 20, ACROSS)
         self.add(3298 if self.variant else "3298p54", 30, -80, 0, ACROSS)
         self.add("3069b", 30, -88, 0, ACROSS)
         for z in (-30, 30):
-            self.add(3710, 0, -64, z)
-            self.add("4865b", 0, -88, z)
-            self.add("3070b", 30, -72, z, color=0)
-            self.add("3070b", -30, -72, z, color=0)
+            if twin:
+                self.add(3005, 30, -80, z)
+                self.add("3070b", 30, -88, z, color=46)
+            else:
+                self.add(3710, 0, -64, z)
+                self.add("4865b", 0, -88, z)
+                self.add("3070b", 30, -72, z, color=0)
+                self.add("3070b", -30, -72, z, color=0)
             self.add("3069b", 60, -64, z)
         self.add(3020, -60, -64, 0, ACROSS)
         self.add(3710, -70, -72, 0, ACROSS)
         for z in (-30, 30):
             self.add(3005, -70, -96, z, color=0)
-            self.add("3070b", -50, -72, z, color=36)
+            if not twin:
+                self.add("3070b", -50, -72, z, color=36)
         self.add(3666, -70, -104, 0, ACROSS, color=0)
         self.add(2431, -70, -112, 0, ACROSS)
         for z in (-50, 50):
-            self.add("3070b", -70, -112, z, color=0)
+            self.add("3070b", -70, -112, z, color=36 if twin else 0)
 
     def pickup(self):
         for x in (-60, -20, 20, 60):
@@ -165,7 +180,7 @@ class Vehicle:
 
 
 class Builder:
-    identity = "parametric-builder-v2"
+    identity = "parametric-builder-v3"
     supports_prefix = False
     full_cap = 0
 
@@ -179,12 +194,21 @@ class Builder:
         color = self.color or color
         if color not in PALETTE:
             raise ValueError("结构化生成不支持该主色")
-        vehicle = Vehicle(kind, color, seed)
+        seats = seat_count(prompt.lower()) if kind == "kart" else None
+        if seats is not None and seats not in (1, 2):
+            raise ValueError("结构化卡丁车支持单座或双座")
+        roof = roof_color(prompt) if kind == "car" else None
+        vehicle = Vehicle(kind, color, seed, seats=seats or 1, roof=roof)
+        design = dict(kind=kind, color=color, variant=vehicle.variant, wheelbase_ldu=vehicle.wheelbase)
+        if kind == "kart":
+            design["seats"] = vehicle.seats
+        if roof:
+            design["roof"] = roof
         return dict(
             ldr=vehicle.build(),
             tokens=0,
             truncated=False,
-            design=dict(kind=kind, color=color, variant=vehicle.variant, wheelbase_ldu=vehicle.wheelbase),
+            design=design,
         )
 
 

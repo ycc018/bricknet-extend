@@ -13,10 +13,14 @@ Windows 用户双击 [启动小车生成.cmd](启动小车生成.cmd)，输入�
 | 入口 | 适合做什么 | 需要的资源 |
 | --- | --- | --- |
 | 结构化生成 · 窗口默认 | 用中英文选择小轿车、跑车、警车、卡丁车或皮卡，生成一或两种轴距 | Python 和碰撞网格，生成不使用语言模型 |
+| 混合生成 | 固定四轮底盘，让 BrickNet 搭车身，适合观察模型在结构约束下的生成效果 | 同自由生成，另需底盘网格 |
+| 预装部件 | 在底盘上先放置车型关键部件，模型再续写至少四个能装上的新零件 | 同混合生成 |
 | BrickNet 自由生成 · 命令行默认 | 用英文描述生成新的装配序列，研究生成失败、修复和回滚 | 本地 Qwen3-0.6B、BrickNet PT 与 SFT 权重、CUDA |
 | 文件复验 | 导入 `.path`、`.ldr`、`.jsonl`，对已有车做同样的检查 | 基础环境，不需要下载生成权重 |
 
-窗口的「更多设置」可调首批数量、随机种子、修复、主色和渲染设备。「验证主色和图文匹配」与 Blender 高清出图可以独立开关。结构化模式不回滚。自由生成默认首批 1 次、最多补采样 5 次、回滚 0 次，达到目标即停。窗口默认开启机械改装与按需求改色。命令行需显式加 `--mechanical --paint` 才启用这两项。
+窗口的「更多设置」可调首批数量、随机种子、修复、主色和渲染设备。「验证主色和图文匹配」与 Blender 高清出图可以独立开关。三种使用语言模型的模式在窗口默认首批 1 次、最多补采样 5 次、回滚 0 次。勾选「外观不符时继续补采样」会保留机械合格车，使用剩余预算尝试更符合描述的车。窗口默认开启机械改装与按需求改色。命令行需显式加 `--mechanical --paint` 才启用这两项。
+
+**实测结果**　同样五条需求，每种方式各尝试 40 次。自由生成有 2 辆通过机械必检，混合生成有 19 辆。再要求主色和图文同时通过，两组分别为 0 辆和 8 辆。生成方式、输入前缀及长度上限不同，详见[原始记录和对照方法](experiments/vehicle-study.md)。
 
 **已有样例**　直接双击 [run-pipeline.cmd](run-pipeline.cmd) 回放卡丁车。也可在启动窗口选择「红色成车」「平底盘」，按[固定描述复验](experiments/c03-refit/README.md)。对已经停止且只有卡扣或销轴防脱缺证据的任务，点「改装已有任务…」并选择含 `state.json` 的目录，新车会单独验证。
 
@@ -37,7 +41,10 @@ Windows 用户双击 [启动小车生成.cmd](启动小车生成.cmd)，输入�
 # 4. 用本地神经网络从一句话开始，保留已验证过的种子和描述
 .\run-pipeline.cmd run --generator bricknet --prompt "A small blue car with an open cockpit, one seat, a steering wheel and exposed studs on the hood. It has four black wheels on two parallel axles." --seed 823997933 --mechanical --paint --seconds 1200
 
-# 5. 为已完成的多次任务生成离线总览，包含未通过的任务
+# 5. 固定双轴底盘，尝试让模型搭车身
+.\run-pipeline.cmd run --generator hybrid --prompt "A small orange sports car with a black rear spoiler and four black wheels." --seed 971031 --resamples 2 --mechanical --paint --seconds 1200
+
+# 6. 为已完成的多次任务生成离线总览，包含未通过的任务
 .\run-pipeline.cmd gallery output/pipeline --zip output/车辆演示.zip
 ~~~
 
@@ -68,7 +75,7 @@ flowchart TD
 
 | 阶段 | 状态 | 当前能力 |
 | --- | --- | --- |
-| 文字生成候选 | 本地已跑通 | BrickNet 自由采样或五种车型的参数化装配，两者均导出 LDraw |
+| 文字生成候选 | 本地已跑通 | BrickNet 自由采样、混合生成、预装部件续写、五种车型的参数化装配，均导出 LDraw |
 | 静态结构 | 已实现 | 解析平铺装配、恢复完整连接图、检查连通、重复放置、穿插和可选轮数 |
 | 机械约束 | 已实现 | 检查十字轴的对齐与插入量，划分刚体，追踪锁死路径，区分车轮关节与附属铰链 |
 | 单轴运动 | 已实现 | 测量双向限位和轴向游隙，扫描 360°，区分初始穿插和转动途中受阻 |
@@ -90,7 +97,7 @@ flowchart TD
 
 | 目录 | 用途 | 当前状态 |
 | --- | --- | --- |
-| [requirements_parser/](requirements_parser/) | 识别简单车身颜色描述，设置可选图文评分 | 可运行 |
+| [requirements_parser/](requirements_parser/) | 识别车身主色、座位等需求，定位已知部件组合，设置可选图文评分 | 可运行 |
 | [BrickNet/](https://github.com/kulits/BrickNet/tree/23ddd7b1b8759d4c0b20b2a920beef4f8129f82d) | 生成候选并导出 LDraw | 上游 Git 子模块 |
 | [generators/](generators/) | 统一调用协议、BrickNet 适配和无生成权重的替换示例 | 可运行 |
 | [candidate_pool/](candidate_pool/) | 带颜色的装配去重、候选编号、版本与请求管理 | 可运行 |

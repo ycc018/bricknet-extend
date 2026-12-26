@@ -25,7 +25,8 @@ def builder_parts():
             line.split()[-1].removesuffix(".dat")
             for kind in NAMES
             for seed in (1, 2)
-            for line in Vehicle(kind, DEFAULT[kind], seed).build().splitlines()
+            for seats in ((1,2) if kind=="kart" else (1,))
+            for line in Vehicle(kind, DEFAULT[kind], seed, seats=seats).build().splitlines()
         }
     )
 
@@ -134,7 +135,7 @@ def check(root, *, cuda=None, renderer=None):
             "按 experiments/phase4/README.md 准备本地 SigLIP 2。跳过外观可加 --no-visual。",
         ),
         bricknet=feature(
-            "BrickNet 自由生成",
+            "BrickNet 自由生成、混合生成与预装部件",
             missing("torch transformers peft accelerate tokenizers") + neural + ([] if cuda else ["CUDA"]),
             "按 generators/README.md 准备 CUDA 和三组权重，也可以选结构化生成。",
         ),

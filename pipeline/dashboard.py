@@ -11,6 +11,7 @@ from math import isfinite
 
 from decision.catalog import ACTIONS
 from decision.contract import REQUIRED, require, read
+from requirements_parser.details import inspect_details
 from .display import _exclusive, _finals, _selected, _valid_outputs
 from .files import _write, _write_bytes, load
 from .geometry import vehicle_geometry
@@ -225,6 +226,7 @@ def _record(folder, model, result, cid, active):
         full=full,
         passed=score,
         parts=len(parts),
+        details=inspect_details(result.get("prompt"), source),
         faults=len(issues),
         bill=[dict(part=p, color=c, count=len(ids), ids=ids) for (p, c), ids in sorted(bill.items())],
         groups=_groups(request["report"], len(parts)) if full else [],
@@ -293,7 +295,8 @@ def _page(folder, engine):
             row["data"] = b64encode(glb).decode("ascii")
             remaining -= len(glb)
     name = result.get("generator", {}).get("name")
-    origin = {"builder": "结构化生成", "bricknet": "BrickNet 自由生成"}.get(
+    origin = {"builder": "结构化生成", "bricknet": "BrickNet 自由生成", "hybrid": "混合生成 · BrickNet 车身",
+              "guided": "预装部件 · BrickNet 续写"}.get(
         name, name or ("双轴改装" if result.get("axle_refits") else "文件复验")
     )
     trace = [
@@ -306,6 +309,7 @@ def _page(folder, engine):
             cid=g.get("child_id"),
             version=g.get("version"),
             design=g.get("design"),
+            visual_retry=g.get("visual_retry", False),
             estimates=g["plan"].get("estimates", []),
             keep=g["plan"].get("keep"),
         )

@@ -64,7 +64,14 @@ def _task(folder):
         (r.get("design") for r in summary["generations"] if row and r.get("child_id") == row["cid"]), None
     )
     generator = summary.get("generator", {}).get("name")
-    if generator == "builder" and design:
+    if generator in ("hybrid", "guided"):
+        name = "混合生成"
+        if design:
+            name = COLORS.get(design["color"], "") + NAMES.get(design["kind"], "四轮车")
+        method, group = "混合生成 · BrickNet 车身", "hybrid"
+        if generator == "guided":
+            method, group = "预装部件 · BrickNet 续写", "guided"
+    elif generator == "builder" and design:
         name = COLORS.get(design["color"], "") + NAMES.get(design["kind"], "四轮车")
         method, group = "结构化生成", "builder"
     elif generator == "bricknet":
@@ -165,12 +172,13 @@ def build(root):
     require(tasks, "找不到已保存的任务，请选择含任务子目录的文件夹")
     for _, path in tasks:
         publish(path)
-    tasks.sort(key=lambda entry: (("bricknet", "builder", "replay").index(entry[0]["group"]), entry[1].name))
+    groups = {"bricknet": "自由生成", "hybrid": "混合生成", "guided": "预装部件", "builder": "结构化生成", "replay": "文件复验"}
+    tasks.sort(key=lambda entry: (tuple(groups).index(entry[0]["group"]), entry[1].name))
     cards = "\n".join(_card(row, i == 0 and len(tasks) % 3 == 1) for i, (row, _) in enumerate(tasks))
-    counts = {key: sum(row["group"] == key for row, _ in tasks) for key in ("bricknet", "builder", "replay")}
+    counts = {key: sum(row["group"] == key for row, _ in tasks) for key in groups}
     filters = "".join(
         f'<button type="button" aria-pressed="false" data-choose="{k}">{v} <small>{counts[k]}</small></button>'
-        for k, v in (("bricknet", "自由生成"), ("builder", "结构化生成"), ("replay", "文件复验"))
+        for k, v in groups.items()
         if counts[k]
     )
     template = Path(__file__).with_name("gallery.html").read_text(encoding="utf8")

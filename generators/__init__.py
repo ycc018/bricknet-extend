@@ -38,11 +38,17 @@ class Assembly(TypedDict):
     truncated: bool
 
 
+class Rejected(TypedDict):
+    rejected: str
+    tokens: int
+    truncated: bool
+
+
 class Generator(Protocol):
     identity: str
     supports_prefix: bool
 
-    def __call__(self, prompt: str, prefix: str, seed: int) -> Sequence | Assembly:
+    def __call__(self, prompt: str, prefix: str, seed: int) -> Sequence | Assembly | Rejected:
         """Empty prefix requests a full car. Otherwise return just the missing suffix."""
         ...
 
@@ -57,9 +63,17 @@ def resolve(spec: str, weights: Path | None = None) -> Generator:
         from .builder import create
 
         return create(weights=weights)
+    if spec == "hybrid":
+        from .hybrid import Hybrid
+
+        return Hybrid(weights)
+    if spec == "guided":
+        from .guided import Guided
+
+        return Guided(weights)
     module, sep, name = spec.partition(":")
     if not sep or not name.isidentifier() or not all(part.isidentifier() for part in module.split(".")):
-        raise ValueError("生成器名称应为 bricknet、builder 或 模块名:工厂函数")
+        raise ValueError("生成器名称应为 bricknet、builder、hybrid、guided 或 模块名:工厂函数")
     factory = getattr(import_module(module), name, None)
     if not callable(factory):
         raise ValueError(f"找不到生成器工厂 {spec}")

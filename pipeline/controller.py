@@ -30,6 +30,7 @@ class Limits:
     removable: tuple = ()
     objective: str = "per_token"
     initial: int = 0
+    prefer_visual: bool = False
 
     def __post_init__(self):
         for key in ("checks", "trials", "initial", "rollbacks", "resamples", "seed", "target"):
@@ -45,6 +46,8 @@ class Limits:
         )
         require(self.seed + self.initial + self.rollbacks + self.resamples < 2**63, "种子越界")
         require(self.objective in ("per_token", "one_try"), "收益目标")
+        require(type(self.prefer_visual) is bool and (not self.prefer_visual or self.external_first),
+                "外观补采样需要综合验证")
         for flag in (self.keep_tyres, self.min_studs, self.external_first, self.mechanical, self.paint):
             require(type(flag) is bool, "开关无效")
         require(
@@ -371,11 +374,14 @@ class Engine:
             return False
         self.used["tokens"] += raw["tokens"]
         row.update(tokens=raw["tokens"], truncated=raw["truncated"])
-        if self.state.get("generator", {}).get("name") == "builder" and raw.get("design"):
+        generator_name = self.state.get("generator", {}).get("name")
+        if generator_name in ("builder", "hybrid", "guided") and raw.get("design"):
             row["design"] = dict(raw["design"])
+        if generator_name in ("hybrid", "guided") and raw.get("body"):
+            row["body"] = dict(raw["body"])
         if "continuation" in raw:
             row["continuation"] = raw["continuation"]
-        else:
+        elif "ldr" in raw:
             row["format"] = "ldr"
         if "error" in parsed:
             row.update(parsed)
@@ -549,14 +555,42 @@ class Engine:
             return True
         return False
 
+    def _visual_retry(self, selected):
+        """Try one extra draw for a measured mismatch, retaining all verified cars."""
+        if not self.limits.prefer_visual or not self._can_draw("resamples"):
+            return False
+        for row in selected:
+            report = self.pool.current(row["candidate_id"])["report"]
+            reasons = [item["code"] for item in report["results"]
+                       if item["check"] in ("appearance", "body_color")
+                       and item["status"] in ("FAIL", "UNKNOWN")
+                       and item["code"] in ("APPEARANCE_MISMATCH", "APPEARANCE_VIEW_CONFLICT",
+                                            "BODY_COLOR_MISMATCH", "COLOR_VIEW_CONFLICT")]
+            if not reasons:
+                continue
+            self._event("VISUAL_RETRY", row["candidate_id"], reasons=reasons)
+            if not self._draw():
+                return False
+            draw = self.state["generations"][-1]
+            draw["visual_retry"] = True
+            if draw.get("child_id"):
+                self._issue(draw["child_id"])
+            return True
+        return False
+
     def _cycle(self):
         while True:
             rows = policy.candidates(self.pool)
             if self._revert_failed_edits(rows):
                 continue
             accepted = policy.select(rows, self.limits.target)
+            if (self.limits.prefer_visual and len(accepted) >= self.limits.target
+                    and not self.expired() and any(r["awaiting"] for r in rows)):
+                return self._finish("WAITING", "FULL_REPORT")
             if (len(accepted) >= self.limits.target and not any(r["awaiting"] for r in rows)
                     and self._paint(accepted)):
+                continue
+            if len(accepted) >= self.limits.target and self._visual_retry(accepted):
                 continue
             for entry in accepted:
                 if entry not in self.state["accepted"]:
@@ -677,7 +711,15 @@ class Engine:
 
     def result(self):
         from decision.catalog import diagnostics
+        from requirements_parser.details import inspect_details
         rows = policy.candidates(self.pool)
+        # Keep derived display evidence out of policy rows and persisted selection identities.
+        requested_details = {}
+        for row in rows:
+            cid = row["candidate_id"]
+            details = inspect_details(self.pool.state["prompt"], self.pool.current(cid)["ldr"])
+            if details:
+                requested_details[cid] = details
         requests = [self.pool.current(r["candidate_id"])["request"] for r in rows if r["awaiting"]]
         # Rebuild short diagnostics from the matching immutable versions, including
         # old snapshots where only the raw reports were saved.
@@ -714,6 +756,7 @@ class Engine:
             requests=requests,
             diagnoses=diagnoses,
             reports=reports,
+            **({"requested_details": requested_details} if requested_details else {}),
             **deepcopy(self.state),
         )
 

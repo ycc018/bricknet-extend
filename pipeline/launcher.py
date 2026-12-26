@@ -18,7 +18,7 @@ FLAT_PROMPT = (
 )
 SAMPLES = {"car": ("C03-refit.ldr", EXAMPLE), "flat": ("C03-flat.ldr", FLAT_PROMPT)}
 RENDER = {"显卡 GPU": "gpu", "处理器 CPU": "cpu", "不渲染": "off"}
-MODES = {"结构化生成": "builder", "BrickNet 自由生成": "bricknet"}
+MODES = {"结构化生成": "builder", "混合生成": "hybrid", "预装部件": "guided", "BrickNet 自由生成": "bricknet"}
 MAX_ATTEMPTS = 999
 INITIAL, ROLLBACKS, RESAMPLES = "1", "0", "5"
 
@@ -80,6 +80,7 @@ def arguments(
     mechanical=True,
     paint=True,
     visual=True,
+    prefer_visual=False,
 ):
     prompt = prompt.strip()
     if not prompt:
@@ -87,14 +88,18 @@ def arguments(
     # Keep the prompt in a single argv entry, never interpolate it in a batch command.
     if generator not in MODES.values():
         raise ValueError("请选择窗口里的生成方式")
-    if generator == "builder":
+    if generator in ("builder", "hybrid", "guided"):
         from generators.builder import describe
 
         describe(prompt)
-        rollbacks, resamples = "0", "0"
+        rollbacks = "0"
+    if generator == "builder":
+        resamples = "0"
         if count.strip() not in {"1", "2"}:
             raise ValueError("结构化生成的首批候选请填 1 或 2。")
     args = ["run", f"--prompt={prompt}", "--generator", generator]
+    if prefer_visual and visual and generator != "builder" and resamples.strip() != "0":
+        args.append("--prefer-visual")
     if mechanical:
         args.append("--mechanical")
     if paint and visual:
@@ -204,29 +209,51 @@ def ask():
         control.grid(row=3, column=col, columnspan=3, sticky="w", pady=(10, 0))
         if flag is paint:
             paint_control = control
+    prefer_visual = tk.BooleanVar(value=False)
+
+    def refresh_visual():
+        paint_control.configure(state="normal" if visual.get() else "disabled")
+        retry_control.configure(state="normal" if visual.get() and mode.get() != "builder" else "disabled")
+
     tk.Checkbutton(
         options,
         text="验证主色和图文匹配",
         variable=visual,
         bg="white",
         activebackground="white",
-        command=lambda: paint_control.configure(state="normal" if visual.get() else "disabled"),
+        command=refresh_visual,
         font=font,
-    ).grid(row=4, column=0, columnspan=6, sticky="w", pady=(4, 0))
+    ).grid(row=4, column=0, columnspan=3, sticky="w", pady=(4, 0))
+    retry_control = tk.Checkbutton(
+        options,
+        text="外观不符时继续补采样",
+        variable=prefer_visual,
+        bg="white",
+        activebackground="white",
+        font=font,
+    )
+    retry_control.grid(row=4, column=3, columnspan=3, sticky="w", pady=(4, 0))
 
     def refresh(*_):
         structured = mode.get() == "builder"
+        hybrid = mode.get() in ("hybrid", "guided")
+        refresh_visual()
         hint.config(
             text=(
                 "按装配规则搭建。支持轿车、跑车、警车、皮卡和卡丁车，可用中文。"
                 if structured
+                else "预装车型部件，由 BrickNet 补全车身。需要 CUDA 和模型权重。"
+                if mode.get() == "guided"
+                else "固定四轮底盘，用 BrickNet 搭车身。需要 CUDA 和模型权重。"
+                if hybrid
                 else "调用本地模型，建议使用英文描述。需要 CUDA 和模型权重。"
             )
         )
         for key in ("rollbacks", "resamples"):
             numbers[key].configure(state="normal")
-            numbers[key].set("0" if structured else ROLLBACKS if key == "rollbacks" else RESAMPLES)
-            if structured:
+            disabled = structured or (hybrid and key == "rollbacks")
+            numbers[key].set("0" if disabled else ROLLBACKS if key == "rollbacks" else RESAMPLES)
+            if disabled:
                 numbers[key].configure(state="disabled")
         numbers["count"].configure(to=2 if structured else MAX_ATTEMPTS)
         if structured and numbers["count"].get() not in {"1", "2"}:
@@ -254,6 +281,7 @@ def ask():
                 compare=compare.get(),
                 seed=seed.get(),
                 generator=mode.get(),
+                prefer_visual=prefer_visual.get(),
                 mechanical=mechanical.get(),
                 paint=paint.get(),
                 visual=visual.get(),
@@ -416,6 +444,10 @@ def main(output=Path("output/pipeline")):
         print("正在导入已有装配并验证，不调用生成器。")
     elif parsed.generator == "builder":
         print("正在按结构化装配规则生成四轮车并进行综合验证。")
+    elif parsed.generator == "guided":
+        print("正在预装车型部件，并调用 BrickNet 生成其余车身。")
+    elif parsed.generator == "hybrid":
+        print("正在为双轴底盘生成车身并进行整车复验。")
     else:
         print("正在使用 BrickNet 自由生成并验证小车。")
     print("请保留此窗口。结束后会自动打开本次离线结果页。")

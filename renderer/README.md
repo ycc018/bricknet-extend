@@ -6,7 +6,7 @@
 
 ## 在已配置的 Windows 电脑上试跑
 
-从仓库根目录运行。这个例子使用仓库里的双轴轮架，不需要额外的生成权重或 SigLIP 模型。
+从仓库根目录运行。这个例子使用仓库里的双轴轮架，不需要额外的生成权重或 SigLIP 模型。网格查找优先使用 `--glb-dir`，之后是环境变量 `BRICKNET_DATA` 下的 `glb`。没有指定路径时先找项目内的 `.bricknet-data/glb`，仅含占位文件时尝试同级的 `../BrickNet/weights/glb`。
 
 ```powershell
 .\run-renderer.cmd tests\models\two-axles-tyres.ldr --quality preview --views perspective

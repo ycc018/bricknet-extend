@@ -49,6 +49,26 @@ class Renderer:
         return directory / "perspective.png"
 
 
+def prepare_device(engine, renderer):
+    """Return idle PyTorch allocations to CUDA before the separate Blender process starts."""
+    if (not isinstance(renderer, Renderer) or renderer.device != "gpu"
+            or engine.state["status"] not in ("DELIVERED", "STOPPED")):
+        return
+    from generators.bricknet import BrickNetSampler
+
+    if isinstance(engine.sampler, BrickNetSampler):
+        engine.sampler.network = None
+    cached = getattr(sys.modules.get("verifier.visual"), "load_siglip", None)
+    if hasattr(cached, "cache_clear"):
+        cached.cache_clear()
+    cuda = getattr(sys.modules.get("torch"), "cuda", None)
+    if cuda is not None and cuda.is_initialized():
+        import gc
+
+        gc.collect()
+        cuda.empty_cache()
+
+
 def run_process(args, directory, timeout):
     env = dict(os.environ, PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
     if env.get("BRICKNET_DATA"):

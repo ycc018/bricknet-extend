@@ -34,14 +34,14 @@ def body_color(prompt):
         return None
     names = set(
         re.findall(
-            rf"\b({EN})\s+(?:(?:lego|toy|race|racing|sports?|police|small|compact|pickup|brick|model|off[- ]road|four[- ]wheeled)\s+)*"
+            rf"\b({EN})\s+(?:(?:lego|toy|race|racing|sports?|police|small|compact|pickup|brick|model|off[- ]road|four[- ]wheeled|(?:single|one|two|four|[124])[- ]seat(?:er)?)\s+)*"
             r"(?:car|sedan|truck|pickup|kart|go[- ]?kart|van|bus|vehicle|chassis|body|frame)\b",
             text,
         )
     )
     names.update(re.findall(rf"\b(?:body|frame|vehicle|car)\s+(?:is |in )?({EN})\b", text))
     for found in re.findall(
-        rf"[{ZH}]色?(?=的?(?:乐高)?(?:积木)?(?:小型)?(?:四轮)?(?:小车|小?(?:汽车|货车|卡丁车|赛车|卡车|跑车|轿车|警车|皮卡)|车身|车(?!轮|灯|胎|窗|座|顶|门|架|轴|牌|头|尾|标)))",
+        rf"[{ZH}]色?(?=的?(?:乐高)?(?:积木)?(?:小型)?(?:四轮)?(?:[单双一两二12]座)?(?:小车|小?(?:汽车|货车|卡丁车|赛车|卡车|跑车|轿车|警车|皮卡)|车身|车(?!轮|灯|胎|窗|座|顶|门|架|轴|牌|头|尾|标)))",
         text,
     ):
         names.add(COLORS[found[0]])

@@ -243,6 +243,12 @@ def _external_reports(lines, result, views):
                 detail = checks_data[key]
                 score = f"（四视图均分 {detail['score']:.3f}）" if "score" in detail else ""
                 lines.append(f"  - {CHECKS[key]}　{_plain(detail['reason'])}{score}")
+        details = result.get("requested_details", {}).get(row["candidate_id"], []) if row else []
+        if details:
+            lines.append("  - 需求细节仅按已知零件与组合核对，不影响机械判定。")
+            for detail in details:
+                state = "有证据" if detail["matched"] else "待确认"
+                lines.append(f"    - {detail['label']} · {state}　{detail['note']}")
     lines.append("")
 
 
@@ -305,7 +311,9 @@ def markdown(result, *, views=None):
         source.append("文件复验　" + "、".join(map(_plain, result["input_files"])))
     if result.get("generator"):
         name = result["generator"]["name"]
-        source.append({"bricknet": "BrickNet 自由生成", "builder": "结构化生成 · 本地装配规则"}.get(
+        source.append({"bricknet": "BrickNet 自由生成", "builder": "结构化生成 · 本地装配规则",
+                       "hybrid": "混合生成 · 双轴底盘与 BrickNet 车身",
+                       "guided": "预装部件 · 车型部件与 BrickNet 续写"}.get(
             name, "生成器　" + _plain(name)))
     lines = [
         "# 四轮小车决策记录",
@@ -398,12 +406,19 @@ def markdown(result, *, views=None):
         )
         for row in result["generations"]:
             action = {"GENERATE": "首批生成", "ROLLBACK": "回滚", "RESAMPLE": "补采样"}[row["action"]]
+            if row.get("visual_retry"):
+                action = "外观补采样"
             cid, version = row.get("child_id"), row.get("version")
             status = (
                 _plain(row["error"])
                 if row.get("error")
                 else f"[{cid} v{version}]({cid}/v{version}/model.ldr)"
             )
+            design = row.get("design", {})
+            if "fixed" in design:
+                status += f" · 预装 {design['fixed']} 件"
+            if "attached" in design:
+                status += f" · 车身采用 {design['attached']}/{design['proposed']} 件"
             lines.append(
                 f"| {action} | {row['seed']} | {row['plan'].get('keep', 0)} | "
                 f"{selected_cost(row['plan']) or '—'} | {row.get('tokens', '—')} | {status} |"

@@ -77,6 +77,8 @@ small,.muted{color:var(--muted);font-size:13px}
 #suggestions{border-top:1px solid #e8eef3;padding:13px 20px;background:#fcfdff;font-size:14px}
 #prefs{padding:13px 20px 16px;background:#f8fafc;border-top:1px solid var(--edge)}
 #prefs h3{margin:0 0 6px}
+#prefs .extras{border-top:1px solid var(--edge);padding-top:12px;margin-top:13px}
+#prefs .extras button{font-size:13px;padding:2px 7px;margin-left:8px;color:#164ab5}
 #actions{margin:0 18px 16px;gap:14px;font-size:14px}
 .primary{font-weight:600;background:#1c51bc;color:#fff;border-radius:8px;padding:7px 13px}
 #versionTitle{font-size:15px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -375,11 +377,11 @@ function prepareInspector(model){
   };
   select.onchange();
 }
-function locate(model,row){
+function locate(model,row,label){
   if(mode!=='3d')stage(model,'3d');
   const select=byId('focusParts');
   select.querySelector('option[value="part"]')?.remove();
-  const option=new Option('零件 '+row.part+' · 颜色 '+row.color+' · '+row.count+' 件','part');
+  const option=new Option(label||('零件 '+row.part+' · 颜色 '+row.color+' · '+row.count+' 件'),'part');
   option.dataset.ids=JSON.stringify(row.ids);select.append(option);select.value='part';
   byId('inspect').hidden=false;select.onchange();
   byId('display3d').scrollIntoView({block:'center'});
@@ -417,6 +419,19 @@ function choose(m){
   const prefs=byId('prefs');prefs.replaceChildren(node('h3','外观偏好'));
   let count=0;for(const k of ['body_color','appearance']){if(m.checks[k]){prefs.append(checkRow(k,m.checks[k]));count++}}
   if(!count)prefs.append(node('div','本版本没有外观结果','muted'));
+  if(m.details?.length){
+    const box=node('div','','extras');box.append(node('h3','需求细节'));
+    for(const d of m.details){
+      const item=node('div','','check'),left=node('span',d.label);
+      if(viewer&&m.data&&d.ids.length){
+        const go=button('定位',()=>locate(m,d,d.label+' · 关联件'));
+        go.setAttribute('aria-label','定位'+d.label);left.append(go);
+      }
+      item.append(left,node('b',d.matched?'有证据':'待确认',d.matched?'PASS':'UNKNOWN'));
+      box.append(item,node('div',d.note,'note'));
+    }
+    box.append(node('small','仅核对已知零件和组合。其他拼法可能无法识别，结果不计入机械必检。'));prefs.append(box);
+  }
   const see=byId('suggestions');see.hidden=!m.diagnoses.length;see.replaceChildren();
   let rules=new Set();
   for(const d of m.diagnoses){
@@ -468,9 +483,11 @@ for(let [a,b] of [['候选',r.count],['综合报告',r.models.filter(m=>m.full).
   let box=node('div');box.append(node('b',b),node('small',a));byId('usage').append(box);
 }
 if(r.trace.length)table(byId('gen'),['动作','种子','保留件数','预计 token','实际 token','结果'],r.trace.map(x=>[
-  ({GENERATE:'首批',RESAMPLE:'补采样',ROLLBACK:'回滚'})[x.action],x.seed,x.keep??'—',x.estimated??'—',x.tokens??'—',
-  x.error==='NO_EOS'?'达到上限，序列未完成 (NO_EOS)':x.error||((x.cid||'')+' v'+x.version+
-    (x.design?.wheelbase_ldu?' · 轴距 '+x.design.wheelbase_ldu+' LDU':''))]));
+    x.visual_retry?'外观补采样':({GENERATE:'首批',RESAMPLE:'补采样',ROLLBACK:'回滚'})[x.action],x.seed,x.keep??'—',x.estimated??'—',x.tokens??'—',
+    (x.error==='NO_EOS'?'达到上限，序列未完成 (NO_EOS)':x.error==='INSUFFICIENT_BODY'?'可用车身件不足':x.error||((x.cid||'')+' v'+x.version+
+    (x.design?.wheelbase_ldu?' · 轴距 '+x.design.wheelbase_ldu+' LDU':'')))+
+    (x.design?.fixed?' · 预装 '+x.design.fixed+' 件':'')+
+    (x.design?.attached!=null?' · 车身采用 '+x.design.attached+'/'+x.design.proposed+' 件':'')]));
 for(let t of r.trace.filter(x=>x.estimates.length)){
   const section=byId('gains');section.hidden=false;
   section.append(node('h2','回滚选点 · '+t.seed),node('small','P 来自其他车辆的阶段一修复记录。成本按当前序列估计。'));

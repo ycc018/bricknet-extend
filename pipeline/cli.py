@@ -37,12 +37,13 @@ def parser(integrated=True):
     run.set_defaults(integrated=integrated, external_first=integrated)
     if integrated:
         run.add_argument("--count", type=int, dest="initial", help="首批采样次数，只有描述时默认 1 次")
-        run.add_argument("--generator", metavar="NAME", help="bricknet、builder 或可信的 Python 模块名:工厂函数")
+        run.add_argument("--generator", metavar="NAME", help="bricknet、builder、hybrid、guided 或可信的 Python 模块名:工厂函数")
         run.add_argument("--body-color", help="车身主色偏好，覆盖从描述中识别的颜色")
         run.add_argument("--min-score", type=float, help="图文匹配参考阈值，默认 0.5")
         run.add_argument("--no-visual", action="store_true", help="仅运行 13 项必检")
+        run.add_argument("--prefer-visual", action="store_true", help="外观不符或视角分歧时，用剩余补采样次数选优")
     else:
-        run.set_defaults(initial=0, generator=None)
+        run.set_defaults(initial=0, generator=None, prefer_visual=False)
         run.add_argument("--external-first", action="store_true", help="首轮直接发 v0.2 请求，无需本地阶段一")
     run.add_argument("--target", type=int, default=1)
     run.add_argument("--trials", type=int, default=500, help="全任务试装上限")
@@ -126,20 +127,23 @@ def _bind(engine, spec, weights):
     prior = engine.state.get("generator")
     if prior:
         require(
-            spec == prior["name"] or spec is None and prior["name"] in ("bricknet", "builder"),
+            spec == prior["name"] or spec is None and prior["name"] in ("bricknet", "builder", "hybrid", "guided"),
             "继续任务需用 --generator 明确指定原生成器",
         )
     name = spec or (prior["name"] if prior else "bricknet")
     sampler = resolve(name, weights)
-    if name == "builder":
+    if name in ("builder", "hybrid", "guided"):
         from generators.builder import Builder, describe
         from requirements_parser import PALETTE
 
         describe(engine.pool.state["prompt"])
         color = (engine.pool.state.get("preferences") or {}).get("body_color", {}).get("value")
-        sampler = Builder(color=color)
-        require(not color or sampler.color in PALETTE, "结构化生成仅支持红、黄、蓝、绿、黑、白、灰、橙")
-        require(limits.initial + limits.resamples <= 2, "结构化生成支持长、短两种轴距，首批与补采样总数不能超过 2")
+        if name == "builder":
+            sampler = Builder(color=color)
+            require(limits.initial + limits.resamples <= 2, "结构化生成支持长、短两种轴距，首批与补采样总数不能超过 2")
+        elif color:
+            sampler = type(sampler)(weights, color=color)
+        require(not color or sampler.color in PALETTE, "该生成方式仅支持红、黄、蓝、绿、黑、白、灰、橙")
     if limits.rollbacks:
         require(sampler.supports_prefix, "该生成器不支持回滚续写，请使用 --resamples 补采样")
     if prior:
@@ -160,6 +164,8 @@ def _start(args):
         require(not args.paths or args.initial is None, "文件回放与 --count 首批生成只能选一种")
         require(args.initial is None or args.initial > 0, "首批生成次数必须为正整数")
         args.initial = 0 if args.paths else (args.initial or 1)
+    if args.prefer_visual:
+        require(not args.no_visual, "外观补采样需要启用视觉验证")
     limits = Limits(**{name: getattr(args, name) for name in Limits.__dataclass_fields__})
     require(
         args.paths or limits.initial or limits.resamples > 0, "需要至少一个输入文件，或明确给出补采样次数"
@@ -204,6 +210,8 @@ def _progress(event):
         print(f"综合报告　{car}　{event['outcome']}", flush=True)
     elif action == "LOCAL_REPAIR":
         print(f"局部试装　{car}　共 {event['trials']} 次，保留 {event['variants']} 个版本", flush=True)
+    elif action == "VISUAL_RETRY":
+        print(f"保留机械合格车　{car}，外观有差异，用剩余补采样次数尝试选优", flush=True)
     elif action == "MECHANICAL_EDIT":
         from decision.catalog import ACTIONS
         print(f"新版本　{car}　{ACTIONS[event['operation']]}，重新验证", flush=True)

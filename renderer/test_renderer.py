@@ -14,6 +14,24 @@ from .camera import DIRECTIONS, frame
 
 
 class CameraTests(unittest.TestCase):
+    def test_data_path_uses_installed_meshes_and_preserves_explicit_selection(self):
+        from unittest.mock import patch
+        from .__main__ import default_meshes
+
+        with tempfile.TemporaryDirectory() as folder, patch.dict("os.environ", {"BRICKNET_DATA": ""}):
+            root = Path(folder) / "项目"
+            local = root / ".bricknet-data" / "glb"
+            shared = root.parent / "BrickNet" / "weights" / "glb"
+            local.mkdir(parents=True)
+            shared.mkdir(parents=True)
+            (local / ".gitkeep").touch()
+            (shared / "3001.glb").write_bytes(b"glTF")
+            self.assertEqual(default_meshes(root), shared)
+            (local / "3001.glb").write_bytes(b"glTF")
+            self.assertEqual(default_meshes(root), local)
+            with patch.dict("os.environ", {"BRICKNET_DATA": str(root / "专用")}):
+                self.assertEqual(default_meshes(root), root / "专用" / "glb")
+
     def test_six_views_fit_translated_and_elongated_models(self):
         corners = np.array(list(product([-1, 1], repeat=3)))
         for size in [(30, 1, 2), (1, 80, 1), (2, 1, 200)]:
