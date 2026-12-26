@@ -33,19 +33,19 @@
     "new_tokens": 20053,
     "weights": "89ecb22f510817aa2acdaea0aac48c29f81fe2b7c5c8192c2b69fbe70ecea72c",
     "archive_sha256": "6637ce12d1230de8d33376a9bf1fbfe7cfc5d12ff4425ec3bce06a36cfb7aae6",
-    "code": "b68c748e6c4d5cdb75cc773ed7635450a8d2abe3363c8262a4103efd5f9890f0",
+    "code": "f4fab52aa7847c8db4194e1d26c8411a2cf24ec136f6f304117d01ba610ec5b2",
     "evaluation": "a421edc5fe0ee992aa300c27794efddf66e8ab2f310890d59f563b52f467733c"
   },
   "summary": {
-    "n": 13,
-    "original_passed_items": 169,
-    "final_passed_items": 169,
-    "original_pass": 13,
-    "final_pass": 13,
+    "n": 10,
+    "original_passed_items": 130,
+    "final_passed_items": 130,
+    "original_pass": 10,
+    "final_pass": 10,
     "attempted": 0,
     "improved": 0,
     "regressed": 0,
-    "reports": 13,
+    "reports": 10,
     "reverts": 0,
     "operations": {},
     "unresolved": {},
@@ -53,7 +53,7 @@
     "decode_errors": {
       "INVALID_SEQUENCE": 9,
       "NO_EOS": 5,
-      "INSUFFICIENT_BODY": 13
+      "INSUFFICIENT_BODY": 16
     }
   },
   "cases": [
@@ -106,57 +106,9 @@
       "wheelbase_ldu": 80
     },
     {
-      "id": "06",
-      "source_sha256": "36926b68fdc87f2b3ed7b34a29f7a58015331799dd5806ef8e0dab4d704a5168",
-      "final_sha256": "36926b68fdc87f2b3ed7b34a29f7a58015331799dd5806ef8e0dab4d704a5168",
-      "original_checks": 13,
-      "final_checks": 13,
-      "original": "ELIGIBLE",
-      "final": "ELIGIBLE",
-      "status": "DELIVERED",
-      "version": 1,
-      "operations": [],
-      "reverts": 0,
-      "reports": 1,
-      "unresolved": [],
-      "diagnoses": [],
-      "seed": 971002,
-      "slot": 1,
-      "tokens": 140,
-      "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
-      "fixed": 9,
-      "proposed": 7,
-      "attached": 4,
-      "wheelbase_ldu": 120
-    },
-    {
-      "id": "09",
-      "source_sha256": "e1464e667eeba347672dcd420519b65d3de2c1288a3c003ff7d0393e901ec66a",
-      "final_sha256": "e1464e667eeba347672dcd420519b65d3de2c1288a3c003ff7d0393e901ec66a",
-      "original_checks": 13,
-      "final_checks": 13,
-      "original": "ELIGIBLE",
-      "final": "ELIGIBLE",
-      "status": "DELIVERED",
-      "version": 1,
-      "operations": [],
-      "reverts": 0,
-      "reports": 1,
-      "unresolved": [],
-      "diagnoses": [],
-      "seed": 971003,
-      "slot": 0,
-      "tokens": 228,
-      "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires.",
-      "fixed": 3,
-      "proposed": 11,
-      "attached": 5,
-      "wheelbase_ldu": 80
-    },
-    {
       "id": "10",
-      "source_sha256": "c2ee61c23efb569890ca53bc11296c3c36e522ab307a98adba28c7c86b275a2c",
-      "final_sha256": "c2ee61c23efb569890ca53bc11296c3c36e522ab307a98adba28c7c86b275a2c",
+      "source_sha256": "a48186ced107875a00a9868c0f5f3120baab1f4af2c8865750277e92d735fe63",
+      "final_sha256": "a48186ced107875a00a9868c0f5f3120baab1f4af2c8865750277e92d735fe63",
       "original_checks": 13,
       "final_checks": 13,
       "original": "ELIGIBLE",
@@ -174,7 +126,7 @@
       "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires.",
       "fixed": 3,
       "proposed": 14,
-      "attached": 8,
+      "attached": 7,
       "wheelbase_ldu": 80
     },
     {
@@ -250,33 +202,9 @@
       "wheelbase_ldu": 80
     },
     {
-      "id": "27",
-      "source_sha256": "a8c2a99d0ba10c97ad399c44ab3450140243160f8a5144dcee90ff56f57f0776",
-      "final_sha256": "a8c2a99d0ba10c97ad399c44ab3450140243160f8a5144dcee90ff56f57f0776",
-      "original_checks": 13,
-      "final_checks": 13,
-      "original": "ELIGIBLE",
-      "final": "ELIGIBLE",
-      "status": "DELIVERED",
-      "version": 1,
-      "operations": [],
-      "reverts": 0,
-      "reports": 1,
-      "unresolved": [],
-      "diagnoses": [],
-      "seed": 971007,
-      "slot": 2,
-      "tokens": 1282,
-      "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
-      "fixed": 9,
-      "proposed": 68,
-      "attached": 6,
-      "wheelbase_ldu": 80
-    },
-    {
       "id": "28",
-      "source_sha256": "35f55c6b1bb123d3ebccc7ac0a9e895a183c760d5e5bcf7c2f53ae1c06971c19",
-      "final_sha256": "35f55c6b1bb123d3ebccc7ac0a9e895a183c760d5e5bcf7c2f53ae1c06971c19",
+      "source_sha256": "ccbf3f35dc15aee2387e5e825f24afd7beefd1eb42db3726fed3a71fd3d88bd8",
+      "final_sha256": "ccbf3f35dc15aee2387e5e825f24afd7beefd1eb42db3726fed3a71fd3d88bd8",
       "original_checks": 13,
       "final_checks": 13,
       "original": "ELIGIBLE",
@@ -294,7 +222,7 @@
       "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
       "fixed": 9,
       "proposed": 30,
-      "attached": 11,
+      "attached": 7,
       "wheelbase_ldu": 80
     },
     {
@@ -408,6 +336,18 @@
       "error": "NO_EOS"
     },
     {
+      "id": "06",
+      "seed": 971002,
+      "slot": 1,
+      "tokens": 140,
+      "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
+      "fixed": 9,
+      "proposed": 7,
+      "attached": 3,
+      "wheelbase_ldu": 120,
+      "error": "INSUFFICIENT_BODY"
+    },
+    {
       "id": "07",
       "seed": 971002,
       "slot": 2,
@@ -432,6 +372,18 @@
       "error": "NO_EOS"
     },
     {
+      "id": "09",
+      "seed": 971003,
+      "slot": 0,
+      "tokens": 228,
+      "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires.",
+      "fixed": 3,
+      "proposed": 11,
+      "attached": 2,
+      "wheelbase_ldu": 80,
+      "error": "INSUFFICIENT_BODY"
+    },
+    {
       "id": "11",
       "seed": 971003,
       "slot": 2,
@@ -439,7 +391,7 @@
       "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires.",
       "fixed": 3,
       "proposed": 5,
-      "attached": 2,
+      "attached": 1,
       "wheelbase_ldu": 80,
       "error": "INSUFFICIENT_BODY"
     },
@@ -451,7 +403,7 @@
       "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires.",
       "fixed": 3,
       "proposed": 10,
-      "attached": 2,
+      "attached": 1,
       "wheelbase_ldu": 80,
       "error": "INSUFFICIENT_BODY"
     },
@@ -583,6 +535,18 @@
       "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
       "fixed": 9,
       "proposed": 4,
+      "attached": 3,
+      "wheelbase_ldu": 80,
+      "error": "INSUFFICIENT_BODY"
+    },
+    {
+      "id": "27",
+      "seed": 971007,
+      "slot": 2,
+      "tokens": 1282,
+      "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
+      "fixed": 9,
+      "proposed": 68,
       "attached": 3,
       "wheelbase_ldu": 80,
       "error": "INSUFFICIENT_BODY"

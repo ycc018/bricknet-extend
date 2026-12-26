@@ -72,13 +72,15 @@ def prepare(prompt, seed, color=None):
     if len(tree.parts) != len(parts):
         raise ValueError("预装部件未完全接入底板")
     data.update(prefix=bn.serialize_tree(tree), fixed=len(parts) - 1)
+    if kind == "kart" and count is not None:
+        data["requested_seats"] = count
     return data
 
 
 class Guided(Hybrid):
     def __init__(self, weights=None, color=None):
         super().__init__(weights, color=color)
-        self.identity = "guided-v1-" + self.identity
+        self.identity = "guided-v2-" + self.identity
 
     def __call__(self, prompt, prefix, seed):
         if prefix:

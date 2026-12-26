@@ -33,6 +33,7 @@ dialog{width:min(450px,94%);border:0;box-shadow:0 18px 72px #11223840;border-rad
 @media print{body{background:white}main{max-width:none;padding:0}.controls,.top,dialog{display:none}.panel,article{border-radius:0}details{break-inside:avoid}}
 @media(max-width:920px){.three .bar{display:block}.three .track{margin-top:5px}.three .cols{display:block}.three .cell+.cell{border-left:none;border-top:1px solid var(--edge)}}
 @media(max-width:540px){.three th:first-child{width:29%}.three .legend{font-size:12px;gap:3px;white-space:nowrap}.three .legend::before{display:none}.three th,.three td{font-size:13px}.three td,.three thead th:not(:first-child){padding-left:6px}h1{text-wrap:balance}}
+.ldr{display:inline-block;margin-top:12px;color:#164f9e;text-decoration:underline;text-underline-offset:3px;font-size:14px;font-weight:600}
 </style>
 </head>
 <body><main id="top">
@@ -48,7 +49,7 @@ dialog{width:min(450px,94%);border:0;box-shadow:0 18px 72px #11223840;border-rad
 <p>五条英文提示词各跑两批，每批四次。使用 Qwen3-0.6B 和 BrickNet PT、SFT 权重。温度 0.8，top-k 20，top-p 0.95。每次自由生成最多 4,096 个新词元，固定四轮底盘的模式最多 1,536 个。固定底盘后会筛除不能装上的分支，装上的车身件少于四个时保留失败记录。</p>
 <p>每车最多尝试五次机械修改。没有补采样、回滚续写或重新上色。机械合格要求同一版本通过 13 项必检，包含仿真推行。未形成装配、必检失败和证据不足均计入分母。</p>
 <p>只对机械合格版本补做外观评估。车身主色按可见像素判断。四张图来自 PyBullet，图文分数由 SigLIP 2 计算。四面均达到 0.5 才算图文通过，四面都低于 0.5 记为未通过，其余记为视角分歧。分数未经人工标注校准，不当作真实概率。</p>
-<p>固定底盘的两种模式都要求模型至少新装入四个车身件。预装件在模型续写前就已指定，不计入这个数量。零件证据单独列出，只覆盖已知型号与组合，不参与上表计数。</p>
+<p>固定底盘时要求模型至少新装入四个车身件，预装件不计入这个数量。「部件有证据」要求已识别的需求逐项匹配已知零件或组合。最后一行同时要求机械、主色、图文和指定部件均通过。部件识别覆盖有限，缺少证据不等于模型上没有这个部件。</p>
 <p>各组的生成条件、输出长度和结构约束不同，序号仅用于对齐需求和采样位置。预装方案参考了前两组的失败例子，属于开发复测。这些结果限于本次小样本，不能推断任意车型的通过率，也没有验证实物性能。</p>
 </details>
 </section>
@@ -56,7 +57,7 @@ dialog{width:min(450px,94%);border:0;box-shadow:0 18px 72px #11223840;border-rad
 <p class="sub">点选视图可放大查看。缩略图下的数字是对应方向的图文分数。</p>
 <div class="controls">
 <label>需求<select id="kind"><option value="">全部车型</option></select></label>
-<label>结果<select id="filter"><option value="all">全部尝试</option><option value="mechanical">至少一组合格</option><option value="both">机械及两项外观通过</option><option value="failed">各组均未合格</option></select></label>
+<label>结果<select id="filter"><option value="all">全部尝试</option><option value="mechanical">至少一组合格</option><option value="both">机械及两项外观通过</option><option value="matched">机械合格且部件有证据</option><option value="complete">四项均通过</option><option value="failed">各组均未合格</option></select></label>
 <span id="count" aria-live="polite"></span>
 </div>
 <div id="list"></div>
@@ -71,7 +72,7 @@ dialog{width:min(450px,94%);border:0;box-shadow:0 18px 72px #11223840;border-rad
 "use strict";
 const data=__VEHICLE_DATA__;
 const $=id=>document.getElementById(id),modes=['bricknet','hybrid','guided'].filter(mode=>mode in data.manifests),names={bricknet:'自由生成',hybrid:'混合生成',guided:'预装部件'};
-const fields=[['assembled','形成装配'],['first','首次机械合格'],['mechanical','修复后机械合格'],['color','机械与主色通过'],['appearance','机械与图文通过'],['both','三项都通过']];
+const fields=[['assembled','形成装配'],['first','首次机械合格'],['mechanical','修复后机械合格'],['color','机械与主色通过'],['appearance','机械与图文通过'],['matched','机械合格且部件有证据'],['both','机械及两项外观通过'],['complete','四项均通过']];
 const dict={INSUFFICIENT_BODY:'装上的车身件不足四个',INVALID_SEQUENCE:'序列未能解码成装配',NO_EOS:'达到生成上限，序列未结束'};
 const actions={DEDUPLICATE:'去除重复件',REFIT_AXLES:'改装双轴',ADD_TYRE:'补胎',RESEAT_PANELS:'调整面板',REPLACE_BEARING:'更换轴承',ADD_WHEEL:'补轮组'};
 const types=['蓝色小车','黄色皮卡','红色卡丁车','绿色四轮车','橙色赛车'];
@@ -80,7 +81,8 @@ function node(parent,tag,txt,cls){
 }
 function metric(x,k){
  const pass=x.status==='DELIVERED',color=x.body_color?.status==='PASS',image=x.appearance?.status==='PASS';
- return {assembled:!x.error,first:x.original_checks===13,mechanical:pass,color:pass&&color,appearance:pass&&image,both:pass&&image&&color}[k];
+ const matched=pass&&x.details?.length>0&&x.details.every(d=>d.matched===true);
+ return {assembled:!x.error,first:x.original_checks===13,mechanical:pass,color:pass&&color,appearance:pass&&image,both:pass&&image&&color,matched,complete:matched&&image&&color}[k];
 }
 if(modes.includes('guided')){
  document.body.classList.add('three');$('guided').hidden=false;
@@ -146,6 +148,12 @@ function paint(parent,x,m){
   node(b,'span',score(v),v.score==null?'off':v.score>=0.5?'ok':'unsure');
   b.onclick=()=>{caption='#'+x.id+' '+names[m]; current=x.views;show(i);$('detail').showModal()};
  });
+ const file=data.files?.[x.final_sha256];
+ if(file){
+  const a=node(c,'a','下载合格装配 · LDraw','ldr');
+  a.download='BrickNet-'+m+'-'+x.id+'-v'+x.version+'.ldr';
+  a.href='data:application/octet-stream;base64,'+file;
+ }
 }
 function render(){
  const rows=data.pairs.filter(p=>!$('kind').value||p.prompt===$('kind').value);

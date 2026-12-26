@@ -34,7 +34,7 @@
       "new_tokens": 35294,
       "weights": "89ecb22f510817aa2acdaea0aac48c29f81fe2b7c5c8192c2b69fbe70ecea72c",
       "archive_sha256": "1b3421938775f19ff786d11cc602ba8fa331e09e7902c122c302a1e4fc7cd4a5",
-      "code": "b68c748e6c4d5cdb75cc773ed7635450a8d2abe3363c8262a4103efd5f9890f0",
+      "code": "f4fab52aa7847c8db4194e1d26c8411a2cf24ec136f6f304117d01ba610ec5b2",
       "evaluation": "a421edc5fe0ee992aa300c27794efddf66e8ab2f310890d59f563b52f467733c"
     },
     "hybrid": {
@@ -71,7 +71,7 @@
       "new_tokens": 17371,
       "weights": "89ecb22f510817aa2acdaea0aac48c29f81fe2b7c5c8192c2b69fbe70ecea72c",
       "archive_sha256": "9d6194d54c78e9a063b7ba3832740e3c897b12a42734baf309bf874cb81d7390",
-      "code": "b68c748e6c4d5cdb75cc773ed7635450a8d2abe3363c8262a4103efd5f9890f0",
+      "code": "f4fab52aa7847c8db4194e1d26c8411a2cf24ec136f6f304117d01ba610ec5b2",
       "evaluation": "a421edc5fe0ee992aa300c27794efddf66e8ab2f310890d59f563b52f467733c"
     },
     "guided": {
@@ -108,7 +108,7 @@
       "new_tokens": 20053,
       "weights": "89ecb22f510817aa2acdaea0aac48c29f81fe2b7c5c8192c2b69fbe70ecea72c",
       "archive_sha256": "6637ce12d1230de8d33376a9bf1fbfe7cfc5d12ff4425ec3bce06a36cfb7aae6",
-      "code": "b68c748e6c4d5cdb75cc773ed7635450a8d2abe3363c8262a4103efd5f9890f0",
+      "code": "f4fab52aa7847c8db4194e1d26c8411a2cf24ec136f6f304117d01ba610ec5b2",
       "evaluation": "a421edc5fe0ee992aa300c27794efddf66e8ab2f310890d59f563b52f467733c"
     }
   },
@@ -123,7 +123,8 @@
       "appearance": 0,
       "both": 0,
       "requested": 2,
-      "matched": 0
+      "matched": 0,
+      "complete": 0
     },
     "hybrid": {
       "attempts": 40,
@@ -135,19 +136,21 @@
       "appearance": 9,
       "both": 8,
       "requested": 19,
-      "matched": 0
+      "matched": 0,
+      "complete": 0
     },
     "guided": {
       "attempts": 40,
-      "assembled": 13,
-      "first": 13,
-      "mechanical": 13,
+      "assembled": 10,
+      "first": 10,
+      "mechanical": 10,
       "tokens": 20053,
-      "color": 6,
-      "appearance": 7,
+      "color": 4,
+      "appearance": 6,
       "both": 3,
-      "requested": 13,
-      "matched": 8
+      "requested": 10,
+      "matched": 10,
+      "complete": 3
     }
   },
   "pairs": [
@@ -780,77 +783,15 @@
       },
       "guided": {
         "id": "06",
-        "source_sha256": "36926b68fdc87f2b3ed7b34a29f7a58015331799dd5806ef8e0dab4d704a5168",
-        "final_sha256": "36926b68fdc87f2b3ed7b34a29f7a58015331799dd5806ef8e0dab4d704a5168",
-        "original_checks": 13,
-        "final_checks": 13,
-        "original": "ELIGIBLE",
-        "final": "ELIGIBLE",
-        "status": "DELIVERED",
-        "version": 1,
-        "operations": [],
-        "reverts": 0,
-        "reports": 1,
-        "unresolved": [],
-        "diagnoses": [],
         "seed": 971002,
         "slot": 1,
         "tokens": 140,
         "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
         "fixed": 9,
         "proposed": 7,
-        "attached": 4,
+        "attached": 3,
         "wheelbase_ldu": 120,
-        "details": [
-          {
-            "key": "bed",
-            "label": "货斗",
-            "matched": false,
-            "requested": null,
-            "observed": null,
-            "ids": [],
-            "note": "未识别到带底板的四面围栏和中间开口"
-          }
-        ],
-        "appearance": {
-          "status": "FAIL",
-          "code": "APPEARANCE_MISMATCH",
-          "reason": "各视角的图文匹配分均低于指定阈值。",
-          "score": 0.22948138043284416,
-          "min_view_score": 0.14154982566833496,
-          "min_score": 0.5,
-          "model": "siglip2-base-patch16-224"
-        },
-        "body_color": {
-          "status": "PASS",
-          "code": "OK",
-          "reason": "可见车身主色为 yellow。",
-          "expected": "yellow",
-          "expected_share": 0.6363830362350799,
-          "observed": "yellow"
-        },
-        "views": [
-          {
-            "view": "xp_zp",
-            "score": 0.25092336535453796,
-            "sha256": "3e455ce95b191bf95d56d6b43fb3d44a8d8c75b316d47479a77c2051ad56acd4"
-          },
-          {
-            "view": "xm_zp",
-            "score": 0.24549122154712677,
-            "sha256": "5811235cda679955092da6d2f1c8657bede831339c24ec48110d6e22a2516e90"
-          },
-          {
-            "view": "xm_zm",
-            "score": 0.27996110916137695,
-            "sha256": "413ce35d7011822f5b218b1336e5abe8a79c2e245b680945c51d957bfd9f6118"
-          },
-          {
-            "view": "xp_zm",
-            "score": 0.14154982566833496,
-            "sha256": "a9964484fdcc374fb4e89775fdae8c759a670163bc66a41be9064f10a2245df0"
-          }
-        ]
+        "error": "INSUFFICIENT_BODY"
       }
     },
     {
@@ -1127,94 +1068,15 @@
       },
       "guided": {
         "id": "09",
-        "source_sha256": "e1464e667eeba347672dcd420519b65d3de2c1288a3c003ff7d0393e901ec66a",
-        "final_sha256": "e1464e667eeba347672dcd420519b65d3de2c1288a3c003ff7d0393e901ec66a",
-        "original_checks": 13,
-        "final_checks": 13,
-        "original": "ELIGIBLE",
-        "final": "ELIGIBLE",
-        "status": "DELIVERED",
-        "version": 1,
-        "operations": [],
-        "reverts": 0,
-        "reports": 1,
-        "unresolved": [],
-        "diagnoses": [],
         "seed": 971003,
         "slot": 0,
         "tokens": 228,
         "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires.",
         "fixed": 3,
         "proposed": 11,
-        "attached": 5,
+        "attached": 2,
         "wheelbase_ldu": 80,
-        "details": [
-          {
-            "key": "steering",
-            "label": "方向盘",
-            "matched": true,
-            "requested": null,
-            "observed": null,
-            "ids": [
-              22,
-              27
-            ],
-            "note": "识别到方向盘件或方向盘总成"
-          },
-          {
-            "key": "seat",
-            "label": "座位",
-            "matched": false,
-            "requested": 2,
-            "observed": 4,
-            "ids": [
-              20,
-              21,
-              25,
-              26
-            ],
-            "note": "要求 2 个，识别到 4 个独立座椅件"
-          }
-        ],
-        "appearance": {
-          "status": "PASS",
-          "code": "OK",
-          "reason": "各视角的图文匹配分均达到指定阈值。",
-          "score": 0.8743132203817368,
-          "min_view_score": 0.7698556780815125,
-          "min_score": 0.5,
-          "model": "siglip2-base-patch16-224"
-        },
-        "body_color": {
-          "status": "FAIL",
-          "code": "BODY_COLOR_MISMATCH",
-          "reason": "要求 red，可见车身主色为 black。",
-          "expected": "red",
-          "expected_share": 0.21931424076656297,
-          "observed": "black"
-        },
-        "views": [
-          {
-            "view": "xp_zp",
-            "score": 0.8869478106498718,
-            "sha256": "269839d17c57daa47c7aca3c4baa02b6dc7ab6b86e0f60200a64d3ff5f5a0903"
-          },
-          {
-            "view": "xm_zp",
-            "score": 0.8697200417518616,
-            "sha256": "4c1f88f77cc17868563634f0f9a28668a11739fa113ac0caf7c1a179fc9b56b2"
-          },
-          {
-            "view": "xm_zm",
-            "score": 0.9707293510437012,
-            "sha256": "9a9b5634bf1d9cc5d7a7654779bed1d35b1f3274195df3e836b67925119f86a3"
-          },
-          {
-            "view": "xp_zm",
-            "score": 0.7698556780815125,
-            "sha256": "7ebb814d3871dd48ed1f8bca4d004363998e139b418f3c4c42edacbb5d7c047a"
-          }
-        ]
+        "error": "INSUFFICIENT_BODY"
       }
     },
     {
@@ -1338,8 +1200,8 @@
       },
       "guided": {
         "id": "10",
-        "source_sha256": "c2ee61c23efb569890ca53bc11296c3c36e522ab307a98adba28c7c86b275a2c",
-        "final_sha256": "c2ee61c23efb569890ca53bc11296c3c36e522ab307a98adba28c7c86b275a2c",
+        "source_sha256": "a48186ced107875a00a9868c0f5f3120baab1f4af2c8865750277e92d735fe63",
+        "final_sha256": "a48186ced107875a00a9868c0f5f3120baab1f4af2c8865750277e92d735fe63",
         "original_checks": 13,
         "final_checks": 13,
         "original": "ELIGIBLE",
@@ -1357,7 +1219,7 @@
         "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires.",
         "fixed": 3,
         "proposed": 14,
-        "attached": 8,
+        "attached": 7,
         "wheelbase_ldu": 80,
         "details": [
           {
@@ -1374,23 +1236,22 @@
           {
             "key": "seat",
             "label": "座位",
-            "matched": false,
+            "matched": true,
             "requested": 2,
-            "observed": 3,
+            "observed": 2,
             "ids": [
               20,
-              21,
-              25
+              21
             ],
-            "note": "要求 2 个，识别到 3 个独立座椅件"
+            "note": "要求 2 个，识别到 2 个独立座椅件"
           }
         ],
         "appearance": {
           "status": "UNKNOWN",
           "code": "APPEARANCE_VIEW_CONFLICT",
           "reason": "不同视角的图文匹配分跨越指定阈值。",
-          "score": 0.5664751473814249,
-          "min_view_score": 0.0903354063630104,
+          "score": 0.5488816611468792,
+          "min_view_score": 0.017597660422325134,
           "min_score": 0.5,
           "model": "siglip2-base-patch16-224"
         },
@@ -1399,29 +1260,29 @@
           "code": "BODY_COLOR_MISMATCH",
           "reason": "要求 red，可见车身主色为 black。",
           "expected": "red",
-          "expected_share": 0.3113098059728329,
+          "expected_share": 0.3929714074024181,
           "observed": "black"
         },
         "views": [
           {
             "view": "xp_zp",
-            "score": 0.922466516494751,
-            "sha256": "6f12e14c951bffa37621ae3bc160883318a366640b01e32ffd4b77c7b4966931"
+            "score": 0.8890748620033264,
+            "sha256": "b4a2a2818d38ffbd1edafceffa6f61886b28483ab868f1109aa15ff4baa16045"
           },
           {
             "view": "xm_zp",
-            "score": 0.49738311767578125,
-            "sha256": "3a9831bccdf4a4c2f35084424ef4673a8f5a5fced60f7291fb6785ee00fd4991"
+            "score": 0.5956597924232483,
+            "sha256": "9f27d929cf80d753c6498cd7c0cc65778d6ee3cfd149a0b74eee03df47cbec6e"
           },
           {
             "view": "xm_zm",
-            "score": 0.0903354063630104,
-            "sha256": "41f60dc67a41d6c84fd44bb73a7272df86b6daf5c3824b48dfd8c49bb6ecc514"
+            "score": 0.017597660422325134,
+            "sha256": "99f73bdf0de93f489f8a272a9f226a27e99656e30dd49d5f99e642494f4ae7a9"
           },
           {
             "view": "xp_zm",
-            "score": 0.755715548992157,
-            "sha256": "af3e0a148d7d18e6f629151c1b9952cdf2febd7fbe8d608ac2d3b61cf0c395fd"
+            "score": 0.6931943297386169,
+            "sha256": "5f0e37a23b5124b20b77cf9eb4cf7c54eadf94f7bf23b2f2a0b312516d6eea1b"
           }
         ]
       }
@@ -1555,7 +1416,7 @@
         "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires.",
         "fixed": 3,
         "proposed": 5,
-        "attached": 2,
+        "attached": 1,
         "wheelbase_ldu": 80,
         "error": "INSUFFICIENT_BODY"
       }
@@ -1689,7 +1550,7 @@
         "prompt": "A red two-seat go-kart with a steering wheel and four rubber tires.",
         "fixed": 3,
         "proposed": 10,
-        "attached": 2,
+        "attached": 1,
         "wheelbase_ldu": 80,
         "error": "INSUFFICIENT_BODY"
       }
@@ -3156,77 +3017,15 @@
       },
       "guided": {
         "id": "27",
-        "source_sha256": "a8c2a99d0ba10c97ad399c44ab3450140243160f8a5144dcee90ff56f57f0776",
-        "final_sha256": "a8c2a99d0ba10c97ad399c44ab3450140243160f8a5144dcee90ff56f57f0776",
-        "original_checks": 13,
-        "final_checks": 13,
-        "original": "ELIGIBLE",
-        "final": "ELIGIBLE",
-        "status": "DELIVERED",
-        "version": 1,
-        "operations": [],
-        "reverts": 0,
-        "reports": 1,
-        "unresolved": [],
-        "diagnoses": [],
         "seed": 971007,
         "slot": 2,
         "tokens": 1282,
         "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
         "fixed": 9,
         "proposed": 68,
-        "attached": 6,
+        "attached": 3,
         "wheelbase_ldu": 80,
-        "details": [
-          {
-            "key": "bed",
-            "label": "货斗",
-            "matched": false,
-            "requested": null,
-            "observed": null,
-            "ids": [],
-            "note": "未识别到带底板的四面围栏和中间开口"
-          }
-        ],
-        "appearance": {
-          "status": "FAIL",
-          "code": "APPEARANCE_MISMATCH",
-          "reason": "各视角的图文匹配分均低于指定阈值。",
-          "score": 0.2635686956346035,
-          "min_view_score": 0.20336417853832245,
-          "min_score": 0.5,
-          "model": "siglip2-base-patch16-224"
-        },
-        "body_color": {
-          "status": "PASS",
-          "code": "OK",
-          "reason": "可见车身主色为 yellow。",
-          "expected": "yellow",
-          "expected_share": 0.874285634829039,
-          "observed": "yellow"
-        },
-        "views": [
-          {
-            "view": "xp_zp",
-            "score": 0.31295186281204224,
-            "sha256": "0552ff0e4297d51a34a338cde313d86afebe2dcead4eca4b4687aa3fde2fa37e"
-          },
-          {
-            "view": "xm_zp",
-            "score": 0.20336417853832245,
-            "sha256": "e0571c77126d6315bcf8df94cd0548d964df6acf106d516d1b2d19c2dd176cea"
-          },
-          {
-            "view": "xm_zm",
-            "score": 0.2036609649658203,
-            "sha256": "296ea763a5ae19a1a7156b31ec9ddd40783057d3dc77cc2b383b1a423dbe8b53"
-          },
-          {
-            "view": "xp_zm",
-            "score": 0.334297776222229,
-            "sha256": "97548aa50c09ab2e984cfb1090edf377ed394bca190c0dd5be804eac75c75c0a"
-          }
-        ]
+        "error": "INSUFFICIENT_BODY"
       }
     },
     {
@@ -3341,8 +3140,8 @@
       },
       "guided": {
         "id": "28",
-        "source_sha256": "35f55c6b1bb123d3ebccc7ac0a9e895a183c760d5e5bcf7c2f53ae1c06971c19",
-        "final_sha256": "35f55c6b1bb123d3ebccc7ac0a9e895a183c760d5e5bcf7c2f53ae1c06971c19",
+        "source_sha256": "ccbf3f35dc15aee2387e5e825f24afd7beefd1eb42db3726fed3a71fd3d88bd8",
+        "final_sha256": "ccbf3f35dc15aee2387e5e825f24afd7beefd1eb42db3726fed3a71fd3d88bd8",
         "original_checks": 13,
         "final_checks": 13,
         "original": "ELIGIBLE",
@@ -3360,25 +3159,32 @@
         "prompt": "A small yellow pickup with a single cabin, a flat open cargo bed and four wheels.",
         "fixed": 9,
         "proposed": 30,
-        "attached": 11,
+        "attached": 7,
         "wheelbase_ldu": 80,
         "details": [
           {
             "key": "bed",
             "label": "货斗",
-            "matched": false,
+            "matched": true,
             "requested": null,
             "observed": null,
-            "ids": [],
-            "note": "未识别到带底板的四面围栏和中间开口"
+            "ids": [
+              26,
+              28,
+              25,
+              24,
+              21,
+              20
+            ],
+            "note": "识别到带底板的四面围栏和中间开口"
           }
         ],
         "appearance": {
           "status": "FAIL",
           "code": "APPEARANCE_MISMATCH",
           "reason": "各视角的图文匹配分均低于指定阈值。",
-          "score": 0.20245808362960815,
-          "min_view_score": 0.11558923125267029,
+          "score": 0.2900891676545143,
+          "min_view_score": 0.1946246474981308,
           "min_score": 0.5,
           "model": "siglip2-base-patch16-224"
         },
@@ -3387,29 +3193,29 @@
           "code": "OK",
           "reason": "可见车身主色为 yellow。",
           "expected": "yellow",
-          "expected_share": 0.9376739456219225,
+          "expected_share": 0.9076839882577123,
           "observed": "yellow"
         },
         "views": [
           {
             "view": "xp_zp",
-            "score": 0.23569421470165253,
-            "sha256": "e5de15eac8d6ed60331a84f0b43955415d32ac18005f6a04393e1c03cdf1494f"
+            "score": 0.1946246474981308,
+            "sha256": "1aad1fcd6e3f2e0f413302502d821a9b6d7cf390e8d40e46af8015765f03f30c"
           },
           {
             "view": "xm_zp",
-            "score": 0.1379997581243515,
-            "sha256": "5bf412ed1a4fd3108885f9b7ec2f1b18f122063e08854f99faa6a637b0f71b6d"
+            "score": 0.4004063308238983,
+            "sha256": "7f0464fd3779d21680df009e0f0c6a9a48f246e6572726401365214789865fb5"
           },
           {
             "view": "xm_zm",
-            "score": 0.3205491304397583,
-            "sha256": "550e43702afff9fb88e0cb682918c77050eb2c3468f21679c5733f25d1e389a4"
+            "score": 0.342428058385849,
+            "sha256": "719e84302020a616fc6db57e2104d7bb8e098f22aa9b049030c5563528463169"
           },
           {
             "view": "xp_zm",
-            "score": 0.11558923125267029,
-            "sha256": "990f9f93966f868414d09b18b517389e30155f598aef8ad18071347947949fa0"
+            "score": 0.22289763391017914,
+            "sha256": "6481090df9d0360eb2d743e47fc920f82e1e144d8758529e020dc9925e6a36cf"
           }
         ]
       }

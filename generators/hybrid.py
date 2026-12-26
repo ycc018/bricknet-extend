@@ -60,6 +60,26 @@ def prepare(prompt, seed, color=None):
     )
 
 
+def _fixture_conflict(data, pid, stem, mat):
+    """Keep the preinstalled driver's controls and open cargo space clear during continuation."""
+    if data["kind"] == "kart":
+        from requirements_parser.details import SEATS, STEERING
+
+        if data.get("requested_seats") and stem in SEATS:
+            return "seat_limit"
+        if stem in STEERING:
+            return "steering_limit"
+    if data["kind"] == "pickup":
+        from bricknet.collision import _bounds, _world_aabb
+
+        # The upright preinstalled walls bound an 80 x 40 LDU opening. Reserve a
+        # slightly smaller vertical column above the floor, allowing edge studs.
+        lo, hi = _world_aabb(*_bounds(pid), mat)
+        if hi[0] > -76 and lo[0] < -4 and hi[2] > -16 and lo[2] < 16 and lo[1] < -84:
+            return "cargo_space"
+    return None
+
+
 def _attach(data, tree):
     """Place in original order and prune a branch if its attachment was rejected."""
     import bricknet as bn
@@ -75,6 +95,7 @@ def _attach(data, tree):
     catalog = bn.load_catalog()
     reasons = Counter()
     accepted = {0}
+    fixed = data.get("fixed", 0)
     assembled = data["base"].splitlines()
     placed = []
     meshes = data_dir() / "cvx"
@@ -106,6 +127,8 @@ def _attach(data, tree):
                 reasons["outside"] += 1
             elif not (meshes / (stem + ".cvx.obj")).is_file():
                 reasons["mesh"] += 1
+            elif fixed and i > fixed and (conflict := _fixture_conflict(data, pid, stem, mat)):
+                reasons[conflict] += 1
             elif scene.check(pid, mat, first_only=True):
                 reasons["collision"] += 1
             else:

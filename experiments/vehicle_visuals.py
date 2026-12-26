@@ -159,10 +159,29 @@ def stats(rows):
         both=sum(passed(x, "appearance") and passed(x, "body_color") for x in valid),
         requested=len(requested),
         matched=sum(all(d["matched"] for d in x["details"]) for x in requested),
+        complete=sum(
+            passed(x, "appearance") and passed(x, "body_color") and all(d["matched"] for d in x["details"])
+            for x in requested
+        ),
     )
 
 
-def page(data, out):
+def downloads(data, models):
+    """Embed only verified final versions and leave failed assemblies out of the shareable page."""
+    result = {}
+    for p in data["pairs"]:
+        for mode in data["manifests"]:
+            row = p[mode]
+            if not eligible(row):
+                continue
+            text = models[mode, p["id"]].encode("utf8")
+            digest = sha256(text).hexdigest()
+            require(digest == row["final_sha256"], "合格装配内容与复验记录不一致")
+            result[digest] = base64.b64encode(text).decode("ascii")
+    return result
+
+
+def page(data, out, *, models=None):
     images = {}
     for p in data["pairs"]:
         for mode in data["manifests"]:
@@ -170,9 +189,10 @@ def page(data, out):
                 raw = (out / mode / p["id"] / (view["view"] + ".png")).read_bytes()
                 require(sha256(raw).hexdigest() == view["sha256"], "视图内容已改变")
                 images[view["sha256"]] = base64.b64encode(raw).decode("ascii")
-    payload = json.dumps(dict(**data, images=images), ensure_ascii=False, allow_nan=False).replace(
-        "<", r"\u003c"
-    )
+    files = downloads(data, models) if models is not None else {}
+    payload = json.dumps(
+        dict(**data, images=images, files=files), ensure_ascii=False, allow_nan=False
+    ).replace("<", r"\u003c")
     template = Path(__file__).with_name("visuals.html").read_text("utf8")
     _write(out / "index.html", template.replace("__VEHICLE_DATA__", payload))
 
@@ -216,7 +236,7 @@ def run(free, hybrid, out, *, guided=None):
         pairs=pairs,
     )
     _json(out / "results.json", data)
-    page(data, out)
+    page(data, out, models=models)
     return data
 
 

@@ -19,6 +19,27 @@ def fixture(mode):
 
 
 class Comparison(unittest.TestCase):
+    def test_offline_models_include_only_accepted_vehicles_and_require_exact_bytes(self):
+        from hashlib import sha256
+        from base64 import b64encode
+
+        model = "0 body\n1 4 0 0 0 1 0 0 0 1 0 0 0 1 3001.dat\n"
+        digest = sha256(model.encode()).hexdigest()
+        selected = dict(id="01", status="DELIVERED", final_checks=13, final_sha256=digest)
+        failed = dict(selected, status="STOPPED", final_checks=12, final_sha256="x")
+        report = dict(
+            manifests={"guided": {}, "bricknet": {}}, pairs=[dict(id="01", guided=selected, bricknet=failed)]
+        )
+        with TemporaryDirectory() as temp:
+            folder = Path(temp)
+            study.page(report, folder, models={("guided", "01"): model, ("bricknet", "01"): "ignore"})
+            html = (folder / "index.html").read_text("utf8")
+            self.assertIn(b64encode(model.encode()).decode(), html)
+            self.assertNotIn(b64encode(b"ignore").decode(), html)
+            with self.assertRaisesRegex(ValueError, "装配"):
+                study.page(report, folder, models={("guided", "01"): model + "0 changed"})
+            self.assertEqual(html, (folder / "index.html").read_text("utf8"))
+
     def test_published_comparison_preserves_all_attempts_and_each_measured_score(self):
         file = Path(study.__file__).with_name("vehicle-visuals.example.json")
         report = json.loads(file.read_text("utf8"))
@@ -61,6 +82,7 @@ class Comparison(unittest.TestCase):
         stats = study.stats([a, a | {"details": [dict(matched=False)]}, a | {"details": []}])
         self.assertEqual((stats["mechanical"], stats["both"]), (3, 3))
         self.assertEqual((stats["requested"], stats["matched"]), (2, 1))
+        self.assertEqual(stats["complete"], 1)
 
     def test_attempts_and_raw_draws_cannot_get_out_of_sync(self):
         hybrid = fixture("hybrid")
@@ -153,6 +175,7 @@ class Comparison(unittest.TestCase):
             dest = base / "out"
             with (
                 patch.object(study, "model", return_value="test"),
+                patch.object(study, "downloads", return_value={}),
                 patch.object(study, "evaluate", side_effect=score) as visual,
             ):
                 report = study.run(base / "bricknet", base / "hybrid", dest)

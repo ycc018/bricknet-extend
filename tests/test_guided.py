@@ -15,6 +15,33 @@ SPORT = "A low orange racing car with a small rear wing and four black wheels."
 
 
 class Guided(unittest.TestCase):
+    def test_frozen_draws_cannot_add_extra_kart_seats_or_close_the_pickup_bed(self):
+        from experiments.fresh_vehicles import GUIDED_ARCHIVE, read_draws
+        from generators.hybrid import MIN_BODY
+
+        samples = read_draws(GUIDED_ARCHIVE, guided=True)
+        rejected = set()
+        for sample in samples:
+            info = prepare(sample["prompt"], sample["seed"])
+            if info["kind"] not in {"kart", "pickup"}:
+                continue
+            with self.subTest(seed=sample["seed"], slot=sample["slot"]):
+                proposal = assemble(info, sample)
+                if "filtered" not in proposal["design"]:
+                    continue
+                design = proposal["design"]
+                rejected.update(design["filtered"])
+                self.assertEqual(sum(design["filtered"].values()) + design["attached"], design["proposed"])
+                if design["attached"] < MIN_BODY:
+                    self.assertEqual(proposal["rejected"], "INSUFFICIENT_BODY")
+                    self.assertNotIn("ldr", proposal)
+                    continue
+                details = inspect_details(sample["prompt"], proposal["ldr"])
+                self.assertTrue(details and all(d["matched"] for d in details), details)
+                if info["kind"] == "kart":
+                    self.assertEqual(len(next(d["ids"] for d in details if d["key"] == "steering")), 1)
+        self.assertLessEqual({"seat_limit", "cargo_space"}, rejected)
+
     def test_fixed_prefix_is_not_a_completed_neural_design(self):
         from experiments.showcase import PROMPTS
         from generators.hybrid import _attach
