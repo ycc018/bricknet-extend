@@ -8,6 +8,7 @@ import yaml
 
 from .constraints import constraints
 from .gravity import gravity_checks
+from .mesh_paths import mesh_paths
 from .motion import scan, wheel_clip_fit
 from .topology import parse_model, placements, topology
 from .visual import visual_checks
@@ -57,6 +58,7 @@ class Assembly(NamedTuple):
     joints: list[dict]
 
 
+@mesh_paths()
 def inspect_assembly(g, cfg, required_wheels, *, depth_at=None) -> Assembly:
     """共用连接恢复与分类容差。试装可缓存网格穿透深度，不能缓存连接判定。"""
     models, checks, wheels, integrated, missing = topology(g, required_wheels)
@@ -66,6 +68,7 @@ def inspect_assembly(g, cfg, required_wheels, *, depth_at=None) -> Assembly:
     return Assembly(checks, models, wheels, integrated, missing, bodies, connections, unknown, joints)
 
 
+@mesh_paths()
 def verify(text, *, required_wheels=None, config=DEFAULT_CONFIG, gravity=False, roll=False,
            visual=None, views_dir=None):
     cfg = load_config(config)

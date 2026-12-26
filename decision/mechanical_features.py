@@ -8,6 +8,7 @@ from pathlib import Path
 
 import bricknet as bn
 from bricknet.collision import data_dir, penetration
+from verifier.mesh_paths import mesh_paths
 import numpy as np
 
 from verifier import verify
@@ -167,6 +168,7 @@ def _support_info(sets, edges):
     return result
 
 
+@mesh_paths()
 def analyze(text, keeps, *, config=None):
     """重建原车，所有索引与装配步骤一致。报告、位姿和切点来自同一个输入版本。"""
     parsed = bn.parse_sample(text)

@@ -2,7 +2,6 @@
 
 import argparse
 import json
-import os
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -218,16 +217,6 @@ def _print_review(folder, result):
 
 def main(argv=None, *, integrated=True):
     args = parser(integrated).parse_args(argv)
-    # Windows Bullet may fail to open an absolute OBJ path with non-ASCII
-    # characters even when Python can read the file. Keep the same directory.
-    original_root = os.environ.get("BRICKNET_DATA")
-    if os.name == "nt" and original_root and not original_root.isascii():
-        try:
-            relative = os.path.relpath(original_root)
-            if relative.isascii():
-                os.environ["BRICKNET_DATA"] = relative
-        except ValueError:
-            pass  # Different drive, keep the explicit setting.
     try:
         if args.command == "assess":
             data = report_diagnosis(read(args.request), read(args.report))
@@ -318,6 +307,3 @@ def main(argv=None, *, integrated=True):
     except (OSError, ValueError, KeyError, TypeError, RuntimeError, ImportError) as exc:
         print(f"任务未完成。{exc}", file=sys.stderr)
         return 2
-    finally:
-        if original_root is not None:
-            os.environ["BRICKNET_DATA"] = original_root
