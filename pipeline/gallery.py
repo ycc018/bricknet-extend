@@ -7,7 +7,7 @@ from urllib.parse import quote
 
 from decision.contract import REQUIRED, require
 from generators.builder import NAMES
-from .dashboard import _assets, _display, _record, publish
+from .dashboard import _assets, _display, _matched_archive, _record, publish
 from .display import _finals
 from .files import load, _write
 
@@ -85,6 +85,11 @@ def _task(folder):
         elif name == "blue-tilted.ldr":
             name = "蓝色小车修复"
         method, group = ("文件复验" if not generator else generator), "replay"
+        if not generator and row:
+            original = engine.pool.current(row["cid"])
+            archived = _matched_archive(summary, row, original["ldr"])
+            if archived:
+                name, method = archived["title"], "归档复验 · " + archived["archive"].split(" · ")[0]
     progress = "未完成复验"
     if row and row["full"]:
         start = (str(initial["passed"]) + " → ") if initial and row["version"] != 1 else ""

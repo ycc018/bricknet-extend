@@ -19,6 +19,8 @@ th{font-weight:600}thead th:not(:first-child){padding-left:12px}th:first-child{w
 .controls{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin:16px 0 4px}select,button{font:inherit;color:inherit;background:white;border:1px solid #c6d5df;border-radius:8px;padding:7px 12px;cursor:pointer}select{margin-left:8px}
 select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #2688ca;outline-offset:2px}button:hover{border-color:var(--free)}#count{margin-left:auto;color:var(--muted)}
 article{background:white;border:1px solid var(--edge);border-radius:14px;overflow:hidden;margin-top:16px;break-inside:avoid}
+article{scroll-margin-top:20px}article:target{outline:2px solid var(--free);outline-offset:2px}
+article a.id{color:var(--free);text-underline-offset:4px;text-decoration-color:#a3b7d5}
 article header{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:15px 20px;border-bottom:1px solid var(--edge)}
 .id{font-size:17px;font-weight:700;color:#506279}.tiny{font-size:13px;color:var(--muted)}.prompt{font-weight:600;line-height:1.5}
 .cols{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.cell{min-width:0;padding:16px 18px}.cell+.cell{border-left:1px solid var(--edge)}
@@ -169,11 +171,15 @@ function render(){
  if(!displayed.length)node($('list'),'p','所选需求下没有符合该条件的结果。','note');
  for(const p of displayed){
   const article=node($('list'),'article'),header=node(article,'header');
-  node(header,'div','#'+p.id,'id');node(header,'div',p.prompt,'prompt');node(header,'div','种子 '+p.seed+' · 第 '+(p.slot+1)+' 个','tiny');
+  article.id='draw-'+p.id;
+  const link=node(header,'a','#'+p.id,'id');link.href='#'+article.id;
+  link.title='定位到本组对照';
+  node(header,'div',p.prompt,'prompt');node(header,'div','种子 '+p.seed+' · 第 '+(p.slot+1)+' 个','tiny');
   const cols=node(article,'div',null,'cols');for(const m of modes)paint(cols,p[m],m);
  }
 }
 $('kind').onchange=render;$('filter').onchange=render;render();
+if(/^#draw-\d{2}$/.test(location.hash))$(location.hash.slice(1))?.scrollIntoView();
 </script>
 </body>
 </html>

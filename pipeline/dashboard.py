@@ -188,11 +188,35 @@ def _display(folder, engine, accepted):
     return ready
 
 
+def _matched_archive(result, row, source):
+    """An imported filename is only a hint. Check the exact draw, prompt and assembly."""
+    names = result.get("input_files")
+    if not isinstance(names, list) or len(names) != 1 or row["cid"] != "C01" or row["version"] != 1:
+        return None
+    try:
+        from experiments.selected import CASES, filename, restore
+
+        key = next((k for k in CASES if names[0] == filename(k)), None)
+        if key is None:
+            return None
+        draw = restore(key)
+        if result.get("prompt") != draw["prompt"] or source != draw["ldr"]:
+            return None
+        return draw
+    except (ImportError, ValueError, KeyError, OSError, RuntimeError, IndexError, TypeError, AttributeError):
+        # Missing optional archives or meshes must not prevent reviewing a saved report.
+        return None
+
+
 def _origin_groups(result, row, source):
     """Explain only the original ordered assembly emitted by the two constrained generators."""
-    from generators.builder import Vehicle
-
     mode = (result.get("generator") or {}).get("name")
+    if mode is None:
+        saved = _matched_archive(result, row, source)
+        if not saved:
+            return None
+        groups = _group_draw(saved, "guided", row, source)
+        return groups | {"archive": saved["archive"], "title": saved["title"]} if groups else None
     if mode not in ("hybrid", "guided") or row["version"] != 1:
         return None
     matching = [g for g in result.get("generations", [])
@@ -200,7 +224,12 @@ def _origin_groups(result, row, source):
                 and g.get("format") == "ldr" and g.get("action") in ("GENERATE", "RESAMPLE")]
     if len(matching) != 1:
         return None
-    draw = matching[0]
+    return _group_draw(matching[0], mode, row, source)
+
+
+def _group_draw(draw, mode, row, source):
+    from generators.builder import Vehicle
+
     try:
         design = draw["design"]
         fixed, count, total = design.get("fixed", 0), design["attached"], design["proposed"]
@@ -346,6 +375,8 @@ def _page(folder, engine):
               "guided": "预装部件 · BrickNet 续写"}.get(
         name, name or ("双轴改装" if result.get("axle_refits") else "文件复验")
     )
+    if len(models) == 1 and (archive := models[0][0].get("origin", {}).get("archive")):
+        origin = "归档复验 · " + archive.split(" · ")[0]
     trace = [
         dict(
             seed=g["seed"],

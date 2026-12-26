@@ -385,6 +385,7 @@ function prepareInspector(model){
       const key=select.value.slice(7);
       for(const k of Object.keys(sourceNames))if(key==='all'||k===key)mark(sourceNames[k],origin[k],sourceColors[k]);
       desc='模型提出 '+origin.proposed+' 件，装入 '+origin.neural.length+' 件。';
+      if(origin.archive)desc='归档复验 · '+origin.archive+'。'+desc;
       if(key==='neural')desc+='对应续写第 '+origin.steps.map(i=>i-origin.fixture.length).join('、')+' 件。';
     }else if(select.value==='part'){
       mark('选中零件',JSON.parse(select.selectedOptions[0].dataset.ids),[.08,.43,.98]);
