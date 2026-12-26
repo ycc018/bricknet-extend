@@ -22,14 +22,15 @@ def same_parts(first, second):
     return inventory(first) == inventory(second)
 
 
-def samples():
+def samples(*, offset=0):
+    require(type(offset) is int and 0 <= offset < 4, "轮位偏移必须为 0 至 3 的整数")
     build = Builder()
     count = 0
     for i, (kind, prompt) in enumerate(PROMPTS.items()):
         for j, seed in enumerate((7202, 7203)):
             vehicle = build(prompt, "", seed)
             lines = vehicle["ldr"].splitlines()
-            slot = (2 * i + j) % 4
+            slot = (2 * i + j + offset) % 4
             tires = [line for line in lines if line.endswith(" 3483.dat")]
             require(len(tires) == 4, "检查车辆轮位数")
             tire = tires[slot]
@@ -39,14 +40,15 @@ def samples():
                 if line.endswith(" 3482.dat") and line.split()[2:5] == tire.split()[2:5]
             )
             bearings = [line for line in lines if line.endswith(" 3700.dat")]
-            bearing = bearings[(2 * i + j) % len(bearings)]
+            bearing = bearings[(2 * i + j + offset) % len(bearings)]
+            copy = [lines[0], bearings[0], bearings[-1], lines[-1]][offset]
             for fault, model in [
                 ("CONTROL", lines),
                 (
                     "REPLACE_BEARING",
                     [p.replace("3700.dat", "32064b.dat") if p == bearing else p for p in lines],
                 ),
-                ("DEDUPLICATE", lines + [lines[0]]),
+                ("DEDUPLICATE", lines + [copy]),
                 ("ADD_WHEEL", [p for p in lines if p not in (tire, hub)]),
                 ("ADD_TYRE", [p for p in lines if p != tire]),
             ]:
@@ -62,15 +64,16 @@ def samples():
                 )
 
 
-def run(folder, *, ids=None, resume=False):
+def run(folder, *, ids=None, resume=False, offset=0):
     folder = Path(folder)
-    items = {row["id"]: row for row in samples()}
+    items = {row["id"]: row for row in samples(offset=offset)}
     ids = list(items) if ids is None else list(ids)
     require(ids and len(ids) == len(set(ids)) and set(ids) <= items.keys(), "样本编号重复或无效")
     module = Path(__file__).read_text(encoding="utf8")
     cohort = "".join(row["prompt"] + "\0" + row["ldr"] for row in items.values())
     manifest = dict(
         version=1,
+        offset=offset,
         trials=1,
         ids=ids,
         code=_digest(),
@@ -124,5 +127,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="对五种结构化车型做机械故障注入和正常车对照")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--offset", type=int, choices=range(4), default=0, help="移动目标轮位、支承与重复件")
     args = parser.parse_args()
-    print(run(args.out, resume=args.resume)["summary"])
+    print(run(args.out, resume=args.resume, offset=args.offset)["summary"])

@@ -379,6 +379,36 @@ def _flat_collision(parts, check):
     )
 
 
+def _tilted_on_bare_rim(checks, paired, bare):
+    """A settled car can rest on the bare rim and lift the opposite, intact tyre."""
+    stability = checks.get("stability", {})
+    evidence = stability.get("evidence", [])
+    if not (
+        stability.get("status") == "FAIL"
+        and stability.get("code") == "EXCESSIVE_TILT"
+        and evidence
+        and evidence[0].get("settled") is True
+        and checks.get("rotation", {}).get("status") == "PASS"
+    ):
+        return False
+    ground = [r for r in checks["ground_contact"]["evidence"] if "wheel_id" in r]
+    if len(ground) != len(paired):
+        return False
+    seen, lifted = set(), []
+    for row in ground:
+        rim, surface = row.get("wheel_id"), row.get("surface_id")
+        if type(rim) is not int or type(surface) is not int or rim not in paired or rim in seen:
+            return False
+        seen.add(rim)
+        if surface != (bare if rim == bare else paired[rim][0]):
+            return False
+        if row.get("status") == "FAIL" and row.get("code") == "WHEEL_LIFTED":
+            lifted.append(rim)
+        elif row.get("status") != "PASS" or row.get("code") != "OK":
+            return False
+    return len(lifted) == 1 and lifted[0] != bare
+
+
 def _wheel(parts, checks):
     """Only complete known axles with 3482/3483 pairs and a unique peer."""
     from math import dist
@@ -401,7 +431,11 @@ def _wheel(parts, checks):
         return None
     tyres = [i for i, p in enumerate(parts) if _stem(p) == "3483"]
     paired = {rim: [t for t in tyres if dist(pos(t), pos(rim)) < 0.001] for rim in rims}
-    if len(tyres) != 3 or sum(bool(x) for x in paired.values()) != 3:
+    if (
+        len(tyres) != 3
+        or any(len(group) > 1 for group in paired.values())
+        or sorted(t for group in paired.values() for t in group) != tyres
+    ):
         return None
     for row in groups:
         ids = _ids(parts, row, "wheel_ids")
@@ -422,9 +456,11 @@ def _wheel(parts, checks):
     }
     if len(rims) == 4:
         missing = [i for i in rims if not paired[i]]
-        if len(missing) != 1 or lifted != set(missing):
+        if len(missing) != 1:
             return None
         rim = missing[0]
+        if lifted != {rim} and not _tilted_on_bare_rim(checks, paired, rim):
+            return None
         colors = {parts[i][1] for i in tyres}
         if len(colors) != 1:
             return None
